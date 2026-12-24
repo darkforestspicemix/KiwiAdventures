@@ -109,7 +109,7 @@ Don't like spiders? **Spiders: off** in the menu (**B**) sends rats, possums and
 | Bombardier Beetle | 12 (volcano) | Turns its back on you and lets off three boiling puffs (**!**). Beaten, it blows up a second later | Step aside; finish it off among its friends, the bang hurts them more than you |
 | Giant Otter | 11 (fiord) | Slides past on its belly (**!**), bounces off trees, stands up and throws a stone | Jump aside, then hit it while it stands there |
 | Snow Hare | 6 (Alps) | Zigzags at a distance, turns its back (**!**) and kicks three snowballs that numb the legs, then lies down flat | Step aside when it turns; freeze it with the Snow Blower |
-| Tahr | 7 (Alps) | Turns its back (**!**) and kicks a snowball with its hind legs, which grows as it rolls and flattens other predators too; up close it rears up and butts | Step off the line when it turns, or shoot the ball apart |
+| Tahr | 7 (Alps) | Turns its back (**!**) and kicks a snowball with its hind legs, which grows as it rolls and flattens other predators too; then it lowers its horns (**!**) and charges | Step off the line when it turns, or shoot the ball apart; get a tree between you when it charges: it hits the tree and is dazed |
 | Shore Crab | 11 (coast) | Circles sideways, raises its claws (**!**), dashes in and holds on. Its shell stops more than half of every shot | Pincers or a blast turn it over: its belly takes 1.7×. Dodge to break free |
 | Jellyfish | 12 (coast) | Drifts in as a group; stings everyone near while it glows (pink ring) | Shoot from afar, keep out of the rings |
 | Octopus | 13 (coast) | Hard to see; shows its colours (**!**) and throws ink (red circle) that leaves a slowing pool; shoots off when hurt | Hit it while it takes aim |

@@ -155,8 +155,8 @@ export const GALLERY: GalleryEntry[] = [
   {
     id: 'tahr', name: 'Tahr', sprite: 'tahr', role: 'Predator',
     description: 'A climber from the Himalayas, with a mane, a rope, and a firm belief that all of this slope is its own.',
-    attacks: 'Turns its back and kicks a snowball with its hind legs. It grows as it rolls and flattens everyone in the way. Up close it rears up and butts.',
-    tip: 'Get other predators between you and the snowball. Or shoot it apart before it is big.',
+    attacks: 'Turns its back and kicks a snowball with its hind legs. It grows as it rolls and flattens everyone in the way. Then it lowers its horns and charges.',
+    tip: 'Shoot the snowball apart before it is big. When it charges, get a tree between you: it runs into it and is dazed.',
   },
   {
     id: 'crab', name: 'Shore Crab', sprite: 'crab', role: 'Predator',

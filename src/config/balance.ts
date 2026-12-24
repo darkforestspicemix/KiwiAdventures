@@ -1633,12 +1633,13 @@ export const TAHR = {
   ballShove: 120,
   ballEnemyDamage: 30, // it doesn't care who is in the way
   ballEnemyDazeMs: 900,
-  hornRange: 130,
-  rearMs: 560, // up on its hind legs
-  buttSpeed: 460,
-  buttPx: 165,
-  buttDamage: 14,
-  buttShove: 170,
+  aimMs: 760, // head down, pawing the snow: get a tree in between
+  chargeSpeed: 480,
+  chargePastPx: 170, // it can't stop where the kiwi was
+  chargeMaxPx: 600,
+  chargeDamage: 16,
+  chargeShove: 170,
+  treeDazeMs: 1500, // runs into a tree, a rock or a log
   restMs: 950,
   againMs: 1900,
 };

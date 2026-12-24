@@ -55,7 +55,7 @@ describe('the Alps, the Coast and the Autumn Forest', () => {
   });
 
   it('warn before every attack', () => {
-    for (const ms of [HARE.turnMs, TAHR.turnMs, TAHR.rearMs, CRAB.raiseMs, OCTOPUS.aimMs, JELLYFISH.warnMs, WASP.aimMs, WEASEL.danceMs]) expect(ms).toBeGreaterThan(400);
+    for (const ms of [HARE.turnMs, TAHR.turnMs, TAHR.aimMs, CRAB.raiseMs, OCTOPUS.aimMs, JELLYFISH.warnMs, WASP.aimMs, WEASEL.danceMs]) expect(ms).toBeGreaterThan(400);
   });
 
   it('never hold the kiwi for long', () => {
