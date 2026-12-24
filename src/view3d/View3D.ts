@@ -506,7 +506,9 @@ export class View3D {
         // Where the ground is soft, a body landing throws up what it lands in, and no fire.
         const dust = e.look ? SOFT[e.look] : e.scorch ? undefined : DUST[this.biome];
         if (dust) {
-          this.smoke.burst({ n: 14, at: p, color: dust[0], speed: r * 2.2, up: 2.2, size: r * 0.5, grow: 1.6, life: 800, alpha: 0.5, gravity: -0.4, drag: 3, spread: r * 0.5 }, this.now);
+          // A sunflower is its own blast: no cloud to hide it, just a flash and earth flying.
+          if (e.look === 'petals') this.light(p, 0xffc040, 80, 260);
+          if (e.look !== 'petals') this.smoke.burst({ n: 14, at: p, color: dust[0], speed: r * 2.2, up: 2.2, size: r * 0.5, grow: 1.6, life: 800, alpha: 0.5, gravity: -0.4, drag: 3, spread: r * 0.5 }, this.now);
           this.smoke.burst({ n: 26, at: p, color: dust[1], speed: r * 2.8, up: r * 2.6, size: 0.3, life: 700, alpha: 1, gravity: 18, drag: 0.8, spread: r * 0.4 }, this.now);
           break;
         }

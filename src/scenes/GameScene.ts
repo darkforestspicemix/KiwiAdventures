@@ -885,6 +885,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
           (x, y, r, dmg) => {
             if (stats.toss) return this.gush(x, y, r, dmg, stats.toss);
             this.onBlast(x, y, r, dmg, stats.roll ? 'snow' : stats.look === 'puffer' ? 'spray' : stats.look === 'hive' ? 'honey' : stats.look === 'sunflower' ? 'petals' : undefined);
+            if (stats.bloom) this.fields.addStand('sunflower', { x, y }, stats.bloom.ms, this.now, { growTo: (stats.bloom.growTo * r) / stats.blastRadius });
             if (stats.spines && dmg === stats.damage) this.spines(x, y, stats.spines); // not from the little extra ones
           },
           (from, to, ms) => this.viewBus.emit({ type: 'lob', fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, ms, blastRadius: stats.blastRadius, look: stats.look, standsMs: stats.trip ? undefined : stats.lureMs }),
@@ -892,7 +893,6 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
             if (stats.pull) this.fields.addVortex(at, ms, stats.pull, this.now);
             else if (stats.look === 'geyser' || stats.look === 'buoy') this.fields.addStand(stats.look, at, ms, this.now, { zap: stats.zap });
             else if (stats.look === 'hive') this.fields.addStand('hive', at, ms, this.now, { bees: stats.bees });
-            else if (stats.look === 'sunflower') this.fields.addStand('sunflower', at, ms, this.now, { growTo: stats.growTo });
             else this.lanterns.add(at, this.now + ms, stats.lurePx ?? 0);
           },
           (at) => stats.cloud && this.fields.addCloud(at, stats.blastRadius, stats.cloud, this.now),
@@ -1214,7 +1214,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   /** Mortar landing: damage every active enemy in the blast. */
   private onBlast(x: number, y: number, radius: number, damage: number, soft?: SoftBlast): void {
     if (this.over) return;
-    sfx.play('boom', { x, y }, soft ? 0.45 : 1);
+    sfx.play('boom', { x, y }, soft === 'petals' ? 0.8 : soft ? 0.45 : 1);
     if (soft) sfx.play(({ snow: 'snowBurst', spray: 'splash', honey: 'leaves', petals: 'leaves' } as const)[soft], { x, y });
     this.fx.blast(x, y, radius, !soft, soft);
     const active = (this.enemies.getChildren() as Enemy[]).filter((e) => e.active && !e.untargetable);

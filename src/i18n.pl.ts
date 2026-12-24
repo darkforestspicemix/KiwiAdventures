@@ -537,7 +537,7 @@ export const PL: Record<string, string> = {
   'Great Hornet': 'Wielki Szerszeń',
   'BZZZZZ!': 'BZZZZZ!',
   'Seeds drift toward whoever is near': 'Nasiona same skręcają do najbliższego wroga',
-  'The Snapdragon bites, and every bite does you good. Throw the Sunflower: it shoots up in no time, and bursts': 'Lwia Paszcza gryzie, a każde ugryzienie cię leczy. Rzuć Słonecznik: błyskawicznie urośnie i wybuchnie',
+  'The Snapdragon bites, and every bite does you good. Throw the Sunflower: it shoots out of the ground and flattens everyone there': 'Lwia Paszcza gryzie, a każde ugryzienie cię leczy. Rzuć Słonecznik: wystrzeli z ziemi i powali wszystkich wokół',
   'Ants march in single file. Break the column before it breaks around you!': 'Mrówki maszerują gęsiego. Rozbij kolumnę, zanim cię otoczy!',
   'Bees warn all together, and charge all together. One step aside, and the whole swarm misses!': 'Pszczoły ostrzegają razem i atakują razem. Jeden krok w bok i cały rój chybia!',
   'The Meadow Centipede rolls up and bounces about. Wait until it lies on its back!': 'Stonoga Łąkowa zwija się w koło i odbija od przeszkód. Poczekaj, aż padnie na plecy!',

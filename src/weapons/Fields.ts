@@ -22,10 +22,11 @@ interface Vortex extends Vec2 {
   how: NonNullable<MortarWeaponStats['pull']>;
 }
 
-/** How big a sunflower is at `k` (0 to 1) of its time: shoots up, a little too far, and stands full-grown for the last moment. */
-export function grown(k: number, to: number): number {
-  const t = Math.min(1, Math.max(0, k) / 0.8) - 1;
-  return 1 + (to - 1) * (1 + 2.2 * t ** 3 + 1.2 * t ** 2);
+/** How big a sunflower is at `k` (0 to 1) of its time: bursts out of the ground, a little too far, stands there, and shrinks away. */
+export function bloomSize(k: number, to: number): number {
+  if (k > 0.6) return to * Math.max(0, 1 - ((k - 0.6) / 0.4) ** 2);
+  const t = Math.min(1, Math.max(0, k) / 0.22) - 1;
+  return to * Math.max(0.2, 1 + 2.2 * t ** 3 + 1.2 * t ** 2);
 }
 
 /** Stands there and does something: a pocket geyser between two eruptions, a storm buoy, a mine, a beehive, a sunflower. */
@@ -143,7 +144,7 @@ export class Fields {
     const { zap, bees, trip } = s;
     if (trip) return this.mine(s, trip, now, enemies);
     if (s.growTo) {
-      s.size = grown((now - s.since) / (s.until - s.since), s.growTo);
+      s.size = bloomSize((now - s.since) / (s.until - s.since), s.growTo);
       s.img.setScale(s.size).setRotation(s.size * 0.5);
       return;
     }

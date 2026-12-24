@@ -103,6 +103,7 @@ export class MortarWeapon extends Weapon<MortarWeaponStats> {
 
   private burst(x: number, y: number): void {
     const scene = this.scene;
+    if (this.stats.bloom) return void scene.cameras.main.shake(150, 0.008); // the flower is the blast
     const r = this.stats.blastRadius;
     const ring = scene.add.circle(x, y, r * 0.3).setStrokeStyle(8, 0xffe9b0, 1).setDepth(25);
     scene.tweens.add({ targets: ring, scale: 1 / 0.3, alpha: 0, duration: 320, ease: 'Cubic.Out', onComplete: () => ring.destroy() });

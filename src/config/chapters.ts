@@ -204,7 +204,7 @@ export const CHAPTERS: ChapterDef[] = [
     subtitle: 'Waves 6–10 · giant flowers, and everything that hums in them',
     mapSeed: 3205,
     mainWeapon: WEAPONS.dandelion,
-    kit: { second: WEAPONS.snapdragon, heavy: WEAPONS.sunflower, hint: 'The Snapdragon bites, and every bite does you good. Throw the Sunflower: it shoots up in no time, and bursts' },
+    kit: { second: WEAPONS.snapdragon, heavy: WEAPONS.sunflower, hint: 'The Snapdragon bites, and every bite does you good. Throw the Sunflower: it shoots out of the ground and flattens everyone there' },
     boss: 'hornet',
     biome: 'meadow',
     portalColor: 0xff7ac8,

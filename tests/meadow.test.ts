@@ -91,23 +91,23 @@ describe('meadow maths', () => {
 });
 
 describe('the Sunflower', () => {
-  const { lureMs, growTo, flightMs, blastRadius } = WEAPONS.sunflower;
+  const { bloom, flightMs, blastRadius } = WEAPONS.sunflower;
 
-  it('shoots up as soon as it lands, and is full-grown just before it bursts', () => {
-    const fields = new Fields(scene, () => undefined, () => undefined, () => undefined);
-    fields.addStand('sunflower', { x: 0, y: 0 }, lureMs, 0, { growTo });
-    const size = (now: number) => (fields.update(now, 16, [] as Enemy[]), fields.views()[0]?.size);
-    expect(size(0)).toBeCloseTo(1);
-    expect(size(lureMs / 2)).toBeGreaterThan(growTo * 0.6);
-    expect(size(lureMs * 0.8)).toBeCloseTo(growTo);
-    expect(size(lureMs - 1)).toBeCloseTo(growTo);
-    expect(size(lureMs)).toBeUndefined(); // gone: this is when the blast comes
-    expect(played).toContain('bloom');
+  it('goes off the moment it lands: nothing to wait for', () => {
+    expect('lureMs' in WEAPONS.sunflower).toBe(false);
+    expect(flightMs).toBeLessThan(600);
   });
 
-  it('is quick about it, and looks about as wide as it hits', () => {
-    expect(flightMs + lureMs).toBeLessThan(1000);
-    expect((52 / 2) * growTo).toBeGreaterThan(blastRadius * 0.8);
-    expect((52 / 2) * growTo).toBeLessThanOrEqual(blastRadius);
+  it('is the blast itself: full size at once, as wide as it hits, then gone', () => {
+    const fields = new Fields(scene, () => undefined, () => undefined, () => undefined);
+    fields.addStand('sunflower', { x: 0, y: 0 }, bloom.ms, 0, { growTo: bloom.growTo });
+    const size = (now: number) => (fields.update(now, 16, [] as Enemy[]), fields.views()[0]?.size);
+    expect(size(0)).toBeLessThan(1);
+    expect(size(130)).toBeCloseTo(bloom.growTo, 0);
+    expect(size(bloom.ms / 2)).toBeCloseTo(bloom.growTo);
+    expect(size(bloom.ms * 0.95)).toBeLessThan(bloom.growTo / 2);
+    expect(size(bloom.ms)).toBeUndefined();
+    expect((52 / 2) * bloom.growTo).toBeGreaterThan(blastRadius * 0.8);
+    expect(played).toContain('bloom');
   });
 });
