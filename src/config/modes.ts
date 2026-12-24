@@ -153,6 +153,11 @@ export const BOUNTIES: Bounty[][] = [
     { name: 'Mirage', kind: 'rattler', trick: 'ghost' },
     { name: 'Dune Raider', kind: 'hedgehog', trick: 'thief' },
   ],
+  [
+    { name: 'Crumb Carrier', kind: 'ant', trick: 'thief' },
+    { name: 'Her Majesty', kind: 'bee', trick: 'pack', guard: 'bee' },
+    { name: 'The Cannonball', kind: 'millipede', trick: 'ghost' },
+  ],
 ];
 
 /** Who is wanted in this round. */

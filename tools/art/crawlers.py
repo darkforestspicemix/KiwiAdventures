@@ -449,26 +449,49 @@ def beetle(size=1024):
     finish('beetle', items, rig, painter, size)
 
 
+WASP = dict(gold=(0.90, 0.46, 0.015), black=(0.022, 0.014, 0.012), chest=1.0, head=1.0, er=0.165, eye=(0.735, 0.215, 1.045), iris=(0.95, 0.10, 0.02), lidup=18, slant=0.62, jaw=1.0, feel=1.0, sting=1.0, leg=1.0,
+            spine=((-0.32, 0, 1.03), (-0.56, 0, 1.03), (-0.90, 0, 0.93), (-1.22, 0, 0.72), (-1.42, 0, 0.44)), rings=(0.23, 0.315, 0.335, 0.315, 0.265, 0.195, 0.115), waist=0.080, wings=((1.42, 0.46, 0.55, 0.0), (0.98, 0.36, 0.98, -0.03)),
+            wingcol=(0.95, 0.72, 0.36), stripe=0.23, furcol=None, down=0, crown=0, budget=7600, marks=((-0.62, 0.070), (-0.86, 0.070)))
+
+
 def wasp(size=1024):
+    flyer('wasp', size, WASP)
+
+
+def bee(size=1024):
+    """Round, and fluffy all over."""
+    flyer('bee', size, dict(WASP, gold=(0.95, 0.47, 0.022), black=(0.040, 0.018, 0.012), chest=1.14, head=0.92, er=0.170, eye=(0.700, 0.200, 1.050), iris=(0.10, 0.52, 0.95), lidup=30, slant=0.38, jaw=0.7, feel=0.72, sting=0.55, leg=1.12,
+        spine=((-0.24, 0, 1.03), (-0.36, 0, 1.03), (-0.64, 0, 0.98), (-0.92, 0, 0.84), (-1.10, 0, 0.62)), rings=(0.33, 0.43, 0.46, 0.44, 0.37, 0.27, 0.16), waist=0.20, wings=((1.12, 0.50, 0.50, 0.0), (0.76, 0.36, 0.95, -0.03)),
+        wingcol=(0.80, 0.90, 0.95), stripe=0.10, furcol=(0.98, 0.66, 0.20), down=230, budget=4600, marks=()))
+
+
+def hornet(size=1536):
+    """The Great Hornet: a third longer in the tail, with a crown of horns and jaws to match."""
+    flyer('hornet', size, dict(WASP, gold=(0.93, 0.26, 0.008), black=(0.050, 0.010, 0.008), chest=1.16, head=1.14, er=0.150, eye=(0.800, 0.235, 1.060), iris=(1.0, 0.62, 0.02), lidup=8, slant=0.95, jaw=1.75, feel=1.12, sting=1.75, leg=1.30,
+        spine=((-0.32, 0, 1.05), (-0.58, 0, 1.08), (-1.06, 0, 1.00), (-1.52, 0, 0.76), (-1.80, 0, 0.40)), rings=(0.27, 0.41, 0.46, 0.44, 0.37, 0.27, 0.16), waist=0.10, wings=((1.95, 0.60, 0.62, 0.0), (1.35, 0.46, 1.02, -0.03)),
+        wingcol=(0.95, 0.42, 0.12), stripe=0.23, furcol=(0.85, 0.30, 0.03), down=70, crown=1, budget=9500, marks=((-0.66, 0.095), (-0.98, 0.11), (-1.28, 0.095))))
+
+
+def flyer(name, size, look):
     """Hovers; its feet dangle. Bones: body, head, belly, b1, b2 and sting (the end that bends under), wingL/R, leg L or R 0-2, palp (feelers) L/R.
     The wings are a mesh of their own, 'wings', so the game can make them see-through."""
-    gold, black = A(0.90, 0.46, 0.015), A(0.022, 0.014, 0.012)
+    gold, black, ck, hk, jk = A(*look['gold']), A(*look['black']), look['chest'], look['head'], look['jaw']
     b = Sculpt()
-    b.ell((0.10, 0, 1.00), (0.36, 0.30, 0.31), k=0.04).ell((0.20, 0, 1.13), (0.23, 0.22, 0.20), k=0.06).ell((-0.20, 0, 1.03), (0.16, 0.17, 0.17), k=0.05)
+    b.ell((0.10, 0, 1.00), (0.36 * ck, 0.30 * ck, 0.31 * ck), k=0.04).ell((0.20, 0, 1.13), (0.23 * ck, 0.22 * ck, 0.20 * ck), k=0.06).ell((-0.20, 0, 1.03), (0.16, 0.17, 0.17), k=0.05)
     bones = {'body': (None, A(0.05, 0, 1.00)), 'head': ('body', A(0.44, 0, 1.02)), 'belly': ('body', A(-0.32, 0, 1.03))}
     reach = {'body': [(A(-0.18, 0, 1.03), A(0.20, 0, 1.02), 0.29)]}
-    b.ell((0.66, 0, 1.00), (0.235, 0.335, 0.300), k=0.03).ell((0.80, 0, 0.86), (0.14, 0.18, 0.15), k=0.06)
+    b.ell((0.66, 0, 1.00), (0.235 * hk, 0.335 * hk, 0.300 * hk), k=0.03).ell((0.80, 0, 0.86), (0.14 * hk, 0.18 * hk, 0.15 * hk), k=0.06)
     b.cap((0.35, 0, 1.02), (0.52, 0, 1.01), 0.12, 0.12, 0.04)
     reach['head'] = [(A(0.56, 0, 1.0), A(0.78, 0, 0.96), 0.27)]
     # The waist, then six rings of belly hanging down and under.
-    spine = [A(*q) for q in ((-0.32, 0, 1.03), (-0.56, 0, 1.03), (-0.90, 0, 0.93), (-1.22, 0, 0.72), (-1.42, 0, 0.44))]
-    b.cap(spine[0] + A(0.08, 0, 0), spine[1] + A(0.10, 0, 0), 0.080, 0.075, 0.04)
+    spine = [A(*q) for q in look['spine']]
+    b.cap(spine[0] + A(0.08, 0, 0), spine[1] + A(0.10, 0, 0), look['waist'], look['waist'] * 0.95, 0.04)
     ring = lambda t: (1 - t % 1) * spine[1 + int(t)] + (t % 1) * spine[min(4, 2 + int(t))]
     for i in range(7):
         t = 0.10 + i * 0.43
         c, d = ring(min(2.95, t)), unit(ring(min(2.95, t + 0.1)) - ring(max(0, t - 0.1)))
-        r = (0.23, 0.315, 0.335, 0.315, 0.265, 0.195, 0.115)[i]
-        b.ell(tuple(c), (0.175, r, r), rot=(0, math.atan2(d[2], -d[0]), 0), k=0.030)
+        r = look['rings'][i]
+        b.ell(tuple(c), (0.175 * (1.25 if look['crown'] else 1), r, r), rot=(0, math.atan2(d[2], -d[0]), 0), k=0.030)
     par = 'body'
     for i, n in enumerate(('belly', 'b1', 'b2')):
         bones[n] = (par, spine[[0, 2, 3][i]])
@@ -477,18 +500,18 @@ def wasp(size=1024):
     reach['b1'] = [(spine[2] - A(0.06, 0, 0.04), spine[3], 0.28)]
     reach['b2'] = [(spine[3] - A(0.05, 0, 0.06), spine[4], 0.17)]
     bones['sting'] = ('b2', spine[4])
-    er, eyeat = 0.165, A(0.735, 0.215, 1.045)
+    er, eyeat = look['er'], A(*look['eye'])
     for s, m in (('L', A(1, 1, 1)), ('R', A(1, -1, 1))):
         e = eyeat * m
         b.ell(e, (er * 1.02,) * 3, k=0.02, cut=True)
         b.cap(e + A(0.13, -0.13 * m[1], 0.10), e + A(-0.06, 0.12 * m[1], 0.20), 0.045, 0.038, 0.04)
-        q = [A(*v) * m for v in ((0.82, 0.075, 1.17), (0.98, 0.14, 1.40), (1.26, 0.24, 1.44), (1.48, 0.34, 1.30))]
+        q = [A(*v) * m for v in (A(0.82, 0.075, 1.17), *(A(0.82, 0.075, 1.17) + (A(*q) - A(0.82, 0.075, 1.17)) * look['feel'] for q in ((0.98, 0.14, 1.40), (1.26, 0.24, 1.44), (1.48, 0.34, 1.30))))]
         bones['palp' + s] = ('head', q[0])
         b.path(q, [0.045, 0.036, 0.040, 0.030], 0.03)
         reach['palp' + s] = [(q[0] + A(0.02, 0, 0.05), q[1], 0.04), (q[1], q[2], 0.04), (q[2], q[3], 0.04)]
-        q = [A(*v) * m for v in ((0.86, 0.13, 0.82), (1.00, 0.16, 0.74), (1.06, 0.05, 0.68))]
+        q = [A(*v) * m for v in (A(0.86, 0.13, 0.82), *(A(0.86, 0.13, 0.82) + (A(*q) - A(0.86, 0.13, 0.82)) * jk for q in ((1.00, 0.16 + 0.03 * (jk > 1), 0.74), (1.06, 0.05 + 0.04 * (jk > 1), 0.68))))]
         bones['fang' + s] = ('head', q[0])
-        b.path(q, [0.080, 0.062, 0.020], 0.03)
+        b.path(q, [0.080 * jk ** 0.6, 0.062 * jk ** 0.6, 0.020], 0.03)
         reach['fang' + s] = [(q[0], q[2], 0.06)]
         for i, (x, out, back) in enumerate(((0.28, 0.40, 0.30), (0.08, 0.46, 0.0), (-0.12, 0.40, -0.42))):
             h = A(x, 0.16, 0.80) * m
@@ -496,33 +519,43 @@ def wasp(size=1024):
             f = A(x + back * 0.9, 0.10 + out, 0.36) * m
             t = A(x + back * 0.9 - 0.12, 0.06 + out * 0.8, 0.10) * m
             bones[f'leg{s}{i}'], bones[f'foot{s}{i}'] = ('body', h), (f'leg{s}{i}', k)
-            b.cap(h, k, 0.062, 0.058, 0.04).cap(k, f, 0.052, 0.036, 0.02).cap(f, t, 0.030, 0.020, 0.02)
+            lk = look['leg']
+            b.cap(h, k, 0.062 * lk, 0.058 * lk, 0.04).cap(k, f, 0.052 * lk, 0.036 * lk, 0.02).cap(f, t, 0.030 * lk, 0.020 * lk, 0.02)
             reach[f'leg{s}{i}'] = [(h * 0.7 + k * 0.3, k, 0.06)]
             reach[f'foot{s}{i}'] = [(k, f, 0.045), (f, t, 0.03)]
         bones['wing' + s] = ('body', A(0.10, 0.20, 1.27) * m)
     body = b.mesh('coat', 0.0205, M.vcol(0.8, 0.0, 40.0, 'shell'))
-    thin(body, 7600)
+    thin(body, look['budget'])
     rig = Rig(bones, reach, 0.022)
     body['paint'] = 'hide'
     items = [(body, rig.weights(get_mesh(body)[0]))]
     solid = lambda o, bone: items.append((o, rig.rigid(len(get_mesh(o)[0]), bone)))
     # Down on its collar.
     rng = np.random.default_rng(4)
+    hide = {}
+    if look['down']:  # and all the way down its back
+        P, N = spots(body, rng, look['down'], lambda P, N: (P[:, 0] < 0.50) * (P[:, 0] > spine[3][0]) * (N[:, 2] > -0.55) * (P[:, 2] > 0.66) * (np.abs(P[:, 1]) < 0.50) * (np.linalg.norm(P * A(1, 1, 0), axis=1) > 0), 0.060)
+        L = 0.17 if look['crown'] == 0 else 0.13
+        o = lock(P, N, np.tile(A(-1, 0, -0.1), (len(P), 1)), L * rng.uniform(0.8, 1.25, len(P)), np.full(len(P), 0.086 if name == 'bee' else 0.066), rng, lift=0.62, curl=0.25, seg=2, ring=3)
+        o.data.materials.append(M.vcol(0.8, 0.0, 40.0, 'shell'))
+        o['paint'] = 'down'
+        hide[o.name] = P
+        items.append((o, rig.weights(P)[get_attr(o.data, 'lock')[:, 1].astype(int)]))
     P, N = spots(body, rng, 90, lambda P, N: (P[:, 0] > -0.18) * (P[:, 0] < 0.46) * (P[:, 2] > 1.02) * (np.abs(P[:, 1]) < 0.34), 0.055)
-    o = lock(P, N, np.tile(A(-1, 0, 0.1), (len(P), 1)), 0.13 * rng.uniform(0.8, 1.25, len(P)), np.full(len(P), 0.060), rng, lift=0.75, curl=0.25, seg=2, ring=3)
+    o = lock(P, N, np.tile(A(-1, 0, 0.1), (len(P), 1)), (0.13 if name == 'wasp' else 0.19) * rng.uniform(0.8, 1.25, len(P)), np.full(len(P), 0.060 if name == 'wasp' else 0.075), rng, lift=0.75, curl=0.25, seg=2, ring=3)
     o.data.materials.append(M.vcol(0.8, 0.0, 40.0, 'shell'))
     o['paint'] = 'lock'
     solid(o, 'body')
     for s, m in (('L', A(1, 1, 1)), ('R', A(1, -1, 1))):
-        solid(eye(eyeat * m, er, 0.62 * m[1], -0.08, M.eye((0.95, 0.10, 0.02))), 'head')
-        l = lid(eyeat * m, er * 1.11, 0.62, 18, 0.62, m[1])
+        solid(eye(eyeat * m, er, 0.62 * m[1], -0.08, M.eye(look['iris'])), 'head')
+        l = lid(eyeat * m, er * 1.11, 0.62, look['lidup'], look['slant'], m[1])
         l.data.materials.append(M.vcol(0.8, 0.0, 40.0, 'shell'))
         l['paint'] = 'lid'
         solid(l, 'head')
         root = A(0.10, 0.20, 1.27)
         V, F = [], []
         for fore in (1, 0):  # both wings of a side in one piece
-            L, W, turn, z = (1.42, 0.46, 0.55, 0.0) if fore else (0.98, 0.36, 0.98, -0.03)
+            L, W, turn, z = look['wings'][1 - fore]
             nu, nv, k0 = 12, 4, len(V)
             for i in range(nu + 1):
                 t = i / nu
@@ -536,24 +569,39 @@ def wasp(size=1024):
         w = mesh_obj('wing' + s, np.array(V) * m, F, M.vcol(0.3, 0.0, 40.0, 'shell'))
         w['paint'], w['mesh'], w['detail'] = 'wing', 'wings', 1.2
         solid(w, 'wing' + s)
-    q = [spine[4] + A(0.04, 0, 0.06), spine[4] + A(-0.08, 0, -0.16), spine[4] + A(-0.05, 0, -0.42)]
-    solid(tube('barb', q, 0.062, M.horn((0.10, 0.03, 0.02), (0.02, 0.008, 0.006), 2, 0.0, 0.5), 9, taper=[1.1, 0.7, 0.05], up=(0, 1, 0)), 'sting')
+    q = [spine[4] + A(0.04, 0, 0.06), spine[4] + A(-0.08, 0, -0.16) * look['sting'], spine[4] + A(-0.05, 0, -0.42) * look['sting']]
+    solid(tube('barb', q, 0.062 * max(0.8, look['sting'] ** 0.7), M.horn((0.10, 0.03, 0.02), (0.02, 0.008, 0.006), 2, 0.0, 0.5), 9, taper=[1.1, 0.7, 0.05], up=(0, 1, 0)), 'sting')
     tree = bvh([body])
-    for x in (-0.62, -0.86):
-        solid(gem(tree, (x, 0, 2.4), (x, 0, 0.9), 0.070, 1.5), 'belly')
-    solid(gem(tree, (-1.6, 0, 1.6), (-1.05, 0, 0.82), 0.060, 1.5), 'b1')
+    for x, r in look['marks']:
+        solid(gem(tree, (x, 0, 2.4), (x, 0, 0.9), r, 1.5), 'belly' if x > spine[2][0] - 0.1 else 'b1')
+    if name == 'wasp':
+        solid(gem(tree, (-1.6, 0, 1.6), (-1.05, 0, 0.82), 0.060, 1.5), 'b1')
+    if look['crown']:  # it thinks of itself as royalty
+        horn = lambda: M.horn((0.95, 0.50, 0.06), (0.30, 0.05, 0.01), 2, 0.05, 0.6)
+        for y, x, h, r in ((0, 0.70, 0.46, 0.075), (0.135, 0.66, 0.36, 0.064), (-0.135, 0.66, 0.36, 0.064), (0.25, 0.58, 0.25, 0.052), (-0.25, 0.58, 0.25, 0.052)):
+            p = A(x, y, 1.27 - abs(y) * 0.45)
+            solid(tube('crown', [p, p + A(-0.03, y * 0.35, h * 0.5), p + A(-0.14, y * 0.75, h)], r, horn(), 8, taper=[1.15, 0.75, 0.06], up=(0, 1, 0)), 'head')
+        for x in (0.30, 0.10, -0.10):  # and spikes on its back
+            for y in (0.13, -0.13):
+                p = A(x, y, 1.30)
+                solid(tube('spike', [p, p + A(-0.05, y * 0.4, 0.10), p + A(-0.15, y * 0.9, 0.20)], 0.045, horn(), 7, taper=[1.15, 0.75, 0.06], up=(0, 1, 0)), 'body')
 
     def painter(o, tx):
         P, N = tx['P'], tx['N']
         if o['paint'] == 'lid':
             return np.tile(gold * 0.55, (len(P), 1)), None, 0.3
         if o['paint'] == 'lock':
-            return np.tile(gold * 0.95, (len(P), 1)) * (0.6 + 0.8 * vnoise(P, 9, 2))[:, None], None, 0.9
+            return np.tile(A(*(look['furcol'] or gold * 0.95)), (len(P), 1)) * (0.6 + 0.8 * vnoise(P, 9, 2))[:, None], None, 0.9
         if o['paint'] == 'wing':
             y = np.abs(P[:, 1])
             vein = smooth(np.abs(np.sin(9 * (P[:, 0] + 0.7 * y) + 2 * np.sin(5 * y))), 0.16, 0.05)
-            c = np.tile(A(0.95, 0.72, 0.36), (len(P), 1))
+            c = np.tile(A(*look['wingcol']), (len(P), 1))
             return mix(c, (0.16, 0.055, 0.012), vein * 0.9), None, 0.2
+        root = None
+        if o['paint'] == 'down':
+            a, i, _ = tx['extra'][0].T
+            roots = hide[o.name]
+            root, P = a, roots[np.clip(np.round(i).astype(int), 0, len(roots) - 1)]
         n = fbm(P, 3.0, 3, 4)
         side = np.abs(P[:, 1])
         c = np.tile(gold, (len(P), 1)) * (1 + 0.25 * n)[:, None]
@@ -561,21 +609,145 @@ def wasp(size=1024):
         ts = np.linspace(0, 2.95, 60)
         line = np.array([ring(t) for t in ts])
         at = ts[np.linalg.norm(P[:, None] * A(1, 0, 1) - line[None], axis=2).argmin(1)]
-        belly = (P[:, 0] < -0.42) & (side < 0.40)
-        c = mix(c, black, belly * smooth(np.abs((at / 0.43 - 0.23 + 0.5 + 0.10 * np.cos(P[:, 1] * 16)) % 1 - 0.5), 0.20, 0.27))
+        belly = (P[:, 0] < spine[1][0] + (0.14 if name == 'wasp' else 0.08)) & (side < max(look['rings']) + 0.06) & (P[:, 2] > 0.2)
+        c = mix(c, black, belly * smooth(np.abs((at / 0.43 - look['stripe'] + 0.5 + 0.10 * np.cos(P[:, 1] * 16)) % 1 - 0.5), 0.20, 0.27))
         c = mix(c, black, belly * smooth(at, 2.45, 2.65))
-        chest = (P[:, 0] > -0.42) & (P[:, 0] < 0.45)
-        c = mix(c, black, chest * smooth(np.abs(side - 0.16), 0.040, 0.075) * 0.95)
+        chest = (P[:, 0] > spine[1][0]) & (P[:, 0] < 0.45)
+        if name == 'bee':
+            c = mix(c, A(*look['furcol']), chest * 0.8)
+            c = mix(c, black, (P[:, 0] > 0.50) * smooth(P[:, 2], 0.98, 0.90) * 0.85)
+        else:
+            c = mix(c, black, chest * smooth(np.abs(side - 0.16), 0.040, 0.075) * 0.95)
         c = mix(c, black, (P[:, 0] > 0.45) * smooth(P[:, 2], 1.14, 1.20) * 0.95)
         c = mix(c, black, (P[:, 0] > 0.75) * (P[:, 2] > 1.19))
         c = mix(c, black, (P[:, 0] > 0.90) * smooth(P[:, 2], 0.80, 0.74))
-        leg = (P[:, 2] < 0.80) & (side > 0.24) & (P[:, 0] > -0.75)
+        leg = (P[:, 2] < 0.80) & (side > 0.24) & (P[:, 0] > -0.75) & ~belly
         c = np.where(leg[:, None], mix(np.tile(gold, (len(P), 1)), black, smooth(P[:, 2], 0.52, 0.60) * 0.95), c)
         ed = np.linalg.norm(P * A(1, 0, 1) + side[:, None] * A(0, 1, 0) - eyeat, axis=1)
-        c = mix(c, (0.008, 0.004, 0.004), 0.9 * smooth(ed, 0.215, 0.172))
+        c = mix(c, (0.008, 0.004, 0.004), 0.9 * smooth(ed, er * 1.30, er * 1.045))
+        if root is not None:
+            return np.clip(c * (0.55 + 0.75 * root)[:, None], 0, 1), None, 0.9
         return np.clip(c, 0, 1), relief(lambda p, q: 0.005 * fbm(p, 9, 3, 3), tx, 0.004, 0.7), 0.26
-    finish('wasp', items, rig, painter, size)
+    finish(name, items, rig, painter, size)
 
+
+
+
+def ant(size=1024):
+    """A soldier: polished russet, a head too big for it, and jaws like a pair of tongs. Bones as the spider's, three pairs of legs."""
+    lo, mid, hi = (0.075, 0.012, 0.006), (0.30, 0.052, 0.014), (0.62, 0.150, 0.030)
+    gold = A(0.95, 0.52, 0.05)
+
+    def colour(P, tone, l, part, t):
+        c = ramp(0.48 + 0.40 * fbm(P, 2.0, 2, 9) + 0.10 * tone, lo, mid, hi)
+        c = mix(c, (0.055, 0.010, 0.008), l * ((part == 2) * 0.9 + (part == 1) * smooth(t, 0.45, 0.8) * 0.8))
+        c = mix(c, gold * 0.8, l * (part == 3) * smooth(t, 0.5, 0.9) * 0.6)
+        ring = (1 - l) * (P[:, 0] < -0.42) * smooth(np.abs(((P[:, 0] + 0.55) / 0.27) % 1 - 0.5), 0.36, 0.44)
+        c = mix(c, gold * (0.75 + 0.15 * tone)[:, None], ring * smooth(P[:, 2], 0.45, 0.62) * 0.9)
+        return mix(c, (0.045, 0.008, 0.006), (1 - l) * (P[:, 0] < -1.12) * 0.7)
+
+    eight_legs('ant', size, body=((0.16, 0, 0.62), (0.42, 0.23, 0.235)), head=((0.82, 0, 0.74), (0.37, 0.40, 0.31)), belly=((-0.84, 0, 0.72), (0.54, 0.42, 0.385)),
+               legs=[leg(44, 0.20, 1.20, 1.02, 0.36, 0.080, 0.56, 0.32), leg(-4, 0.20, 1.15, 0.98, 0.36, 0.078, 0.56, 0.16), leg(-46, 0.20, 1.40, 1.04, 0.36, 0.084, 0.56, 0.0)],
+               fangs=(([(1.08, 0.17, 0.62), (1.30, 0.25, 0.58), (1.46, 0.15, 0.56)], [0.105, 0.085, 0.060], 0), ([(1.44, 0.17, 0.56), (1.54, 0.08, 0.55), (1.58, 0.0, 0.54)], 0.055)),
+               palps=([(1.02, 0.13, 0.95), (1.22, 0.32, 1.32), (1.58, 0.50, 1.28), (1.88, 0.62, 1.02)], [0.055, 0.050, 0.046, 0.054], 0),
+               eyes=[((1.02, 0.250, 0.86), 0.125, 0.55, -0.10)], irises=(1.0, 0.60, 0.04), lids=(0.13, 0.022, 0.010), colour=colour, marks=lambda P, N, c: c, fur=0.055, budget=5600, slant=0.72, lidup=14, legfur=0.6,
+               bristles=[(lambda P, N, l: (1 - l) * (N[:, 2] > 0.0) * (P[:, 0] < -0.4), 60, 0.10, 0.12, 0.028, 0.8), (lambda P, N, l: l * (P[:, 2] > 0.2), 70, 0.09, 0.09, 0.026, 0.7)])
+
+
+def millipede(size=1024):
+    """The Meadow Centipede. Bones: body (front half), mid, rear, leg L or R 0-7, fang and palp (feelers) L/R; and 'ball', which it
+    becomes when it rolls: a mesh of its own, 'curled', parked out of the way while the shadows are baked."""
+    skin = lambda: M.vcol(0.8, 0.0, 40.0, 'shell')
+    violet, teal, amber = A(0.135, 0.030, 0.420), A(0.030, 0.720, 0.500), A(0.95, 0.40, 0.035)
+    sides = (('L', A(1, 1, 1)), ('R', A(1, -1, 1)))
+    X = [0.46 - 0.285 * i for i in range(8)]
+    W = [0.36, 0.41, 0.44, 0.45, 0.44, 0.41, 0.36, 0.28]
+    b = Sculpt()
+    b.ell((0.84, 0, 0.55), (0.33, 0.37, 0.30), k=0.04)
+    for x, w in zip(X, W):
+        b.ell((x, 0, 0.46), (0.225, w, w * 0.80), k=0.022).ell((x - 0.10, 0, 0.50), (0.105, w * 1.05, w * 0.86), k=0.03)
+    b.ell((-0.55, 0, 0.30), (1.15, 0.28, 0.16), k=0.05).ell((-1.72, 0, 0.40), (0.15, 0.15, 0.13), k=0.05)
+    bones = {'body': (None, A(0.10, 0, 0.44)), 'mid': ('body', A(-0.30, 0, 0.44)), 'rear': ('mid', A(-0.95, 0, 0.42)), 'ball': (None, A(0, 0, -6))}
+    reach = {'body': [(A(0.02, 0, 0.45), A(0.95, 0, 0.52), 0.36)], 'mid': [(A(-0.40, 0, 0.45), A(-0.80, 0, 0.45), 0.42)], 'rear': [(A(-1.10, 0, 0.43), A(-1.72, 0, 0.40), 0.32)]}
+    for s, m in sides:
+        for i, (x, w) in enumerate(zip(X, W)):
+            q = [A(*v) * m for v in ((x, w * 0.70, 0.34), (x + 0.02, w + 0.20, 0.44), (x - 0.02, w + 0.40, 0.22), (x - 0.05, w + 0.44, 0.02))]
+            n = f'leg{s}{i}'
+            bones[n] = ('body' if i < 3 else 'mid' if i < 5 else 'rear', q[0])
+            b.path(q, [0.080, 0.074, 0.056, 0.038], 0.03)
+            reach[n] = [(q[0] * 0.75 + q[1] * 0.25, q[1], 0.075), (q[1], q[2], 0.06), (q[2], q[3], 0.045)]
+        q = [A(*v) * m for v in ((0.98, 0.13, 0.76), (1.14, 0.28, 1.08), (1.40, 0.44, 1.14), (1.62, 0.52, 0.98))]
+        bones['palp' + s] = ('body', q[0])
+        b.path(q, [0.058, 0.050, 0.046, 0.040], 0.03).ell(q[3], (0.075,) * 3, k=0.02)
+        reach['palp' + s] = [(q[i] + (A(0.02, 0, 0.05) if i == 0 else 0), q[i + 1], 0.05) for i in range(3)]
+        q = [A(*v) * m for v in ((1.04, 0.15, 0.40), (1.20, 0.18, 0.34), (1.27, 0.06, 0.31))]
+        bones['fang' + s] = ('body', q[0])
+        b.path(q, [0.085, 0.066, 0.024], 0.03)
+        reach['fang' + s] = [(q[0], q[2], 0.06)]
+        e = A(0.98, 0.225, 0.665) * m
+        b.ell(e, (0.148,) * 3, k=0.02, cut=True).cap(e + A(0.11, -0.12 * m[1], 0.09), e + A(-0.06, 0.12 * m[1], 0.18), 0.045, 0.038, 0.04)
+    body = b.mesh('coat', 0.0205, skin())
+    thin(body, 6800)
+    body['paint'], body['detail'] = 'hide', 1.0
+    rig = Rig(bones, reach, 0.022)
+    items = [(body, rig.weights(get_mesh(body)[0]))]
+    solid = lambda o, bone: items.append((o, rig.rigid(len(get_mesh(o)[0]), bone)))
+    for s, m in sides:
+        c = A(0.98, 0.225, 0.665) * m
+        solid(eye(c, 0.145, 0.50 * m[1], -0.12, M.eye((0.16, 0.95, 0.62))), 'body')
+        l = lid(c, 0.161, 0.50, 20, 0.55, m[1])
+        l.data.materials.append(skin())
+        l['paint'] = 'lid'
+        solid(l, 'body')
+    # The wheel: ten plates, one over the next, wound round the Y axis.
+    N_ = 10
+    k = Sculpt().ell((0, 0, 0), (0.60, 0.46, 0.60), k=0.03)
+    for i in range(N_):
+        a = i / N_ * 2 * math.pi
+        k.ell((math.cos(a) * 0.52, 0, math.sin(a) * 0.52), (0.325, 0.56, 0.235), rot=(0, -a - math.pi / 2 + 0.22, 0), k=0.018)
+    ball = k.mesh('ball', 0.024, skin())
+    thin(ball, 2600)
+    set_co(ball, get_mesh(ball)[0] + A(0, 0, -6))
+    ball['paint'], ball['mesh'], ball['detail'] = 'ball', 'curled', 1.2
+    solid(ball, 'ball')
+
+    def painter(o, tx):
+        P, N = tx['P'], tx['N']
+        n = fbm(P, 3.0, 3, 4)
+        if o['paint'] == 'lid':
+            return np.tile(violet * 0.55, (len(P), 1)), None, 0.3
+        if o['paint'] == 'ball':
+            q = P + A(0, 0, 6)
+            a = np.arctan2(q[:, 2], q[:, 0]) / (2 * math.pi) * N_
+            f = (a + 0.5) % 1 - 0.5
+            r = np.hypot(q[:, 0], q[:, 2])
+            y = np.abs(q[:, 1])
+            c = ramp(0.45 + 0.5 * n, tuple(violet * 0.55), tuple(violet), tuple(violet * 1.6 + 0.02))
+            c = mix(c, teal, smooth(np.hypot(f * 0.52, y), 0.120, 0.095) * (r > 0.55))
+            c = mix(c, teal, smooth(np.hypot(f * 0.52, y - 0.32), 0.070, 0.050) * (r > 0.5))
+            c = mix(c, amber, smooth(np.abs(f), 0.42, 0.48) * (r > 0.5) * 0.85)
+            c = mix(c, amber * 0.8, smooth(r, 0.40, 0.34) * smooth(y, 0.30, 0.38))
+            return np.clip(c, 0, 1), relief(lambda p, q_: 0.004 * fbm(p, 9, 3, 3), tx, 0.004, 0.7), 0.24
+        side = np.abs(P[:, 1])
+        c = ramp(0.45 + 0.5 * n, tuple(violet * 0.55), tuple(violet), tuple(violet * 1.6 + 0.02))
+        up = smooth(N[:, 2], 0.0, 0.3)
+        for x, w in zip(X, W):
+            c = mix(c, teal, smooth(np.hypot(P[:, 0] - x - 0.045, P[:, 1]), 0.098, 0.078) * up)
+            c = mix(c, teal, smooth(np.hypot(P[:, 0] - x - 0.045, side - w * 0.62), 0.056, 0.040) * up)
+            c = mix(c, amber, smooth(np.abs(P[:, 0] - x + 0.145), 0.040, 0.020) * smooth(P[:, 2], 0.40, 0.50) * (side < w * 1.1) * 0.85)
+        wide = np.interp(P[:, 0], X[::-1], W[::-1])
+        under = smooth(P[:, 2], 0.30, 0.22) * (side < wide * 0.85)
+        c = mix(c, (0.90, 0.52, 0.30), under)
+        limb = smooth(side, wide + 0.02, wide + 0.06) * (P[:, 0] < 0.75)
+        c = mix(c, amber * (1 + 0.25 * n)[:, None], limb)
+        c = mix(c, (0.30, 0.06, 0.02), limb * smooth(P[:, 2], 0.16, 0.05))
+        c = mix(c, violet * 0.6, (P[:, 0] > 0.70) * 0.55)
+        c = mix(c, amber, (P[:, 0] > 1.10) * (P[:, 2] < 0.50) * 0.9)
+        c = mix(c, amber, (P[:, 2] > 0.93) * (P[:, 0] > 1.0) * smooth(P[:, 0], 1.10, 1.35) * 0.95)
+        ed = np.linalg.norm(P * A(1, 0, 1) + side[:, None] * A(0, 1, 0) - A(0.98, 0.225, 0.665), axis=1)
+        c = mix(c, (0.010, 0.004, 0.014), 0.9 * smooth(ed, 0.190, 0.152))
+        return np.clip(c, 0, 1), relief(lambda p, q: 0.004 * fbm(p, 9, 3, 3), tx, 0.004, 0.7), 0.24
+    finish('millipede', items, rig, painter, size)
 
 
 if __name__ == '__main__':

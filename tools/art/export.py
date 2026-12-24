@@ -17,7 +17,7 @@ import nature as T
 
 OUT = os.environ.get('ART_OUT', CACHE)
 C = lambda *v: np.array(v, float)
-CARD = {'feather': 'feather', 'leaf_frond': 'frond', 'leaf_leaves': 'leaves', 'leaf_needles': 'needles', 'emblem': 'emblem', 'glow_ember': 'glow', 'glow_lantern': 'glow'}
+CARD = {'feather': 'feather', 'leaf_frond': 'frond', 'leaf_leaves': 'leaves', 'leaf_needles': 'needles', 'leaf_petal': 'petal', 'emblem': 'emblem', 'glow_ember': 'glow', 'glow_lantern': 'glow'}
 
 
 def is_card(o):
@@ -349,11 +349,24 @@ def scenery(name):
         one(T.dune(r), size=256, budget=500)
     elif name == 'cliff':
         one(T.cliff(r), size=1024, budget=3600)
+    elif name in ('bloom1', 'bloom2', 'bloom3', 'bloom4'):
+        one(T.bloomtree(r, int(name[-1])), size=512, budget=1500)
+    elif name in ('bigbloom1', 'bigbloom2'):
+        one(T.bloomtree(r, 3 if name == 'bigbloom1' else 2, h=6.6, k=1.7, big=True), size=512, budget=1200)
+    elif name == 'lanternflower':
+        one(T.lanternflower(r), size=256, budget=1500)
+    elif name == 'lupin':
+        one(T.lupin(r), size=128, budget=90)
+    elif name in ('posy1', 'posy2', 'posy3'):
+        one(T.posy(r, int(name[-1])), size=128, budget=130)
+    elif name in ('nectarbell', 'puffleaf', 'puffball'):
+        one(getattr(T, name)(r), size=256, budget=900)
 
 
 SCEN = ['tree1', 'tree2', 'bigtree', 'ponga', 'pine', 'fern', 'rock1', 'rock2', 'rock3', 'snowrock', 'drift', 'seastack', 'log', 'driftlog', 'crate', 'honey', 'plume', 'portal', 'grub', 'egg', 'nest', 'burrow',
         'beech1', 'beech2', 'beech3', 'bigbeech', 'leafpile', 'stump', 'basalt', 'lavarock1', 'lavarock2', 'charred', 'stalagmite1', 'stalagmite2', 'stalactite', 'mushrooms', 'caverock',
-        'sinter1', 'sinter2', 'vent', 'deadtree', 'rimu1', 'rimu2', 'fiordrock', 'cliff']
+        'sinter1', 'sinter2', 'vent', 'deadtree', 'rimu1', 'rimu2', 'fiordrock', 'cliff',
+        'bloom1', 'bloom2', 'bloom3', 'bloom4', 'bigbloom1', 'bigbloom2', 'lanternflower', 'lupin', 'posy1', 'posy2', 'posy3', 'nectarbell', 'puffleaf', 'puffball']
 
 if __name__ == '__main__':
     for n in sys.argv[1:]:

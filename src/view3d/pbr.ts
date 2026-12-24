@@ -29,6 +29,18 @@ export function solidMaterial(src: THREE.MeshStandardMaterial, rim = 1): THREE.M
   return m;
 }
 
+/** Petals and the broad leaves of the Spring Meadow: their own colours, no cut-out, light coming through, and a sway. */
+export function petalMaterial(rim = 1): THREE.MeshStandardMaterial {
+  const m = cardMaterial('leaves', rim);
+  m.map = null;
+  m.alphaTest = 0;
+  m.alphaToCoverage = false;
+  m.userData.cut = 0;
+  m.color.setRGB(1.2, 1.16, 1.12); // hardly any of the warmth that leaves get: blue has to stay blue
+  m.roughness = 0.55;
+  return m;
+}
+
 const LEAFY: Partial<Record<CardKind, number>> = { frond: 0.10, leaves: 0.07, needles: 0.035 };
 
 /** Feathers and leaves: cut-out cards, softly lit from both sides. Leaves also sway and let light through. */

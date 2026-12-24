@@ -11,7 +11,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
  * a phone's browser closes a page that takes too much memory.
  */
 
-export const CHARACTER_MODELS = ['kiwi', 'rat', 'cat', 'possum', 'dog', 'stoat', 'matriarch', 'hedgehog', 'bighog', 'boar', 'stag', 'whitepossum', 'goat', 'ferret', 'wallaby', 'skitter', 'spider', 'centipede', 'leech', 'lizard', 'basilisk', 'croc', 'rattler', 'viper', 'scorpion', 'cobra', 'salamander', 'beetle', 'toad', 'dartfrog', 'eel', 'otter', 'hare', 'tahr', 'crab', 'octopus', 'jellyfish', 'wasp', 'weasel'] as const;
+export const CHARACTER_MODELS = ['kiwi', 'rat', 'cat', 'possum', 'dog', 'stoat', 'matriarch', 'hedgehog', 'bighog', 'boar', 'stag', 'whitepossum', 'goat', 'ferret', 'wallaby', 'skitter', 'spider', 'centipede', 'leech', 'lizard', 'basilisk', 'croc', 'rattler', 'viper', 'scorpion', 'cobra', 'salamander', 'beetle', 'toad', 'dartfrog', 'eel', 'otter', 'hare', 'tahr', 'crab', 'octopus', 'jellyfish', 'wasp', 'weasel', 'bee', 'ant', 'millipede', 'hornet'] as const;
 /** Things that turn up on every map. */
 const PROP_MODELS = ['crate', 'honey', 'plume', 'portal', 'grub', 'egg', 'nest', 'burrow'];
 /** What grows and lies about on each map. */
@@ -25,6 +25,7 @@ export const PLACE_MODELS: Record<Biome, readonly string[]> = {
   geysers: ['sinter1', 'sinter2', 'vent', 'deadtree', 'driftlog'],
   fiord: ['rimu1', 'rimu2', 'fiordrock', 'cliff', 'log', 'fern', 'ponga'],
   swamp: ['swamptree1', 'swamptree2', 'bigswamp', 'swamplog', 'cattail', 'fern'],
+  meadow: ['bloom1', 'bloom2', 'bloom3', 'bloom4', 'bigbloom1', 'bigbloom2', 'lanternflower', 'lupin', 'posy1', 'posy2', 'posy3', 'nectarbell', 'puffleaf', 'puffball', 'rock1', 'rock2', 'log'],
   desert: ['redrock1', 'redrock2', 'hoodoo', 'arch', 'cactus1', 'cactus2', 'timber', 'wreck', 'dune'],
 };
 const BIOMES = Object.keys(PLACE_MODELS) as Biome[];

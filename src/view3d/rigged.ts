@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { model } from './assets';
 import type { CharacterId, CharacterRig } from './characters';
-import { beetle, centipede, EIGHT, eightLegs } from './crawlers';
-import { crab, jellyfish, octopus, wasp } from './drifters';
+import { beetle, centipede, EIGHT, eightLegs, millipede } from './crawlers';
+import { crab, FLIERS, jellyfish, octopus, wasp } from './drifters';
 import { HOPPERS, hopper } from './hoppers';
 import { leech, mound, scorpion, serpent, SNAKES, SPRAWL, sprawler } from './reptiles';
 import { blink, clamp, ease, follow, gait, Leg, Spring, step, turn } from './motion';
@@ -45,9 +45,9 @@ interface Manner {
 const TROT: Manner['beat'] = [0, 0.5, 0.5, 1];
 const BOUND: Manner['beat'] = [0, 0.1, 0.5, 0.62];
 
-type Crawler = 'spider' | 'skitter' | 'centipede' | 'beetle';
+type Crawler = 'spider' | 'skitter' | 'centipede' | 'beetle' | 'ant' | 'millipede';
 type Scaly = 'leech' | 'lizard' | 'basilisk' | 'croc' | 'rattler' | 'viper' | 'scorpion' | 'cobra' | 'salamander' | 'eel' | 'toad' | 'dartfrog';
-type Drifter = 'crab' | 'octopus' | 'jellyfish' | 'wasp';
+type Drifter = 'crab' | 'octopus' | 'jellyfish' | 'wasp' | 'bee' | 'hornet';
 
 const MANNERS: Record<Exclude<CharacterId, 'kiwi' | Crawler | Scaly | Drifter>, Manner> = {
   cat: { reach: 0.85, run: 4.2, beat: TROT, arch: 0, low: 0.3, tail: 0.45, wag: 1, lunge: 'leap', eyes: 0.4 },
@@ -71,7 +71,7 @@ const MANNERS: Record<Exclude<CharacterId, 'kiwi' | Crawler | Scaly | Drifter>, 
 };
 
 /** Parts that shine by themselves: the Goat's horn rings, the White Possum's mushrooms, marks that warn. */
-const SHINE: Partial<Record<CharacterId, [color: number, strength: number]>> = { goat: [0xff3c0a, 2.2], whitepossum: [0x1c94ff, 1.3], spider: [0xff4a10, 2.4], skitter: [0x20e0b0, 1.6], centipede: [0xffa01c, 2.2], scorpion: [0xffb81c, 2.4], salamander: [0xff5a14, 2], beetle: [0xffb020, 2.4], eel: [0x3ad8ff, 1.8], jellyfish: [0xffc060, 2], wasp: [0xff7a18, 2.2] };
+const SHINE: Partial<Record<CharacterId, [color: number, strength: number]>> = { goat: [0xff3c0a, 2.2], whitepossum: [0x1c94ff, 1.3], spider: [0xff4a10, 2.4], skitter: [0x20e0b0, 1.6], centipede: [0xffa01c, 2.2], scorpion: [0xffb81c, 2.4], salamander: [0xff5a14, 2], beetle: [0xffb020, 2.4], eel: [0x3ad8ff, 1.8], jellyfish: [0xffc060, 2], wasp: [0xff7a18, 2.2], hornet: [0xff3c0a, 2.6] };
 /** And how they flare up when something is about to happen. */
 const FLARE: Partial<Record<CharacterId, string>> = { salamander: 'hot', beetle: 'open', eel: 'charged', jellyfish: 'lit' };
 
@@ -125,7 +125,7 @@ export function riggedCharacter(id: CharacterId): CharacterRig | null {
         film = solid.clone();
         Object.assign(film, { transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false });
         film.color.multiplyScalar(0.7);
-        film.emissive.set(0x3a2408);
+        film.emissive.set(id === 'bee' ? 0x20303a : 0x3a2408);
         materials.push(film);
       }
       mesh.material = film;
@@ -147,11 +147,12 @@ export function riggedCharacter(id: CharacterId): CharacterRig | null {
   const box = new THREE.Box3();
   for (const s of skins) if (id !== 'centipede' || pieces.head.includes(s)) box.expandByObject(s);
   let act: Pick<CharacterRig, 'animate'>;
-  if (id === 'beetle') act = beetle(bone, SIZE[id]);
+  if (id === 'millipede') act = millipede(bone, SIZE[id]);
+  else if (id === 'beetle') act = beetle(bone, SIZE[id]);
   else if (id === 'toad' || id === 'dartfrog') act = hopper(bone, HOPPERS[id]);
   else if (id === 'kiwi') act = kiwi(bone, SIZE[id], glow);
   else if (id === 'centipede') act = centipede(bone, SIZE[id], pieces);
-  else if (id === 'spider' || id === 'skitter') {
+  else if (id === 'spider' || id === 'skitter' || id === 'ant') {
     const silk = id === 'spider' ? thread() : null;
     if (silk) root.add(silk);
     act = eightLegs(bone, SIZE[id], EIGHT[id], silk);
@@ -166,9 +167,9 @@ export function riggedCharacter(id: CharacterId): CharacterRig | null {
   else if (id === 'leech') act = leech(bone, SIZE[id]);
   else if (id === 'crab') act = crab(bone, SIZE[id]);
   else if (id === 'octopus') act = octopus(bone, SIZE[id]);
-  else if (id === 'jellyfish' || id === 'wasp') {
-    act = id === 'wasp' ? wasp(bone, SIZE[id]) : jellyfish(bone, SIZE[id]);
-    box.max.y += (id === 'wasp' ? 0.6 : 1.1) * SIZE[id]; // modelled where it stands, not where it flies
+  else if (id === 'jellyfish' || id === 'wasp' || id === 'bee' || id === 'hornet') {
+    act = id === 'jellyfish' ? jellyfish(bone, SIZE[id]) : wasp(bone, SIZE[id], FLIERS[id]);
+    box.max.y += (id === 'jellyfish' ? 1.1 : 0.6) * SIZE[id]; // modelled where it stands, not where it flies
   } else act = fourLegs(bone, SIZE[id], MANNERS[id]);
   const rig: CharacterRig = { root, body: body!, materials, iconHeight: box.max.y + 0.7, box, posed: true, ...act };
   if (glow && FLARE[id]) flare(rig, glow, SHINE[id]![1], FLARE[id]!);

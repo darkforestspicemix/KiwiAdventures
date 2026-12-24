@@ -553,6 +553,15 @@ def step_bush(i):
     return mix(0.16, *parts)
 
 
+def step_meadow(i):
+    """Soft, wet spring grass."""
+    p = u(0.9, 1.1)
+    parts = [(0, 0.35, thud(0.09, 150 * p, 80, 0.05, 0.012)), (0, 0.9, air(0.13, [(0, 1900 * p), (0.5, 3400 * p), (1, 2200 * p)], 1.4) * env(int(0.13 * SR), 0.014, 0.08))]
+    for _ in range(5):
+        parts.append((u(0, 0.08), u(0.2, 0.5), air(0.03, u(3000, 6500), 1.2) * env(int(0.03 * SR), 0.001, 0.012)))
+    return mix(0.18, *parts)
+
+
 def step_winter(i):
     """Dry snow: a creaking crunch of many small grains."""
     n = int(0.2 * SR)
@@ -880,6 +889,86 @@ def warn_centipede(i):
     return mix(0.62, *out, (0, 0.5, air(0.45, [(0, 1800), (1, 4400)], 1.3, [(0, 0), (0.9, 1), (1, 0)])), (0.46, 1.0, struck(0.1, [780, 1720, 3100], [0.04, 0.025, 0.015], [1, 0.6, 0.4], 0.03, 0.6)))
 
 
+def dandelionShot(i):
+    """A puff of breath, and something light takes off."""
+    p = u(0.92, 1.1)
+    n = int(0.24 * SR)
+    return mix(0.28, (0, 1.0, air(0.24, [(0, 1300 * p), (0.2, 3400 * p), (1, 5200 * p)], 1.3) * env(n, 0.012, 0.17)), (0, 0.18, struck(0.16, [1480 * p, 2960 * p], [0.12, 0.06], [1, 0.4], 0.01)))
+
+
+def snapShot(i):
+    """Jaws made of petals: a wet snap, and a gulp."""
+    p = u(0.92, 1.09)
+    return mix(0.4, (0, 0.5, air(0.1, [(0, 700 * p), (1, 2200 * p)], 1.4) * env(int(0.1 * SR), 0.03, 0.07)), (0.06, 1.0, struck(0.09, [520 * p, 1240 * p, 2500 * p], [0.05, 0.03, 0.015], [1, 0.7, 0.4], 0.03, 0.9)), (0.06, 0.9, thud(0.12, 300 * p, 110, 0.08, 0.015)),
+               (0.16, 0.45, voice([(0, 210 * p), (0.5, 330 * p), (1, 150 * p)], [(520, 220, 1), (1300, 400, 0.4)], 0.16, [(0, 0), (0.2, 1), (1, 0)], 0.3, 0.4, 0.03)))
+
+
+def bloom(i):
+    """A sunflower opens: a creak, a rustle, and a warm little chord."""
+    return mix(1.0, (0, 0.7, crackle(0.4, 20, 900, 3200, peak=0.35)), (0, 0.6, air(0.45, [(0, 700), (1, 2600)], 1.5, [(0, 0), (0.5, 1), (1, 0)])), *[(0.10 + 0.05 * k, 0.4, kalimba(note(q), 0.7)) for k, q in enumerate(('G4', 'B4', 'D5', 'G5'))])
+
+
+def seedShot(i):
+    """Seeds spat out of a sunflower."""
+    p = u(0.93, 1.1)
+    return mix(0.16, *[(0.018 * k, 0.8 - 0.15 * k, struck(0.06, [1050 * p * (1 + 0.1 * k), 2350 * p], [0.03, 0.018], [1, 0.5], 0.03, 0.6)) for k in range(3)], (0, 0.5, air(0.1, 2600 * p, 1.4) * env(int(0.1 * SR), 0.002, 0.05)))
+
+
+def stingShot(i):
+    """The Great Hornet flicks its tail."""
+    p = u(0.92, 1.1)
+    n = int(0.22 * SR)
+    return mix(0.24, (0, 1.0, air(0.2, [(0, 5200 * p), (0.3, 3200 * p), (1, 1500 * p)], 1.0) * env(int(0.2 * SR), 0.002, 0.12)), (0, 0.5, swarm(0.22, 520 * p, 260 * p, 2) * env(n, 0.003, 0.14)))
+
+
+def sip(i):
+    """Nectar, straight from the bell."""
+    return mix(1.1, *[(0.09 * k, 0.5, voice([(0, 240 + 40 * k), (0.6, 420 + 50 * k), (1, 300)], [(700, 260, 1), (1700, 500, 0.4)], 0.09, [(0, 0), (0.3, 1), (1, 0)], 0.5, 0.2, 0.02)) for k in range(3)], *[(0.28 + 0.07 * k, 0.55, kalimba(note(q), 0.8)) for k, q in enumerate(('D5', 'F#5', 'A5', 'D6'))])
+
+
+def pollen(i):
+    """A puffbloom goes off: a soft pop, a rush, and a sneeze of gold."""
+    p = u(0.94, 1.07)
+    n = int(0.9 * SR)
+    return mix(1.1, (0, 1.2, thud(0.24, 240 * p, 80, 0.16, 0.03)), (0, 1.0, air(0.9, [(0, 1200 * p), (0.15, 4200 * p), (1, 2400 * p)], 1.7) * env(n, 0.006, 0.5)), *[(u(0.05, 0.7), u(0.05, 0.14), struck(0.2, [u(2300, 4200)], [0.14], [1], 0.01)) for _ in range(12)])
+
+
+def die_bee(i):
+    """A startled buzz, going down, and a bump in the grass."""
+    p = u(0.92, 1.12)
+    n = int(0.3 * SR)
+    return mix(0.42, (0, 0.9, swarm(0.3, 420 * p, 150 * p, 2) * curve([(0, 1), (0.5, 0.7), (1, 0)], n)), (0.24, 0.7, thud(0.1, 200 * p, 90, 0.07, 0.02)), (0.24, 0.4, poof(0.16)))
+
+
+def die_ant(i):
+    """A small dry crunch, and six feet letting go."""
+    p = u(0.92, 1.12)
+    return mix(0.34, (0, 0.9, air(0.05, 3200 * p, 1.5) * env(int(0.05 * SR), 0.001, 0.025)), (0.012, 0.6, struck(0.08, [1200 * p, 2650 * p], [0.04, 0.02], [1, 0.6], 0.03, 0.7)), *ticks(0.2, 34, 1700, 3300, 0.4), (0.04, 0.35, poof(0.2)))
+
+
+def die_millipede(i):
+    """All its plates come down one after the other."""
+    p = u(0.93, 1.08)
+    return mix(0.75, *[(0.045 * k, 0.8 - 0.06 * k, struck(0.1, [(620 - 34 * k) * p, (1500 - 70 * k) * p, 2900 * p], [0.05, 0.03, 0.015], [1, 0.6, 0.3], 0.03, 0.5)) for k in range(9)], (0, 0.6, thud(0.16, 210 * p, 90, 0.1, 0.02)), (0.22, 0.45, poof(0.3)))
+
+
+def warn_bee(i):
+    """The swarm takes a breath together."""
+    n = int(0.6 * SR)
+    return mix(0.62, (0, 0.9, swarm(0.6, 190, 440, 5) * curve([(0, 0.15), (0.9, 1), (1, 0)], n)))
+
+
+def warn_ant(i):
+    """Jaws, clicking in anger."""
+    return mix(0.42, *[(0.055 * k, 0.5 + 0.07 * k, struck(0.05, [u(1500, 1900), u(3000, 3900)], [0.02, 0.012], [1, 0.6], 0.03, 0.8)) for k in range(6)], (0, 0.35, air(0.36, [(0, 2200), (1, 4200)], 1.2, [(0, 0), (0.8, 1), (1, 0)])))
+
+
+def warn_millipede(i):
+    """Plate after plate clicks shut."""
+    out = [(0.52 * (1 - (1 - k / 11) ** 0.7), 0.4 + 0.05 * k, struck(0.08, [520 + 48 * k, 1300 + 90 * k], [0.04, 0.02], [1, 0.6], 0.02, 0.5)) for k in range(12)]
+    return mix(0.7, *out, (0.54, 1.0, struck(0.12, [430, 990, 2100], [0.07, 0.04, 0.02], [1, 0.6, 0.4], 0.02, 0.7)))
+
+
 def die_dog(i):
     p = u(0.92, 1.08)
     yelp = [(0.15 * k, 0.95 - 0.3 * k, voice([(0, 700 * p), (0.25, 1150 * p), (1, 520 * p)], [(1100, 380, 1), (2500, 600, 0.6), (3900, 900, 0.25)], 0.17, [(0, 0), (0.1, 1), (1, 0)], 0.15, 0.2, 0.02)) for k in range(2)]
@@ -989,6 +1078,16 @@ def roar_cobra(i):
     n = int(1.4 * SR)
     hiss = air(1.4, [(0, 2400 * p), (0.25, 5200 * p), (0.7, 4400 * p), (1, 2600 * p)], 1.4) * curve([(0, 0), (0.12, 1), (0.6, 0.85), (1, 0)], n) * (0.85 + 0.15 * np.sin(2 * np.pi * 27 * np.arange(n) / SR))
     return drive(mix(1.5, (0, 1.2, hiss), (0, 1.0, growl(1.3, 66 * p, 1.0)), (0, 0.5, thud(0.8, 90, 40, 0.6, 0.08))), 1.6)
+
+
+def roar_hornet(i):
+    """An engine the size of a cart, revving up."""
+    p = u(0.95, 1.05)
+    n = int(1.5 * SR)
+    rev = [(0, 70 * p), (0.25, 150 * p), (0.4, 105 * p), (0.72, 235 * p), (1, 120 * p)]
+    ph = np.cumsum(curve(rev, n) * (1 + 0.04 * wander(n, 16))) / SR
+    saw = lowpass(sum((2 * ((ph * k) % 1) - 1) / j for j, k in enumerate((1, 1.007, 2.01), 1)), 2600)
+    return drive(mix(1.6, (0, 1.0, saw * curve([(0, 0), (0.1, 1), (0.8, 0.95), (1, 0)], n)), (0, 0.8, growl(1.4, 74 * p, 1.0)), (0.1, 0.35, highpass(swarm(1.3, 300, 560, 3), 700) * curve([(0, 0), (0.6, 1), (1, 0)], int(1.3 * SR)))), 1.7)
 
 
 def roll(i):
@@ -1200,6 +1299,33 @@ def amb_autumn(_=0):
     return loop(r)
 
 
+def amb_meadow(_=0):
+    """A mild wind, crickets, songbirds, and bees going about their work."""
+    def r(d):
+        n = int(d * SR)
+        x = np.stack([air(d, 620 * 2 ** (0.4 * wander(4000, d / 30000)), 2.2) * (0.20 + 0.12 * wander(n, 0.2)) + air(d, 4800, 1.0) * np.clip(0.05 + 0.08 * wander(n, 0.3), 0, 1) for _ in range(2)])
+
+        def cricket():
+            m = int(0.9 * SR)
+            t = np.arange(m) / SR
+            f = u(4100, 5200)
+            return np.sin(2 * np.pi * f * t) * np.clip(np.sin(2 * np.pi * 21 * t), 0, 1) ** 2 * curve([(0, 0), (0.1, 1), (0.8, 1), (1, 0)], m)
+
+        def lark():
+            return mix(1.6, *[(0.11 * k, u(0.5, 1), whistle(u(2400, 3900), 0.09)) for k in range(int(u(6, 13)))])
+
+        def bee():
+            m = int(3.2 * SR)
+            y = np.pad(swarm(3.2, u(170, 215), u(180, 230), 1), (0, 0))[:m] * curve([(0, 0), (0.5, 1), (1, 0)], m)
+            p = np.linspace(-1, 1, m) * (1 if u(0, 1) < 0.5 else -1)
+            return np.stack([y * np.cos((p + 1) * np.pi / 4), y * np.sin((p + 1) * np.pi / 4)])
+        s = [(u(0.3, d - 2), u(0.03, 0.07), u(-1, 1), cricket()) for _ in range(16)]
+        s += [(u(0.5, d - 4), u(0.07, 0.16), u(-0.9, 0.9), hall(lark(), 1.4, 0.4)) for _ in range(8)]
+        s += [(u(0.5, d - 4), u(0.10, 0.2), 0, bee()) for _ in range(5)]
+        return scatter_in(x, s)
+    return loop(r)
+
+
 def amb_caves(_=0):
     def r(d):
         n = int(d * SR)
@@ -1290,8 +1416,8 @@ SOUNDS = {
     'leafShot': (leafShot, 4, -20), 'glowShot': (glowShot, 4, -21), 'emberShot': (emberShot, 4, -18), 'mudShot': (mudShot, 4, -19), 'waveShot': (waveShot, 4, -18), 'echoShot': (echoShot, 4, -19), 'lantern': (lantern, 1, -18), 'webShot': (webShot, 3, -19),
     'dartShot': (dartShot, 4, -21), 'whipShot': (whipShot, 4, -17), 'cactusShot': (cactusShot, 4, -19), 'sandShot': (sandShot, 3, -15), 'spitShot': (spitShot, 3, -20), 'spores': (spores, 2, -18), 'vortex': (vortex, 1, -16),
     'flameShot': (flameShot, 5, -23), 'steamShot': (steamShot, 3, -16), 'sparkShot': (sparkShot, 4, -20), 'fireSpit': (fireSpit, 4, -24), 'fireBreath': (fireBreath, 2, -16), 'zap': (zap, 3, -18), 'shock': (shock, 2, -15), 'fuse': (fuse, 1, -17), 'buoy': (buoy, 1, -17),
-    'step-bush': (step_bush, 6, -29), 'step-winter': (step_winter, 6, -27), 'step-coast': (step_coast, 6, -29), 'step-autumn': (step_autumn, 6, -28), 'step-caves': (step_caves, 6, -29), 'step-volcano': (step_volcano, 6, -28), 'step-geysers': (step_geysers, 6, -29), 'step-fiord': (step_fiord, 6, -28), 'step-swamp': (step_swamp, 6, -28), 'step-desert': (step_desert, 6, -29),
-    'blowerShot': (blowerShot, 4, -23), 'whirlShot': (whirlShot, 3, -17), 'hive': (hive, 1, -16), 'inflate': (inflate, 2, -15), 'rollSnow': (rollSnow, 2, -16), 'snowBurst': (snowBurst, 3, -14), 'freeze': (freeze, 2, -15), 'thaw': (thaw, 2, -17),
+    'step-bush': (step_bush, 6, -29), 'step-meadow': (step_meadow, 6, -29), 'step-winter': (step_winter, 6, -27), 'step-coast': (step_coast, 6, -29), 'step-autumn': (step_autumn, 6, -28), 'step-caves': (step_caves, 6, -29), 'step-volcano': (step_volcano, 6, -28), 'step-geysers': (step_geysers, 6, -29), 'step-fiord': (step_fiord, 6, -28), 'step-swamp': (step_swamp, 6, -28), 'step-desert': (step_desert, 6, -29),
+    'dandelionShot': (dandelionShot, 4, -23), 'snapShot': (snapShot, 3, -18), 'bloom': (bloom, 1, -17), 'seedShot': (seedShot, 3, -24), 'stingShot': (stingShot, 3, -21), 'sip': (sip, 1, -17), 'pollen': (pollen, 2, -15), 'blowerShot': (blowerShot, 4, -23), 'whirlShot': (whirlShot, 3, -17), 'hive': (hive, 1, -16), 'inflate': (inflate, 2, -15), 'rollSnow': (rollSnow, 2, -16), 'snowBurst': (snowBurst, 3, -14), 'freeze': (freeze, 2, -15), 'thaw': (thaw, 2, -17),
     'rustle': (rustle, 2, -18), 'leaves': (leaves, 3, -17), 'gust': (gust, 1, -15), 'rockfall': (rockfall, 3, -13), 'crumble': (crumble, 2, -20), 'lava': (lava, 2, -17), 'rumble': (rumble, 1, -15), 'thunk': (thunk, 2, -11),
     'bubble': (bubble, 2, -22), 'geyser': (geyser, 3, -15), 'thunder': (thunder, 3, -11), 'plop': (plop, 4, -19), 'boing': (boing, 2, -17), 'splash': (splash, 3, -13),
     'whoosh': (whoosh, 2, -15), 'snap': (snap, 2, -12), 'snakeStrike': (snakeStrike, 3, -16), 'sandBurst': (sandBurst, 2, -14), 'sting': (sting, 2, -14), 'squelch': (squelch, 3, -19), 'storm': (storm, 1, -17),
@@ -1301,17 +1427,17 @@ SOUNDS = {
     'die-rat': (die_rat, 4, -18), 'die-stoat': (die_stoat, 3, -18), 'die-cat': (die_cat, 3, -17), 'die-possum': (die_possum, 3, -17), 'die-dog': (die_dog, 3, -16), 'die-hedgehog': (die_hedgehog, 3, -17), 'die-skitter': (die_skitter, 4, -20), 'die-spider': (die_spider, 3, -17), 'die-centipede': (die_centipede, 4, -18),
     'die-leech': (die_leech, 4, -20), 'die-lizard': (die_lizard, 3, -16), 'die-basilisk': (die_basilisk, 3, -18), 'die-snake': (die_snake, 3, -18), 'die-scorpion': (die_scorpion, 3, -16),
     'die-salamander': (die_salamander, 3, -17), 'die-beetle': (die_beetle, 3, -17), 'die-toad': (die_toad, 3, -15), 'die-frog': (die_frog, 4, -20), 'die-eel': (die_eel, 3, -17), 'die-otter': (die_otter, 3, -18),
-    'die-hare': (die_hare, 3, -18), 'die-tahr': (die_tahr, 3, -16), 'die-crab': (die_crab, 3, -17), 'die-octopus': (die_octopus, 3, -17), 'die-jellyfish': (die_jellyfish, 4, -20), 'die-wasp': (die_wasp, 4, -21), 'die-weasel': (die_weasel, 3, -18),
-    'warn-hare': (warn_hare, 2, -17), 'warn-tahr': (warn_tahr, 2, -17), 'warn-crab': (warn_crab, 2, -18), 'warn-octopus': (warn_octopus, 2, -17), 'warn-wasp': (warn_wasp, 2, -22), 'warn-weasel': (warn_weasel, 2, -19),
+    'die-bee': (die_bee, 4, -21), 'die-ant': (die_ant, 4, -20), 'die-millipede': (die_millipede, 3, -17), 'die-hare': (die_hare, 3, -18), 'die-tahr': (die_tahr, 3, -16), 'die-crab': (die_crab, 3, -17), 'die-octopus': (die_octopus, 3, -17), 'die-jellyfish': (die_jellyfish, 4, -20), 'die-wasp': (die_wasp, 4, -21), 'die-weasel': (die_weasel, 3, -18),
+    'warn-bee': (warn_bee, 2, -20), 'warn-ant': (warn_ant, 2, -21), 'warn-millipede': (warn_millipede, 2, -19), 'warn-hare': (warn_hare, 2, -17), 'warn-tahr': (warn_tahr, 2, -17), 'warn-crab': (warn_crab, 2, -18), 'warn-octopus': (warn_octopus, 2, -17), 'warn-wasp': (warn_wasp, 2, -22), 'warn-weasel': (warn_weasel, 2, -19),
     'warn-salamander': (warn_salamander, 2, -18), 'warn-beetle': (warn_beetle, 2, -18), 'warn-toad': (warn_toad, 2, -15), 'warn-eel': (warn_eel, 2, -18), 'warn-otter': (warn_otter, 2, -19),
     'warn-dog': (warn_dog, 2, -17), 'warn-cat': (warn_cat, 2, -19), 'warn-possum': (warn_possum, 2, -21), 'warn-spider': (warn_spider, 2, -17), 'warn-centipede': (warn_centipede, 2, -17), 'warn-lizard': (warn_lizard, 2, -17), 'warn-basilisk': (warn_basilisk, 2, -19), 'warn-rattler': (warn_rattler, 2, -16), 'warn-scorpion': (warn_scorpion, 2, -17),
-    'roar-boar': (roar_boar, 2, -12), 'roar-matriarch': (roar_matriarch, 2, -13), 'roar-bighog': (roar_bighog, 2, -12), 'roar-stag': (roar_stag, 2, -12), 'roar-whitepossum': (roar_whitepossum, 2, -13), 'roar-goat': (roar_goat, 2, -12), 'roar-ferret': (roar_ferret, 2, -13), 'roar-wallaby': (roar_wallaby, 2, -12), 'roar-croc': (roar_croc, 2, -11), 'roar-cobra': (roar_cobra, 2, -12),
+    'roar-boar': (roar_boar, 2, -12), 'roar-matriarch': (roar_matriarch, 2, -13), 'roar-bighog': (roar_bighog, 2, -12), 'roar-stag': (roar_stag, 2, -12), 'roar-whitepossum': (roar_whitepossum, 2, -13), 'roar-goat': (roar_goat, 2, -12), 'roar-ferret': (roar_ferret, 2, -13), 'roar-wallaby': (roar_wallaby, 2, -12), 'roar-croc': (roar_croc, 2, -11), 'roar-hornet': (roar_hornet, 2, -12), 'roar-cobra': (roar_cobra, 2, -12),
     'roll': (roll, 1, -14), 'stomp': (stomp, 2, -9), 'erupt': (erupt, 1, -9), 'burrow': (burrow, 1, -16),
     'bossIntro': (bossIntro, 1, -12), 'waveStart': (waveStart, 1, -15), 'waveClear': (waveClear, 1, -16), 'bossDie': (bossDie, 1, -10), 'gameOver': (gameOver, 1, -14), 'victory': (victory, 1, -12),
     'click': (click, 2, -22), 'pickup': (pickup, 1, -17), 'callReady': (callReady, 1, -18), 'powerUp': (powerUp, 1, -15), 'powerDown': (powerDown, 1, -18),
     'portalOpen': (portalOpen, 1, -15), 'portalEnter': (portalEnter, 1, -13), 'tide': (tide, 1, -15),
     'amb-bush': (amb_bush, 1, -27), 'amb-winter': (amb_winter, 1, -25), 'amb-coast': (amb_coast, 1, -25),
-    'amb-autumn': (amb_autumn, 1, -27), 'amb-caves': (amb_caves, 1, -28), 'amb-volcano': (amb_volcano, 1, -23), 'amb-geysers': (amb_geysers, 1, -26), 'amb-fiord': (amb_fiord, 1, -25), 'amb-swamp': (amb_swamp, 1, -27), 'amb-desert': (amb_desert, 1, -27),
+    'amb-autumn': (amb_autumn, 1, -27), 'amb-meadow': (amb_meadow, 1, -27), 'amb-caves': (amb_caves, 1, -28), 'amb-volcano': (amb_volcano, 1, -23), 'amb-geysers': (amb_geysers, 1, -26), 'amb-fiord': (amb_fiord, 1, -25), 'amb-swamp': (amb_swamp, 1, -27), 'amb-desert': (amb_desert, 1, -27),
 }
 
 

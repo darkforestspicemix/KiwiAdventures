@@ -184,8 +184,11 @@ export function jellyfish(bone: Bones, size: number): Moves {
   };
 }
 
+/** How the wasp's cousins differ: wingbeat, how high the hum carries the model, and how much its body weighs. */
+export const FLIERS = { wasp: { rise: 0.5, heavy: 1, wings: 1 }, bee: { rise: 0.42, heavy: 1.25, wings: 1.15 }, hornet: { rise: 0.35, heavy: 0.6, wings: 0.8 } } as const;
+
 /** Hangs in the air on wings too fast to see, feet trailing. Its sting swings forward before it uses it. */
-export function wasp(bone: Bones, size: number): Moves {
+export function wasp(bone: Bones, size: number, how: (typeof FLIERS)[keyof typeof FLIERS] = FLIERS.wasp): Moves {
   const [body, head, belly, b1, b2, sting] = ['body', 'head', 'belly', 'b1', 'b2', 'sting'].map(bone);
   const wings = [bone('wingL'), bone('wingR')];
   const feel = [bone('palpL'), bone('palpR')];
@@ -199,9 +202,10 @@ export function wasp(bone: Bones, size: number): Moves {
   const seed = Math.random() * 10;
   let aim = 0;
   let dive = 0;
+  let sat = 0;
   let dead = -1;
   return {
-    flinch: () => void (hit.v += 7),
+    flinch: () => void (hit.v += 7 * how.heavy),
     die: () => void (dead = 0),
     animate(s: State) {
       const dt = Math.max(1, s.dtMs);
@@ -211,10 +215,11 @@ export function wasp(bone: Bones, size: number): Moves {
       const d = dead < 0 ? 0 : ease(dead);
       aim = follow(aim, s.act === 'crouch' ? 1 : 0, dt, 70);
       dive = follow(dive, s.act === 'lunge' ? 1 : 0, dt, 45);
+      sat = follow(sat, how !== FLIERS.wasp && (s.lift ?? 1) < 0.08 && !s.act ? 1 : 0, dt, 110); // down in the grass, wings folded
       const ahead = Math.cos(go.dir) * clamp(go.speed / 5);
       const aside = Math.sin(go.dir) * clamp(go.speed / 5);
       const h = hit.update(0, dt);
-      body.position.set(home.x, home.y + (0.50 + 0.10 * Math.sin(t * 3.4 + seed) + 0.25 * aim - 0.35 * dive) * (1 - d) - 0.72 * d, home.z + 0.07 * Math.sin(t * 2.3 + seed) * (1 - d));
+      body.position.set(home.x, home.y + ((how.rise + (0.10 * Math.sin(t * 3.4 * how.heavy + seed) + 0.25 * aim - 0.35 * dive) * how.heavy) * (1 - sat) - 0.10 * sat) * (1 - d) - 0.72 * d, home.z + 0.07 * Math.sin(t * 2.3 + seed) * (1 - d) * (1 - sat));
       body.rotation.set(-aside * 0.40 + h * 0.4 + d * 2.7, 0, -0.26 * ahead + 0.30 * aim + 0.55 * dive + 0.05 * Math.sin(t * 2.7 + seed) + h * 0.3, 'YXZ');
       head.rotation.set(0.10 * Math.sin(t * 1.9 + seed), 0.14 * Math.sin(t * 1.3 + seed), 0.20 * ahead - 0.28 * aim - 0.45 * dive);
       const c = curl.update(0.10 * Math.sin(t * 2.2 + seed) - 0.20 * ahead + 0.38 * aim + 0.62 * dive, dt) + 0.4 * d;
@@ -223,10 +228,10 @@ export function wasp(bone: Bones, size: number): Moves {
       b2.rotation.z = c * 0.7;
       sting.rotation.z = c * 0.4;
       sting.scale.y = 0.7 + 0.5 * aim + 0.7 * dive;
-      const beat = Math.sin(t * 171 + seed) * (1 - d);
+      const beat = Math.sin(t * 171 * how.wings + seed) * (1 - d) * (1 - 0.94 * sat);
       wings.forEach((w, i) => {
         const side = i ? -1 : 1;
-        w.rotation.set(-side * (0.18 + 0.62 * beat) * (1 - d) + side * 0.25 * d, side * (0.10 * Math.cos(t * 171) - 0.15 * dive + 0.7 * d), 0);
+        w.rotation.set(-side * (0.18 + 0.62 * beat) * (1 - d) + side * 0.25 * d, side * (0.10 * Math.cos(t * 171 * how.wings) * (1 - sat) - 0.15 * dive + 0.7 * Math.max(d, sat)), 0);
       });
       const swing = dangle.update(-0.45 * ahead, dt);
       for (const { leg, foot, i, side } of legs) {

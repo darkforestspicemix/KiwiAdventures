@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { steer } from '../systems/meadow';
+import type { Vec2 } from '../systems/movement';
 
 /** Pooled projectile. Deactivates itself after travelling its range. */
 export class Bullet extends Phaser.Physics.Arcade.Image {
@@ -33,6 +35,10 @@ export class Bullet extends Phaser.Physics.Arcade.Image {
   shards: { count: number; mul: number; rangePx: number } | null = null;
   /** Called with where it ended, for those. */
   onBurst: ((b: Bullet) => void) | null = null;
+  /** Drifts toward whoever is near (Dandelion Puffer): how close, how fast it turns (radians per second), and who that is. */
+  seek: { px: number; rate: number; near: (x: number, y: number, px: number) => Vec2 | null } | null = null;
+  /** Health for the kiwi with every hit, while there is any `left` for this shot (Snapdragon). */
+  sip: { hp: number; left: number } | null = null;
   /** Extra enemies this shot may still pass through. */
   pierceLeft = 0;
   /** Enemies already hit, so a piercing shot never hits the same one twice. */
@@ -54,6 +60,7 @@ export class Bullet extends Phaser.Physics.Arcade.Image {
     this.freeze = null;
     this.dizzyMs = this.rehitMs = this.rehitIn = 0;
     this.shards = this.onBurst = null;
+    this.seek = this.sip = null;
     this.slowMul = slowMul;
     this.slowMs = slowMs;
     this.pierceLeft = pierce;
@@ -88,11 +95,19 @@ export class Bullet extends Phaser.Physics.Arcade.Image {
       this.rehitIn = this.rehitMs;
       this.hits.clear();
     }
+    if (this.seek) this.drift(this.seek, delta);
     if (this.travelled >= this.range) this.end();
     else if ((this.body as Phaser.Physics.Arcade.Body).bounce.x > 0) {
       const v = (this.body as Phaser.Physics.Arcade.Body).velocity;
       this.setRotation(Math.atan2(v.y, v.x)); // face the way it flies after a ricochet
     }
+  }
+
+  private drift({ px, rate, near }: NonNullable<Bullet['seek']>, ms: number): void {
+    const to = near(this.x, this.y, px);
+    if (!to) return;
+    this.setRotation(steer(this.rotation, this, to, rate, ms));
+    this.scene.physics.velocityFromRotation(this.rotation, this.speed, (this.body as Phaser.Physics.Arcade.Body).velocity);
   }
 
   /** Over: bursts, if it is that kind. */

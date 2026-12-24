@@ -13,6 +13,7 @@ import { VolcanoHazard } from '../hazards/VolcanoHazard';
 import { GeyserHazard } from '../hazards/GeyserHazard';
 import { FiordHazard } from '../hazards/FiordHazard';
 import { SwampHazard } from '../hazards/SwampHazard';
+import { MeadowHazard } from '../hazards/MeadowHazard';
 import { DesertHazard } from '../hazards/DesertHazard';
 import { RingWaves } from '../hazards/RingWaves';
 import type { GoalHost, GoalRun } from '../goals/GoalRun';
@@ -93,6 +94,8 @@ const THEMES = {
   swamp: { ground: 'ground-swamp', tree: 'tree-swamp', log: 'log-mossy', logV: 'logV-mossy', background: '#161f12', snowfall: false, canopy: true },
   // Sandstone, and the timbers of the smugglers' ship.
   desert: { ground: 'ground-desert', tree: 'rock-desert', log: 'log-wreck', logV: 'logV-wreck', background: '#c79a5a', snowfall: false, canopy: false },
+  // The "trees" are flowers: a thick stem, and petals to walk under.
+  meadow: { ground: 'ground-meadow', tree: 'tree-bloom', log: 'log-meadow', logV: 'logV-meadow', background: '#3f6b2a', snowfall: false, canopy: true },
 } as const;
 
 /** What the scene needs from whichever boss is out. */
@@ -133,6 +136,9 @@ const FIRE_SOUND: Record<string, SfxName> = {
   Puffer: 'mortarLaunch',
   Whirl: 'whirlShot',
   Hive: 'mortarLaunch',
+  Dandelion: 'dandelionShot',
+  Snapdragon: 'snapShot',
+  Sunflower: 'mortarLaunch',
 };
 
 /** How far the kiwi looks for something to shoot when a tap leaves the aiming to it: about what a phone shows. */
@@ -141,17 +147,18 @@ const AUTO_AIM_PX = 470;
 const AIM_REACH_PX = 230;
 
 /** What predators are heard to throw or spit. */
-const SHOT_SOUND: Record<string, SfxName> = { web: 'webShot', spit: 'spitShot', venom: 'spitShot', flame: 'fireSpit', acid: 'spitShot', snowball: 'throw' };
+const SHOT_SOUND: Record<string, SfxName> = { web: 'webShot', spit: 'spitShot', venom: 'spitShot', flame: 'fireSpit', acid: 'spitShot', snowball: 'throw', stinger: 'stingShot' };
 
 const DEATH_CRY: Partial<Record<EnemyKind, SfxName>> = {
   rat: 'die-rat', stoat: 'die-stoat', cat: 'die-cat', possum: 'die-possum', dog: 'die-dog', hedgehog: 'die-hedgehog', skitter: 'die-skitter', spider: 'die-spider', centipede: 'die-centipede',
   leech: 'die-leech', lizard: 'die-lizard', basilisk: 'die-basilisk', rattler: 'die-snake', viper: 'die-snake', scorpion: 'die-scorpion',
   salamander: 'die-salamander', beetle: 'die-beetle', toad: 'die-toad', dartfrog: 'die-frog', eel: 'die-eel', otter: 'die-otter',
   hare: 'die-hare', tahr: 'die-tahr', crab: 'die-crab', octopus: 'die-octopus', jellyfish: 'die-jellyfish', wasp: 'die-wasp', weasel: 'die-weasel',
+  bee: 'die-bee', ant: 'die-ant', millipede: 'die-millipede',
 };
-const ROAR: Partial<Record<EnemyKind, SfxName>> = { boar: 'roar-boar', matriarch: 'roar-matriarch', bighog: 'roar-bighog', stag: 'roar-stag', whitepossum: 'roar-whitepossum', goat: 'roar-goat', ferret: 'roar-ferret', wallaby: 'roar-wallaby', croc: 'roar-croc', cobra: 'roar-cobra' };
+const ROAR: Partial<Record<EnemyKind, SfxName>> = { boar: 'roar-boar', matriarch: 'roar-matriarch', bighog: 'roar-bighog', stag: 'roar-stag', whitepossum: 'roar-whitepossum', goat: 'roar-goat', ferret: 'roar-ferret', wallaby: 'roar-wallaby', croc: 'roar-croc', cobra: 'roar-cobra', hornet: 'roar-hornet' };
 /** What a boss is heard to do when it calls for help. */
-const CALL_CRY: Partial<Record<EnemyKind, string>> = { stag: 'BELLOW!', whitepossum: 'SCREECH!', ferret: 'DOOK DOOK!', croc: 'GRROAAR!', cobra: 'HISSSS!' };
+const CALL_CRY: Partial<Record<EnemyKind, string>> = { stag: 'BELLOW!', whitepossum: 'SCREECH!', ferret: 'DOOK DOOK!', croc: 'GRROAAR!', cobra: 'HISSSS!', hornet: 'BZZZZZ!' };
 /** The 2D view is drawn a little larger on touch screens. */
 const PHONE_ZOOM_2D = 1.35;
 /** Distance the kiwi covers per step. */
@@ -376,7 +383,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     this.fx = new Effects(this, this.viewBus);
     this.hazard = this.makeHazard(spawn);
     this.lanterns = new Lanterns(this);
-    this.fields = new Fields(this, (e, n) => this.damageEnemy(e, n), (e) => this.viewBus.emit(e), (path, from) => this.fx.spark(path, from), (from, to, how) => this.releaseBee(from, to, how));
+    this.fields = new Fields(this, (e, n) => this.damageEnemy(e, n), (e) => this.viewBus.emit(e), (path, from) => this.fx.spark(path, from), (from, to, how) => this.releaseBee(from, to, how), (from, angle, how) => this.sowSeed(from, angle, how));
     this.rollers = new Rollers(this, this.rollersHost());
     this.ink = [];
     this.blocks = new Map();
@@ -806,7 +813,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
 
   private makeHazard(spawn: { x: number; y: number }): Hazard | null {
     const { biome, mapSeed } = this.chapter;
-    const Kind = biome === 'autumn' ? AutumnHazard : biome === 'caves' ? CavesHazard : biome === 'volcano' ? VolcanoHazard : biome === 'geysers' ? GeyserHazard : biome === 'fiord' ? FiordHazard : biome === 'swamp' ? SwampHazard : biome === 'desert' ? DesertHazard : null;
+    const Kind = biome === 'autumn' ? AutumnHazard : biome === 'caves' ? CavesHazard : biome === 'volcano' ? VolcanoHazard : biome === 'geysers' ? GeyserHazard : biome === 'fiord' ? FiordHazard : biome === 'swamp' ? SwampHazard : biome === 'desert' ? DesertHazard : biome === 'meadow' ? MeadowHazard : null;
     return Kind && new Kind(this.hazardHost(), { rng: createRng(mapSeed + 1), spawn, clear: (x, y, extra) => this.spawnerReadyClear(x, y, extra) });
   }
 
@@ -829,6 +836,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       enemies: () => active(this.enemies) as unknown as Enemy[],
       shots: () => [...active(this.bullets), ...active(this.specials)],
       hurtKiwi: (n) => this.over || this.hurtKiwi(n),
+      healKiwi: (n) => this.healKiwi(n),
       hurtEnemy: (e, n) => this.damageEnemy(e, n, false),
       kiwiHeading: () => this.kiwi.heading,
       tossKiwi: (to, ms, n) => {
@@ -842,6 +850,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       play: (name, at, gain) => sfx.play(name, at, gain),
       shake: (ms, intensity) => this.cameras.main.shake(ms, intensity),
       dust: (at, radius) => this.fx.rockDust(at.x, at.y, radius),
+      pollen: (at, radius) => this.fx.pollen(at.x, at.y, radius),
       announce: (title, hint) => this.hud.announce(title, hint, 2600),
     };
   }
@@ -868,14 +877,14 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   private makeWeapon(stats: WeaponStats): Weapon {
     switch (stats.kind) {
       case 'bullet':
-        return new BulletWeapon(stats, this.bullets);
+        return new BulletWeapon(stats, this.bullets, (x, y, r) => this.nearestEnemy(x, y, r));
       case 'mortar':
         return new MortarWeapon(
           stats,
           this,
           (x, y, r, dmg) => {
             if (stats.toss) return this.gush(x, y, r, dmg, stats.toss);
-            this.onBlast(x, y, r, dmg, stats.roll ? 'snow' : stats.look === 'puffer' ? 'spray' : stats.look === 'hive' ? 'honey' : undefined);
+            this.onBlast(x, y, r, dmg, stats.roll ? 'snow' : stats.look === 'puffer' ? 'spray' : stats.look === 'hive' ? 'honey' : stats.look === 'sunflower' ? 'petals' : undefined);
             if (stats.spines && dmg === stats.damage) this.spines(x, y, stats.spines); // not from the little extra ones
           },
           (from, to, ms) => this.viewBus.emit({ type: 'lob', fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, ms, blastRadius: stats.blastRadius, look: stats.look, standsMs: stats.trip ? undefined : stats.lureMs }),
@@ -883,6 +892,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
             if (stats.pull) this.fields.addVortex(at, ms, stats.pull, this.now);
             else if (stats.look === 'geyser' || stats.look === 'buoy') this.fields.addStand(stats.look, at, ms, this.now, { zap: stats.zap });
             else if (stats.look === 'hive') this.fields.addStand('hive', at, ms, this.now, { bees: stats.bees });
+            else if (stats.look === 'sunflower') this.fields.addStand('sunflower', at, ms, this.now, { seeds: stats.seeds });
             else this.lanterns.add(at, this.now + ms, stats.lurePx ?? 0);
           },
           (at) => stats.cloud && this.fields.addCloud(at, stats.blastRadius, stats.cloud, this.now),
@@ -903,6 +913,19 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       const s = this.bullets.get(x, y) as Bullet | null;
       s?.fire(x, y, turn + (i / count) * Math.PI * 2, 560, rangePx, damage, 'spine', 90, 90, 1);
     }
+  }
+
+  /** A sunflower sends out one of its seeds. */
+  private sowSeed(from: { x: number; y: number }, angle: number, { damage, speed, rangePx }: NonNullable<MortarWeaponStats['seeds']>): void {
+    (this.bullets.get(from.x, from.y) as Bullet | null)?.fire(from.x, from.y, angle, speed, rangePx, damage, 'sunseed');
+  }
+
+  /** Something did the kiwi good. False if it was in the best of health already. */
+  private healKiwi(n: number): boolean {
+    const { health } = this.kiwi;
+    if (this.over || health.isDead || health.current >= health.max) return false;
+    health.heal(n);
+    return true;
   }
 
   private releaseBee(from: { x: number; y: number }, to: { x: number; y: number }, { damage, speed, lifetimeMs, px }: NonNullable<MortarWeaponStats['bees']>): void {
@@ -1197,7 +1220,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   private onBlast(x: number, y: number, radius: number, damage: number, soft?: SoftBlast): void {
     if (this.over) return;
     sfx.play('boom', { x, y }, soft ? 0.45 : 1);
-    if (soft) sfx.play(({ snow: 'snowBurst', spray: 'splash', honey: 'leaves' } as const)[soft], { x, y });
+    if (soft) sfx.play(({ snow: 'snowBurst', spray: 'splash', honey: 'leaves', petals: 'leaves' } as const)[soft], { x, y });
     this.fx.blast(x, y, radius, !soft, soft);
     const active = (this.enemies.getChildren() as Enemy[]).filter((e) => e.active && !e.untargetable);
     for (const i of withinRadius(active, { x, y }, radius)) {
@@ -1384,6 +1407,10 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     this.fx.hit(bullet.x, bullet.y);
     const { burnDamage, burnMs, venom, chain, chainRange, chainMul } = bullet;
     this.damageEnemy(enemy, damage, true, bullet.crack ? undefined : rotation);
+    if (bullet.sip && bullet.sip.left > 0 && this.healKiwi(bullet.sip.hp)) {
+      bullet.sip.left -= bullet.sip.hp;
+      this.fx.hit(this.kiwi.x, this.kiwi.y - 14, 0xff9ad0);
+    }
     if (burnMs > 0 && enemy.active) venom ? enemy.poison(burnDamage, burnMs, venom, this.now) : enemy.ignite(burnDamage, burnMs, this.now);
     if (chain > 0) {
       bullet.chain = 0; // once per shot
@@ -1599,6 +1626,17 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     return this.hazard?.nearestVent(to) ?? null;
   }
 
+  /** EnemyHost: an ant fell. */
+  alarm(from: Enemy, px: number): void {
+    let any = false;
+    for (const e of this.activeEnemies())
+      if (e !== from && e.kind === from.kind && Math.hypot(e.x - from.x, e.y - from.y) <= px) {
+        e.alarm(this.now);
+        any = true;
+      }
+    if (any) sfx.play('warn-ant', from, 0.8);
+  }
+
   /** EnemyHost: what skitters keep out of. */
   poolsOfLight(): readonly Light[] {
     return this.hazard?.lights() ?? [];
@@ -1631,7 +1669,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     this.floatText(x, y - 50, t(CALL_CRY[this.boss?.kind ?? 'boar'] ?? 'SQUEAL!'), '#ffd9c9', 22);
     const roar = this.boss ? ROAR[this.boss.kind] : undefined;
     if (roar) sfx.play(roar, { x, y });
-    return this.spawner.spawnAround(kind, { x, y }, minionCount(count, this.difficulty), this.waves.spec);
+    return this.spawner.spawnAround(standIn(kind), { x, y }, minionCount(count, this.difficulty), this.waves.spec);
   }
 
   /** EnemyHost */
@@ -1701,6 +1739,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       lamps: [],
       vents: [],
       pools: [],
+      blooms: [],
       ...this.hazard?.describe(),
       floodDepth: this.chapter.biome === 'coast' ? COAST.floodDepth : 0,
     };

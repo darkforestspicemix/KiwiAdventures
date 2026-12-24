@@ -79,6 +79,11 @@ export const MOOD: Record<Biome, Mood> = {
     mist: [0xc8dca4, 0.24], shafts: 0.13, shaft: [0.88, 0.95, 0.55], motes: { color: 0xc4ff50, size: 0.15, count: 170, fall: -0.15, drift: 0.7, glow: 2.4 },
     grade: { exposure: 1.06, saturation: 1.05, shadows: [0.93, 1.02, 0.97], lights: [1.06, 1.02, 0.88], vignette: 0.64 }, ground: { near: 0xb8c0a4, far: 0x4c543a, dapple: 0.85 },
   },
+  meadow: {
+    fog: 0x9ab890, fogDensity: 0.0062, sky: ['#a8d4ee', '#4a6a2c'], hemi: [0xc4e4f4, 0x6c8040, 0.62], sun: [0xffe2ae, 4.1], sunAt: [-25, 30, 3], lantern: 14, back: [0xffa8d8, 0.7], rim: [0.42, 0.44, 0.34],
+    mist: [0xf4f8dc, 0.09], shafts: 0.05, shaft: [1.0, 0.94, 0.70], motes: { color: 0xffe28a, size: 0.12, count: 230, fall: -0.12, drift: 1.1, glow: 1.7 },
+    grade: { exposure: 0.88, saturation: 1.12, shadows: [0.92, 1.0, 1.05], lights: [1.05, 1.0, 0.92], vignette: 0.60 }, ground: { near: 0xe4e8cc, far: 0x7c8c5c, dapple: 0.45 },
+  },
   desert: {
     fog: 0xd0a068, fogDensity: 0.0058, sky: ['#9cc0dc', '#a0703c'], hemi: [0xc4d8ea, 0xa87444, 0.52], sun: [0xffcf90, 4.4], sunAt: [-27, 25, 2], lantern: 8, back: [0xffb478, 0.5], rim: [0.54, 0.38, 0.20],
     mist: [0xf0cc98, 0.09], shafts: 0, haze: 1, motes: { color: 0xffe2b0, size: 0.07, count: 190, fall: 0.05, drift: 3, glow: 0.8 },

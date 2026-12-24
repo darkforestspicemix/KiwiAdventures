@@ -256,13 +256,28 @@ def desert(rng, n):
     things(7, lambda r: twig(r, (0.42, 0.32, 0.22)), rng, zf)
 
 
+def meadow(rng, n):
+    h = pnoise(n, (2, 5, 11, 26), rng)
+    fine = pnoise(n, (40, 90, 180), rng)
+    H = 0.13 * h + 0.03 * fine
+    lush = np.clip((pnoise(n, (2, 5, 12, 34), rng) + 0.40) * 3.0 + fine * 0.7, 0, 1)[..., None]
+    soil = C(0.090, 0.095, 0.030) + (C(0.170, 0.170, 0.055) - C(0.090, 0.095, 0.030)) * np.clip(0.5 + fine * 0.8, 0, 1)[..., None]
+    green = C(0.055, 0.120, 0.022) + (C(0.150, 0.270, 0.048) - C(0.055, 0.120, 0.022)) * np.clip(0.5 + fine * 0.9 + 0.2 * h, 0, 1)[..., None]
+    base(H + 0.05 * lush[..., 0], soil * (1 - lush) + green * lush)
+    zf = lambda p: H[int(p[0] / S * n) % n, int(p[1] / S * n) % n] + 0.03
+    leaves(2600, 0.42, 0.055, [(0.105, 0.215, 0.036), (0.150, 0.270, 0.050), (0.075, 0.160, 0.028), (0.200, 0.290, 0.070)], rng, zf)
+    leaves(700, 0.13, 0.11, [(0.110, 0.235, 0.045), (0.145, 0.290, 0.060)], rng, zf, 0.1)  # clover
+    leaves(420, 0.13, 0.085, [(0.86, 0.30, 0.52), (0.92, 0.84, 0.74), (0.62, 0.36, 0.86), (0.92, 0.62, 0.10)], rng, lambda p: zf(p) + 0.03, 0.1)  # petals the wind left
+    things(12, lambda r: stone(r, (0.24, 0.24, 0.20), 0.11), rng, zf)
+
+
 def tile(name, px=1024):
     import OpenEXR
     reset()
     M._cache.clear()
     s = bpy.context.scene
     s.render.threads_mode, s.render.threads = 'FIXED', int(os.environ.get('ART_THREADS', '2'))
-    {'bush': bush, 'winter': winter, 'coast': coast, 'autumn': autumn, 'volcano': volcano, 'caves': caves, 'geysers': geysers, 'fiord': fiord, 'swamp': swamp, 'desert': desert}[name](np.random.default_rng({'bush': 5, 'winter': 6, 'coast': 7, 'autumn': 8, 'volcano': 9, 'caves': 10, 'geysers': 11, 'fiord': 12, 'swamp': 13, 'desert': 14}[name]), 420)
+    {'bush': bush, 'winter': winter, 'coast': coast, 'autumn': autumn, 'volcano': volcano, 'caves': caves, 'geysers': geysers, 'fiord': fiord, 'swamp': swamp, 'desert': desert, 'meadow': meadow}[name](np.random.default_rng({'bush': 5, 'winter': 6, 'coast': 7, 'autumn': 8, 'volcano': 9, 'caves': 10, 'geysers': 11, 'fiord': 12, 'swamp': 13, 'desert': 14, 'meadow': 15}[name]), 420)
     world((1, 1, 1), 1.0)
     camera((S / 2, S / 2, 20), (S / 2, S / 2, 0), ortho=S)
     s.camera.rotation_euler = (0, 0, 0)

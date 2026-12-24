@@ -827,3 +827,206 @@ def dune(rng):
     n, f = k.noise(3.0, 6, 0.5), k.noise(24, 5, 0.7)
     k.to(k.mix(f, k.mix(n, (0.50, 0.33, 0.175), (0.62, 0.44, 0.25)), (0.40, 0.25, 0.125)), 'Base Color').to(0.95, 'Roughness').to(k.bump(f, 0.5, 0.02), 'Normal')
     return boulder(9, 1.0, 0.5, k.m, res=0.045, sharp=0.05)
+
+
+# The Spring Meadow: flowers the size of trees.
+
+def petalmat():
+    """Petals keep their own colours in the game: soft, a little see-through, and moving with the wind."""
+    if 'leaf_petal' in bpy.data.materials:
+        return bpy.data.materials['leaf_petal']
+    m = M.vcol(0.55, 0.12, 30.0, 'leaf_petal')
+    m.name = 'leaf_petal'
+    return m
+
+
+def petals(c, n, length, width, base, tip, rise=0.3, droop=0.8, up=(0, 0, 1), turn=0.0, round_=3.0, cup=0.35, ruffle=0.0, r0=0.1, seg=7, across=4, rng=None, vein=0.25, edge=None, dirs=None, roots=None):
+    """A ring of petals round `up` (or one along each of `dirs`): broad blades that rise, then bend over, coloured from base to tip."""
+    up = unit_(C(*up))
+    x = unit_(np.cross(up, C(0.3, 1, 0.1)))
+    y = np.cross(up, x)
+    V, F, K = [], [], []
+    for i in range(n):
+        a = turn + i / n * 2 * math.pi
+        d = unit_(C(*dirs[i])) if dirs is not None else x * math.cos(a) + y * math.sin(a)
+        u = up if dirs is None else unit_(up - d * (up @ d) + 1e-6)
+        side = np.cross(u, d)
+        j = (lambda k: 1 + k * (rng.random() - 0.5) * 2) if rng is not None else (lambda k: 1)
+        L, W, ri, dr = length * j(0.10), width * j(0.10), rise + 0.12 * (j(1) - 1), droop * j(0.15)
+        shade, wave = j(0.16), 6.28 * (j(1) - 1)
+        p = C(*(roots[i] if roots is not None else c)) + d * r0
+        k0 = len(V)
+        ts = 1 - (1 - np.linspace(0, 1, seg + 1)) ** 1.35  # closer together at the tip, so it comes out round
+        for s in range(seg + 1):
+            t = ts[s]
+            b = ri - dr * t ** 1.3
+            T = d * math.cos(b) + u * math.sin(b)
+            B = u * math.cos(b) - d * math.sin(b)
+            w = W * 0.5 * (0.16 * (1 - t) + 1.25 * t ** 0.6 * max(0, 1 - t ** round_) ** 0.55)
+            for q in range(across + 1):
+                e = q / across * 2 - 1
+                V.append(p + side * e * w + B * (cup * w * e * e + ruffle * W * abs(e) * t * math.sin(t * 13 + e * 4 + wave)))
+                col = C(*base) + (C(*tip) - C(*base)) * min(1, t * 1.25) ** 1.1
+                if edge is not None:
+                    col = col + (C(*edge) - col) * smooth01(max(abs(e) * 0.9, t), 0.80, 1.0)
+                K.append(np.clip(col * shade * (1 - vein * (abs(e) < 0.2) - vein * 0.5 * (q % 2)) * (0.72 + 0.34 * t), 0, 1))
+            p = p + T * L * (ts[min(seg, s + 1)] - t)
+        F += [[k0 + s * (across + 1) + q, k0 + s * (across + 1) + q + 1, k0 + (s + 1) * (across + 1) + q + 1, k0 + (s + 1) * (across + 1) + q] for s in range(seg) for q in range(across)]
+    return mesh_obj('petals', np.array(V), F, petalmat(), cols=np.array(K))
+
+
+unit_ = lambda v: v / (np.linalg.norm(v) + 1e-9)
+smooth01 = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (v - a) / (b - a))))
+PINK, ROSE, LILAC, INDIGO, CORAL, SUN, CREAM, SKY = C(0.95, 0.10, 0.42), C(0.55, 0.012, 0.20), C(0.52, 0.22, 0.92), C(0.10, 0.030, 0.48), C(1.0, 0.22, 0.09), C(1.0, 0.56, 0.03), C(1.0, 0.86, 0.60), C(0.16, 0.46, 0.95)
+STEM = C(0.070, 0.155, 0.030)
+
+
+def stalk(pts, r, col=STEM, taper=None, sides=12, ribs=0.10, seed=0):
+    o = tube('stalk', pts, r, M.vcol(0.55, 0.35, 26.0, 'stalk'), sides, taper=taper or [1.25, 0.95, 0.85, 0.80][:len(pts)], up=(0, 1, 0))
+    v = np.array([q.co for q in o.data.vertices])
+    set_cols(o.data, np.clip(col[None] * (0.75 + 0.35 * np.clip(v[:, 2:3] / 3, 0, 1) + ribs * np.sin(np.arange(len(v)) * 1.7)[:, None] + 0.12 * vnoise(v * C(3, 3, 0.8), 2.0, seed)[:, None]), 0, 1))
+    return o
+
+
+def leafage(rng, n, length, width, z=0.05, r0=0.15, rise=0.85, droop=1.5, col=C(0.055, 0.150, 0.028)):
+    """Broad leaves round the foot of a flower."""
+    return petals((0, 0, z), n, length, width, col * 0.6, col * 1.35, rise, droop, turn=rng.random() * 6, round_=1.7, cup=0.45, r0=r0, seg=6, across=4, rng=rng, vein=0.22)
+
+
+def heart(c, r, up=(0, 0, 1), n=26, rng=None):
+    """The middle of a flower: a dome of little lights."""
+    g = glowmat('glow_lantern', C(1.0, 0.50, 0.04), 2.0)
+    up = unit_(C(*up))
+    out = [lathe('heart', c, up, [(-0.3 * r, r * 0.75), (0.0, r), (0.32 * r, r * 0.80), (0.50 * r, r * 0.42), (0.55 * r, 0)], M.leather((0.34, 0.13, 0.015)), 14)]
+    x = unit_(np.cross(up, C(0.3, 1, 0.1)))
+    y = np.cross(up, x)
+    for i in range(n):
+        a, q = i * 2.39996, math.sqrt((i + 0.5) / n)
+        d = x * math.cos(a) + y * math.sin(a)
+        p = C(*c) + d * r * 0.90 * q + up * r * (0.55 - 0.42 * q * q)
+        out.append(lathe('bead', p - up * 0.02, unit_(up + d * q * 0.8), [(0, r * 0.085), (r * 0.16, r * 0.10), (r * 0.26, 0)], g, 5))
+    return out
+
+
+def blossom(c, k, up, kind, rng, seg=7):
+    """One flower head of a kind, `k` its size."""
+    c, up = C(*c), unit_(C(*up))
+    p = lambda *a, **kw: petals(c, *a, up=up, rng=rng, seg=seg, **kw)
+    if kind == 1:  # a dahlia: ring upon ring
+        return [p(9, 1.75 * k, 1.00 * k, ROSE, PINK, 0.22, 0.75, round_=2.6, r0=0.22 * k, edge=C(1, 0.55, 0.80)), p(8, 1.32 * k, 0.80 * k, ROSE * 1.1, PINK * C(1, 1.5, 1.2), 0.55, 0.85, turn=0.3, round_=2.6, r0=0.18 * k, edge=C(1, 0.62, 0.84)),
+                p(7, 0.88 * k, 0.56 * k, ROSE * 1.3, C(1, 0.36, 0.66), 0.95, 1.0, turn=0.1, round_=2.4, r0=0.14 * k)] + heart(c + up * 0.10 * k, 0.36 * k, up)
+    if kind == 2:  # a star lily: six long petals that curl back, and a crown within
+        return [p(6, 2.0 * k, 0.98 * k, INDIGO, LILAC, 0.62, 1.35, round_=1.9, r0=0.14 * k, edge=C(0.86, 0.70, 1.0)), p(6, 1.45 * k, 0.60 * k, C(0.03, 0.16, 0.62), SKY, 0.85, 1.25, turn=0.52, round_=1.8, r0=0.12 * k, edge=C(0.7, 0.92, 1.0))] + heart(c + up * 0.14 * k, 0.30 * k, up, 22)
+    if kind == 3:  # a peony poppy: five wide, ruffled bowls
+        return [p(5, 1.65 * k, 1.75 * k, C(0.50, 0.03, 0.01), CORAL, 0.35, 0.65, round_=4.5, cup=0.30, ruffle=0.05, r0=0.10 * k, edge=C(1, 0.62, 0.30)), p(5, 1.25 * k, 1.35 * k, C(0.58, 0.05, 0.01), CORAL * C(1, 1.5, 1.3), 0.75, 0.75, turn=0.63, round_=4.5, cup=0.3, ruffle=0.05, r0=0.10 * k, edge=C(1, 0.74, 0.42))] + heart(c + up * 0.12 * k, 0.38 * k, up, 30)
+    # a daisy, cream and gold
+    return [p(13, 1.65 * k, 0.56 * k, SUN, CREAM, 0.10, 0.50, round_=3.2, r0=0.34 * k, vein=0.12), p(13, 1.40 * k, 0.48 * k, SUN, CREAM * 1.05, 0.30, 0.55, turn=0.24, round_=3.2, r0=0.32 * k, vein=0.12)] + heart(c + up * 0.04 * k, 0.50 * k, up, 40)
+
+
+def bloomtree(rng, kind, h=3.5, k=1.0, big=False):
+    """A flower as tall as a tree. The stem stands where the trunk would."""
+    lean = rng.normal(0, 0.10, 2)
+    top = C(lean[0], lean[1], h)
+    seg = 5 if big else 7
+    out = [stalk([C(0, 0, -0.15), C(-lean[0] * 0.8, 0.05, h * 0.35), C(lean[0] * 0.3, lean[1] * 0.7, h * 0.72), top], 0.27 * (1.3 if big else 1), seed=kind)]
+    out += blossom(top, k, (lean[0] * 0.9, lean[1] * 0.9 - 0.10, 1), kind, rng, seg)
+    out.append(petals(top - C(0, 0, 0.10), 6, 0.95 * k, 0.42 * k, STEM, STEM * 1.6, 0.05, 0.4, rng=rng, round_=1.6, seg=4))  # what the bud came in
+    out.append(leafage(rng, 7, 1.7, 0.72))
+    a = rng.random() * 6.28
+    for i, z in enumerate((0.36, 0.60)):
+        d = C(math.cos(a + i * 2.6), math.sin(a + i * 2.6), 0)
+        out.append(petals(C(0, 0, h * z), 1, 1.25, 0.58, STEM, STEM * 1.9, 0.75, 1.5, dirs=[d], round_=1.7, r0=0.16, seg=5, rng=rng))
+    return out
+
+
+def lanternflower(rng, h=5.4):
+    """Tall and bowed, with bells that hang down and shine from within."""
+    g = glowmat('glow_lantern', C(1.0, 0.50, 0.04), 2.0)
+    out = [leafage(rng, 8, 2.1, 0.8)]
+    for j in range(2):
+        a = j * 2.9 + rng.random()
+        d = C(math.cos(a), math.sin(a), 0)
+        hh = h * (1 - 0.22 * j)
+        pts = [C(0, 0, -0.15), d * 0.10 + C(0, 0, hh * 0.45), d * 0.55 + C(0, 0, hh * 0.86), d * 1.35 + C(0, 0, hh), d * 2.15 + C(0, 0, hh * 0.94)]
+        out.append(stalk(pts, 0.17, STEM * C(1.2, 0.85, 1.3), taper=[1.3, 1, 0.8, 0.55, 0.3], sides=9))
+        for i, (s, z) in enumerate(((0.55, 0.86), (0.98, 0.945), (1.42, 0.995), (1.80, 0.975), (2.15, 0.94))):
+            side = C(-d[1], d[0], 0) * (0.24 if i % 2 else -0.24)
+            q = d * s + C(0, 0, hh * z)
+            b = q + side - C(0, 0, 0.34 + 0.08 * (i % 3))
+            k = 0.66 - 0.05 * i
+            out.append(stalk([q, q + side * 0.8 - C(0, 0, 0.05), b], 0.035, STEM, taper=[1, 0.9, 0.9], sides=5))
+            out.append(petals(b + C(0, 0, 0.05), 6, 1.05 * k, 0.62 * k, INDIGO * 1.3, LILAC if j else PINK, 1.02, 0.80, up=(0, 0, -1), rng=rng, round_=2.6, cup=-0.25, r0=0.05, seg=5, edge=C(1, 0.8, 0.95)))
+            out.append(lathe('clapper', b - C(0, 0, 0.40 * k), (0, 0, -1), [(-0.12, 0), (0, 0.12 * k), (0.14, 0.16 * k), (0.28, 0.08 * k), (0.32, 0)], g, 8))
+    return out
+
+
+def lupin(rng, tones=((0.30, 0.05, 0.62), (0.95, 0.30, 0.72))):
+    """Spires of small flowers."""
+    out = [leafage(rng, 7, 0.75, 0.26, droop=1.1)]
+    a, b = C(*tones[0]), C(*tones[1])
+    for j in range(3):
+        w = C(math.cos(j * 2.1), math.sin(j * 2.1), 0) * 0.16
+        h = 1.75 - 0.32 * j
+        top = w * 2.2 + C(0, 0, h)
+        out.append(stalk([w * 0.4, w * 1.2 + C(0, 0, h * 0.5), top], 0.030, sides=5))
+        n = 34
+        t = np.linspace(0.34, 1.0, n)
+        roots = [w * 1.2 + C(0, 0, h * 0.5) + (top - w * 1.2 - C(0, 0, h * 0.5)) * (q - 0.5) * 2 for q in t]
+        dirs = [(math.cos(i * 2.4), math.sin(i * 2.4), 0.10 + 0.9 * q ** 3) for i, q in enumerate(t)]
+        o = petals((0, 0, 0), n, 0.25, 0.17, a, b, 0.5, 1.3, dirs=dirs, roots=roots, round_=3, r0=0.02, seg=3, across=2, rng=rng, vein=0.1)
+        out.append(o)
+    return out
+
+
+def posy(rng, kind):
+    """A handful of small flowers, for between the big ones."""
+    cols = {1: ((SUN, CREAM * 1.0), (SUN, C(1, 0.95, 0.85))), 2: ((INDIGO, SKY), (INDIGO, LILAC)), 3: ((ROSE, PINK), (C(0.5, 0.03, 0.01), CORAL))}[kind]
+    out = [petals((0, 0, -0.02), 9, 0.55, 0.13, STEM * 0.7, STEM * 1.5, 1.0, 1.1, rng=rng, round_=1.6, seg=3, across=2, r0=0.03)]
+    for i in range(5):
+        a, d = i * 2.4 + rng.random(), 0.12 + 0.10 * i * 0.6
+        w = C(math.cos(a), math.sin(a), 0)
+        top = w * d * 1.7 + C(0, 0, 0.42 + 0.34 * rng.random())
+        out.append(stalk([w * d * 0.4, w * d * 0.9 + C(0, 0, top[2] * 0.6), top], 0.016, sides=4))
+        k = 0.17 + 0.06 * rng.random()
+        up = unit_(w * 0.45 + C(0, 0, 1))
+        c = cols[i % 2]
+        out.append(petals(top, 7 if kind != 2 else 5, k, k * (0.5 if kind != 2 else 0.85), c[0], c[1], 0.35, 0.6, up=up, rng=rng, round_=3, seg=2, across=2, r0=k * 0.2, vein=0.05))
+        o = lathe('eye', top, up, [(-0.01, k * 0.26), (k * 0.16, k * 0.20), (k * 0.22, 0)], M.vcol(0.6, 0.2, 30.0, 'stalk'), 6)
+        set_cols(o.data, np.tile(SUN * 0.9 if kind != 1 else C(0.85, 0.36, 0.01), (len(o.data.vertices), 1)))
+        out.append(o)
+    return out
+
+
+def nectarbell(rng):
+    """A wide cup that fills with nectar (the game pours it in)."""
+    out = [leafage(rng, 9, 1.35, 0.55, z=0.0, r0=0.35, rise=0.5, droop=1.0)]
+    out.append(petals((0, 0, 0.05), 6, 1.75, 1.15, INDIGO, LILAC, 0.62, 0.85, rng=rng, round_=2.1, r0=0.42, seg=8, across=6, edge=C(0.95, 0.78, 1.0)))
+    out.append(petals((0, 0, 0.08), 6, 1.15, 0.90, INDIGO * 1.4, C(0.80, 0.36, 1.0), 1.05, 0.95, turn=0.52, rng=rng, round_=2.4, r0=0.40, seg=7, across=6, edge=C(1, 0.86, 1.0)))
+    o = lathe('cup', (0, 0, 0), (0, 0, 1), [(-0.1, 0.30), (0.05, 0.46), (0.34, 0.60), (0.40, 0.57), (0.20, 0.44), (0.12, 0.0)], M.vcol(0.4, 0.2, 26.0, 'stalk'), 22)
+    set_cols(o.data, np.tile(INDIGO * 0.9 + 0.02, (len(o.data.vertices), 1)))
+    out.append(o)
+    for i in range(6):  # stamens leaning over the rim
+        a = i / 6 * 6.283 + 0.26
+        d = C(math.cos(a), math.sin(a), 0)
+        out.append(stalk([d * 0.40 + C(0, 0, 0.25), d * 0.46 + C(0, 0, 0.62), d * 0.66 + C(0, 0, 0.90)], 0.022, SUN * 0.7, taper=[1, 0.8, 0.7], sides=5))
+        out.append(lathe('bead', d * 0.66 + C(0, 0, 0.88), d * 0.5 + C(0, 0, 1), [(0, 0), (0.04, 0.065), (0.12, 0.05), (0.15, 0)], glowmat('glow_lantern', C(1.0, 0.50, 0.04), 2.0), 7))
+    return out
+
+
+def puffleaf(rng):
+    """What a puffbloom stands on; its ball is a model of its own."""
+    return [leafage(rng, 9, 1.55, 0.50, r0=0.10, rise=0.55, droop=1.15), stalk([C(0, 0, -0.1), C(0.03, 0, 0.35), C(0, 0, 0.72)], 0.13, sides=8), petals((0, 0, 0.68), 8, 0.62, 0.30, STEM, STEM * 1.8, 0.45, 0.9, rng=rng, round_=1.6, seg=4, r0=0.05)]
+
+
+def puffball(rng):
+    """Ripe with pollen: a ball of gold brushes. Centred on the origin, radius one."""
+    n = 210
+    v = np.arange(n) + 0.5
+    ph, th = np.arccos(1 - 2 * v / n), v * 2.39996
+    D = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)
+    out = [lathe('core', (0, 0, 0), (0, 0, 1), [(-0.78 * math.cos(a), 0.78 * math.sin(a)) for a in np.linspace(0, math.pi, 12)], M.leather((0.62, 0.25, 0.015)), 18)]
+    out.append(petals((0, 0, 0), n, 0.36, 0.24, C(0.80, 0.30, 0.01), C(1.0, 0.72, 0.12), 0.12, 0.25, dirs=D, roots=D * 0.66, round_=4, seg=2, across=2, rng=rng, r0=0.0, vein=0.08, edge=C(1, 0.93, 0.55)))
+    g = glowmat('glow_lantern', C(1.0, 0.50, 0.04), 2.0)
+    for d in D[::5]:
+        out.append(lathe('bead', d * 0.98, d, [(0, 0), (0.02, 0.05), (0.07, 0.045), (0.10, 0)], g, 5))
+    return out

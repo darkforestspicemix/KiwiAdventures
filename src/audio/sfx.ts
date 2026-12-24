@@ -23,6 +23,7 @@ const MIN_GAP_MS: Partial<Record<SfxName, number>> = {
   dartShot: 45, whipShot: 90, cactusShot: 60, sandShot: 100, spitShot: 60, squelch: 90, 'die-leech': 40, 'warn-lizard': 300, 'warn-basilisk': 250, 'warn-rattler': 350, 'warn-scorpion': 300, whoosh: 120, sandBurst: 120, storm: 3000,
   flameShot: 80, fireSpit: 80, sparkShot: 45, steamShot: 90, zap: 90, shock: 200, ribbit: 130, fuse: 150, acidPuff: 90, slide: 120, 'die-frog': 40, 'warn-salamander': 300, 'warn-beetle': 250, 'warn-toad': 300, 'warn-eel': 300, 'warn-otter': 250,
   blowerShot: 60, whirlShot: 90, clack: 120, squirt: 120, fizz: 200, buzz: 140, rollSnow: 200, snowBurst: 90, inflate: 150, freeze: 80, thaw: 80, 'die-jellyfish': 40, 'die-wasp': 40, 'warn-hare': 300, 'warn-tahr': 300, 'warn-crab': 300, 'warn-octopus': 300, 'warn-wasp': 200, 'warn-weasel': 300,
+  dandelionShot: 45, snapShot: 90, seedShot: 90, stingShot: 60, pollen: 90, 'die-bee': 40, 'die-ant': 40, 'warn-bee': 400, 'warn-ant': 500, 'warn-millipede': 300, 'roar-hornet': 1800,
   leafShot: 45, glowShot: 45, emberShot: 45, rockfall: 70, leaves: 90, lava: 400, mudShot: 45, waveShot: 45, bubble: 250, geyser: 120, thunder: 90, plop: 60, splash: 120,
 };
 
@@ -42,6 +43,7 @@ const ROOMS: Record<Biome, { secs: number; dark: number; level: number; echoes: 
   geysers: { secs: 0.9, dark: 2200, level: 0.35, echoes: [[0.13, 0.2]] }, // open ground, muffled by steam
   fiord: { secs: 3.0, dark: 2800, level: 0.6, echoes: [[0.21, 0.5], [0.39, 0.4], [0.66, 0.25]] }, // rock walls a mile high
   swamp: { secs: 1.2, dark: 1700, level: 0.4, echoes: [[0.033, 0.35], [0.071, 0.25]] }, // thick air, and moss on everything
+  meadow: { secs: 0.9, dark: 3600, level: 0.32, echoes: [[0.045, 0.25]] }, // open sky, and petals to soften it
   desert: { secs: 0.8, dark: 3800, level: 0.28, echoes: [[0.31, 0.22]] }, // nothing to come back from but the far rocks
 };
 

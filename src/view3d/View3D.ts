@@ -241,7 +241,7 @@ export class View3D {
     this.lantern.color.set(mood.dark ? 0xcfe6ff : 0xffcf9a);
     const lit = map.cracks.length > 0 || map.lamps.length > 0;
     for (const l of this.spots) l.visible = lit;
-    this.terrain = map.cracks.length || map.piles.length || map.lamps.length || map.vents.length ? new Terrain(map, lit ? this.spots : []) : null;
+    this.terrain = map.cracks.length || map.piles.length || map.lamps.length || map.vents.length || map.blooms.length ? new Terrain(map, lit ? this.spots : []) : null;
     if (this.terrain) this.mapGroup.add(this.terrain.group);
     this.lens.setMood(mood);
     this.renderer.toneMappingExposure = mood.grade.exposure * 1.05;
@@ -400,6 +400,13 @@ export class View3D {
           s.position.copy(at(e.x, e.y, 0.03));
           add(s, 3200, (t) => ((s.material as THREE.MeshBasicMaterial).opacity = 0.7 * Math.min(1, (1 - t) * 2)));
         }
+        break;
+      }
+      case 'pollen': {
+        const r = u(e.radius);
+        const p = at(e.x, e.y, 0.9);
+        this.smoke.burst({ n: 16, at: p, color: 0xf6c840, speed: r * 2.4, up: 1.4, size: r * 0.42, grow: 1.5, life: 1250, alpha: 0.42, gravity: 0, drag: 3.2, spread: 0.6 }, this.now);
+        this.sparks.burst({ n: 60, at: p, color: 0xffcf50, speed: r * 2.6, up: 3.4, size: 0.16, life: 1300, gain: 2.2, gravity: 1.2, drag: 2.4, spread: 0.7 }, this.now);
         break;
       }
       case 'splat': {
@@ -745,6 +752,8 @@ export class View3D {
       obj.rotation.y = headingToYaw(p.rotation);
       const spinner = obj.userData.spinner as THREE.Object3D | undefined;
       if (spinner) spinner.rotation.y = this.now / 45;
+      const jaws = obj.userData.jaws as THREE.Object3D[] | undefined;
+      if (jaws) jaws.forEach((j, i) => (j.rotation.z = (i ? -1 : 1) * (0.12 + 0.5 * Math.abs(Math.sin(this.now / 60)))));
       const whirl = obj.userData.whirl as THREE.Object3D | undefined;
       if (whirl) whirl.rotation.y = -this.now / 95;
       const wings = obj.userData.wings as THREE.Object3D | undefined;
@@ -825,6 +834,11 @@ export class View3D {
       if (p.kind === 'hive') {
         item.rotation.set(Math.sin(s.time / 40) * 0.035, 0, Math.sin(s.time / 53) * 0.035);
         if (Math.random() < 0.35) this.sparks.burst({ n: 1, at: new THREE.Vector3(pos.x, 1.2, pos.z), color: 0xffc030, speed: 3, up: 1.6, size: 0.16, life: 420, gain: 1.8, gravity: 0, spread: 1 }, this.now);
+      }
+      if (p.kind === 'sunflower') {
+        (obj.userData.head as THREE.Object3D).rotation.y = headingToYaw(p.rotation);
+        const born = (obj.userData.born ??= this.now) as number;
+        item.scale.setScalar(Math.min(1, 0.2 + (this.now - born) / 240) * (1 + 0.03 * Math.sin(s.time / 60)));
       }
       if (p.kind === 'vortex') {
         const born = (obj.userData.born ??= this.now) as number;
@@ -1020,6 +1034,7 @@ export class View3D {
     if (this.biome === 'winter') g.add(buildBolt('flurry'), buildProjectile('snowball', true), buildProp('snowball'), buildProp('ice'));
     if (this.biome === 'coast') g.add(buildBolt('pincers'), buildBolt('spine'), buildProp('puffer'), inkBlob(), inkPool());
     if (this.biome === 'autumn') g.add(buildBolt('leafwhirl'), buildBolt('bee'), buildProp('hive'));
+    if (this.biome === 'meadow') g.add(buildBolt('dandelion'), buildBolt('snapdragon'), buildBolt('sunseed'), buildProp('sunflower'), buildProjectile('stinger', true));
     if (this.biome === 'swamp') g.add(buildBolt('dart'), buildBolt('whip'), buildLob('pot'), buildProjectile('spit', true));
     if (this.biome === 'desert') g.add(buildBolt('cactus'), buildBolt('sandpuff'), buildLob('vortex'), buildProp('vortex'), buildProjectile('venom', true));
     if (this.biome === 'volcano') g.add(buildBolt('flame'), buildLob('lavaball'), buildProjectile('flame', true), buildProjectile('acid', true), lavaPool(1, 1), heatPool(1, 0xff5a14), beetleShell());
@@ -1185,7 +1200,7 @@ export class View3D {
 const MARK_ID = 1e9;
 /** Dust and clods of maps where bosses and tails hit soft ground. */
 /** What flies about when something bursts without fire: a cloud, and drops or clods. */
-const SOFT: Record<SoftBlast, [cloud: number, drops: number]> = { spray: [0xd4f0ff, 0xffd070], snow: [0xf4faff, 0xffffff], honey: [0xf0c060, 0xe89a18] };
+const SOFT: Record<SoftBlast, [cloud: number, drops: number]> = { spray: [0xd4f0ff, 0xffd070], snow: [0xf4faff, 0xffffff], honey: [0xf0c060, 0xe89a18], petals: [0xffe9a0, 0xffb020] };
 const DUST: Partial<Record<Biome, [dust: number, clods: number]>> = { swamp: [0x6a6440, 0x2e2814], desert: [0xe8bc80, 0xb07840], geysers: [0xe6d8ba, 0x9a7c52], fiord: [0x9ab0b8, 0x3e4a44] };
 const DIGS: ReadonlySet<EnemyKind> = new Set<EnemyKind>(['matriarch', 'viper', 'croc']);
 const SHADE_ID = 2e9;

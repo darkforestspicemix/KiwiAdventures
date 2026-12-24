@@ -20,11 +20,12 @@ interface Eight {
   pairs?: number;
 }
 
-export const EIGHT: Record<'spider' | 'skitter' | 'scorpion' | 'beetle' | 'crab', Eight> = {
+export const EIGHT: Record<'spider' | 'skitter' | 'scorpion' | 'beetle' | 'crab' | 'ant', Eight> = {
   spider: { reach: 1.5, lift: 0.42, low: 0.05, nerves: 0.6 },
   skitter: { reach: 0.8, lift: 0.3, low: 0, nerves: 1.4 },
   scorpion: { reach: 1.1, lift: 0.3, low: 0, nerves: 0.5 },
   beetle: { reach: 1.0, lift: 0.26, low: 0, nerves: 0.4, pairs: 3 },
+  ant: { reach: 1.15, lift: 0.3, low: 0.02, nerves: 0.9, pairs: 3 },
   crab: { reach: 1.15, lift: 0.3, low: 0, nerves: 0.4, pairs: 3 },
 };
 
@@ -154,6 +155,59 @@ export function beetle(bone: Bones, size: number): Moves {
       const k = Math.max(0, lift.update(dead ? 0.55 : open ? 1 : 0, Math.max(1, s.dtMs))) + (open ? 0.03 * Math.sin(s.time / 14 + seed) : 0);
       wingL.rotation.set(-0.25 * k, -0.62 * k, -0.80 * k);
       wingR.rotation.set(0.25 * k, 0.62 * k, -0.80 * k);
+    },
+  };
+}
+
+/** The Meadow Centipede: a wave runs down its legs and through its back. On its back, it kicks. (Rolling: `curl` in rigged.ts.) */
+export function millipede(bone: Bones, size: number): Moves {
+  const [body, mid, rear] = ['body', 'mid', 'rear'].map(bone);
+  const home = body.position.clone();
+  const legs = (['L', 'R'] as const).flatMap((s, k) => Array.from({ length: 8 }, (_, i) => ({ leg: bone(`leg${s}${i}`), i, side: k ? -1 : 1 })));
+  const [palpL, palpR, fangL, fangR] = ['palpL', 'palpR', 'fangL', 'fangR'].map(bone);
+  const hit = new Spring(0, 200, 13);
+  const bend = new Spring(0, 60, 8);
+  const seed = Math.random() * 10;
+  let phase = 0;
+  let speed = 0;
+  let tuck = 0;
+  let over = 0;
+  let dead = -1;
+  let yaw: number | null = null;
+  return {
+    flinch: () => void (hit.v += 5),
+    die: () => void (dead = 0),
+    animate(s: State) {
+      const dt = Math.max(1, s.dtMs);
+      const t = s.time / 1000;
+      speed = follow(speed, s.speed / size, dt, 60);
+      phase += (speed * dt) / 1000 / 0.75;
+      const w = ease(speed, 0.1, 2);
+      const spin = yaw === null ? 0 : clamp((turn(yaw, s.yaw ?? 0) / dt) * 1000, -6, 6);
+      yaw = s.yaw ?? 0;
+      if (dead >= 0) dead = Math.min(1, dead + dt / 420);
+      over = follow(over, s.pose.endsWith('belly') ? 1 : 0, dt, 90);
+      tuck = follow(tuck, s.act === 'crouch' ? 1 : 0, dt, 90);
+      const d = Math.max(over, dead < 0 ? 0 : ease(dead));
+      const kick = dead < 0 ? over : 0;
+      const h = hit.update(0, dt);
+      const lag = bend.update(clamp(-spin * 0.10, -0.45, 0.45), dt);
+      const wave = (at: number) => Math.sin(phase * 2 * Math.PI - at);
+      body.position.set(home.x, home.y + 0.03 * w * wave(0) + 0.10 * tuck + (0.10 + 0.04 * kick * Math.sin(t * 9 + seed)) * d, home.z);
+      body.rotation.set(d * Math.PI + kick * 0.16 * Math.sin(t * 7 + seed), 0.07 * w * wave(0.5), 0.05 * w * wave(1) - 0.55 * tuck + h * 0.3);
+      mid.rotation.set(0, lag + 0.09 * w * wave(1.8), 0.06 * w * wave(2.4) + 0.75 * tuck + (0.10 * kick * Math.sin(t * 8 + seed) - 0.12) * d);
+      rear.rotation.set(0, lag + 0.12 * w * wave(3), 0.07 * w * wave(3.8) + 0.85 * tuck - 0.18 * d);
+      for (const { leg, i, side } of legs) {
+        const a = phase * 2 * Math.PI - i * 0.95 + (side > 0 ? 0 : Math.PI);
+        const flail = d * (0.35 + kick * 0.45 * Math.sin(t * 15 + i * 1.3 + side));
+        leg.rotation.set(-side * (Math.max(0, Math.cos(a)) * 0.42 * w + flail + 0.3 * tuck), side * (Math.sin(a) * 0.45 * w + 0.06 * Math.sin(t * 3 + i + seed) * (1 - w)), 0);
+      }
+      const back = 0.5 * tuck + 0.3 * d;
+      palpL.rotation.set(0, 0.16 * Math.sin(t * 3.4 + seed) + back, 0.16 * Math.sin(t * 4.6 + seed) - 0.6 * back);
+      palpR.rotation.set(0, -0.16 * Math.sin(t * 3.7 + seed + 1) - back, 0.16 * Math.sin(t * 4.2 + seed) - 0.6 * back);
+      const gape = 0.12 + 0.10 * Math.sin(t * 5 + seed) + 0.3 * kick;
+      fangL.rotation.y = gape;
+      fangR.rotation.y = -gape;
     },
   };
 }

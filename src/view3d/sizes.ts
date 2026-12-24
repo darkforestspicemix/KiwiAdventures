@@ -7,4 +7,5 @@ export const SIZE: Record<CharacterId, number> = {
   leech: 1.15, lizard: 1.25, basilisk: 1.15, croc: 1.9, rattler: 1.3, viper: 1.38, scorpion: 1.2, cobra: 1.6,
   salamander: 1.3, beetle: 1.2, toad: 1.38, dartfrog: 0.88, eel: 1.3, otter: 1.12,
   hare: 1.05, tahr: 1.3, crab: 1.12, octopus: 1.15, jellyfish: 0.88, wasp: 0.86, weasel: 1.0,
+  bee: 0.80, ant: 0.82, millipede: 1.05, hornet: 1.75,
 };

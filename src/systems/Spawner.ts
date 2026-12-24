@@ -37,6 +37,10 @@ import { Octopus } from '../entities/Octopus';
 import { Jellyfish } from '../entities/Jellyfish';
 import { Wasp } from '../entities/Wasp';
 import { Weasel } from '../entities/Weasel';
+import { Ant } from '../entities/Ant';
+import { Bee } from '../entities/Bee';
+import { Millipede } from '../entities/Millipede';
+import { Hornet } from '../entities/Hornet';
 import { Stag } from '../entities/Stag';
 import { WhitePossum } from '../entities/WhitePossum';
 import type { Vec2 } from './movement';
@@ -83,6 +87,10 @@ const FACTORIES: Record<EnemyKind, (scene: Phaser.Scene) => Enemy> = {
   jellyfish: (s) => new Jellyfish(s),
   wasp: (s) => new Wasp(s),
   weasel: (s) => new Weasel(s),
+  bee: (s) => new Bee(s),
+  ant: (s) => new Ant(s),
+  millipede: (s) => new Millipede(s),
+  hornet: (s) => new Hornet(s),
 };
 
 /** Places enemies away from the kiwi and clear of obstacles, reusing pooled ones per kind. */
@@ -120,10 +128,13 @@ export class Spawner {
     if (!centre) return 0;
 
     let placed = 0;
+    let ahead: Enemy | null = null;
     for (let i = 0; i < count; i++) {
       const p = i === 0 ? centre : this.nearby(centre);
       if (!p) continue;
       const e = this.place(kind, p.x, p.y, spec.healthMul, spec.speedMul);
+      if (e instanceof Ant && ahead instanceof Ant) e.follow(ahead); // in single file
+      ahead = e;
       this.onArrival?.(e, false);
       placed++;
     }

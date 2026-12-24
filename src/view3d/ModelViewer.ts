@@ -18,7 +18,7 @@ export interface Rect {
   height: number;
 }
 
-const HOME: Partial<Record<CharacterId, Biome>> = { stoat: 'winter', matriarch: 'winter', hedgehog: 'coast', bighog: 'coast', stag: 'autumn', whitepossum: 'caves', goat: 'volcano', ferret: 'geysers', wallaby: 'fiord', skitter: 'caves', spider: 'caves', centipede: 'caves', leech: 'swamp', lizard: 'swamp', basilisk: 'swamp', croc: 'swamp', rattler: 'desert', viper: 'desert', scorpion: 'desert', cobra: 'desert', salamander: 'volcano', beetle: 'volcano', toad: 'geysers', dartfrog: 'geysers', eel: 'fiord', otter: 'fiord' };
+const HOME: Partial<Record<CharacterId, Biome>> = { stoat: 'winter', matriarch: 'winter', hedgehog: 'coast', bighog: 'coast', stag: 'autumn', whitepossum: 'caves', goat: 'volcano', ferret: 'geysers', wallaby: 'fiord', skitter: 'caves', spider: 'caves', centipede: 'caves', leech: 'swamp', lizard: 'swamp', basilisk: 'swamp', croc: 'swamp', rattler: 'desert', viper: 'desert', scorpion: 'desert', cobra: 'desert', salamander: 'volcano', beetle: 'volcano', toad: 'geysers', dartfrog: 'geysers', eel: 'fiord', otter: 'fiord', bee: 'meadow', ant: 'meadow', millipede: 'meadow', hornet: 'meadow' };
 /** Those who do something worth seeing when they stop. */
 const AT_REST: Partial<Record<CharacterId, string>> = { rattler: 'rattler-coiled', cobra: 'cobra-reared' };
 /** Studio settings per place: haze colour and thickness, ambient and key light. */
@@ -32,6 +32,7 @@ const STUDIO: Record<Biome, { fog: number; density: number; hemi: number; key: n
   geysers: { fog: 0x8a9a9a, density: 0.026, hemi: 0.6, key: 4.4 },
   fiord: { fog: 0x20323a, density: 0.030, hemi: 1.0, key: 4.2 },
   swamp: { fog: 0x2a3820, density: 0.032, hemi: 1.0, key: 5 },
+  meadow: { fog: 0x7c9c6c, density: 0.024, hemi: 0.75, key: 4.6 },
   desert: { fog: 0xa87c4c, density: 0.024, hemi: 0.55, key: 4.8 },
 };
 /** The stage's middle, in the coordinates of the air around it. */
@@ -241,6 +242,14 @@ export class ModelViewer {
         p.position.set(Math.cos(a) * 8.5, p.position.y, Math.sin(a) * 8.5);
         this.set.add(p);
       }
+    } else if (biome === 'meadow') {
+      ring('bloom1', 4, 8.5, 12, 1.0, 1.3);
+      ring('bloom2', 4, 8.5, 12, 1.0, 1.3);
+      ring('bloom3', 4, 9, 13, 1.0, 1.3);
+      ring('bigbloom1', 5, 14, 19, 1.0, 1.4);
+      ring('lanternflower', 5, 12, 17, 1.0, 1.3);
+      ring('lupin', 9, 5.5, 9, 0.8, 1.3);
+      for (const p of ['posy1', 'posy2', 'posy3']) ring(p, 9, 4.2, 8, 0.8, 1.4);
     } else if (biome === 'desert') {
       ring('redrock1', 8, 5, 9, 0.35, 1.1, 0.15);
       ring('hoodoo', 7, 10, 16, 1.1, 2.4, 0.5);

@@ -48,6 +48,8 @@ export interface BulletWeaponStats extends BaseWeaponStats {
   crack?: boolean; // goes straight through shells and spines
   dizzyMs?: number; // whoever is light enough goes round and round for this long
   rehitMs?: number; // hits the same one again and again, this often
+  seek?: { px: number; turnDeg: number }; // drifts toward whoever is this close, turning this fast (per second)
+  sip?: { hp: number; most: number }; // every hit gives the kiwi this much health back, up to so much a shot
   knockback: number; // push speed (px/s) given to an enemy on hit; 0 = none
   stunMs: number; // how long a knocked-back enemy stops chasing
 }
@@ -82,9 +84,11 @@ export interface MortarWeaponStats extends BaseWeaponStats {
   spines?: { count: number; damage: number; rangePx: number };
   /** While it stands there, bees go after whoever is near (Beehive). */
   bees?: { px: number; everyMs: number; damage: number; speed: number; lifetimeMs: number };
+  /** While it stands there, it turns and sends seeds out in so many directions at once (Sunflower). */
+  seeds?: { count: number; everyMs: number; turn: number; damage: number; speed: number; rangePx: number };
 }
 
-export type MortarLook = 'lantern' | 'pot' | 'vortex' | 'lavaball' | 'geyser' | 'buoy' | 'puffer' | 'hive';
+export type MortarLook = 'lantern' | 'pot' | 'vortex' | 'lavaball' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower';
 
 /** Flies out, then back to the kiwi, passing through enemies (each can be hit once per pass). */
 export interface BoomerangWeaponStats extends BaseWeaponStats {
@@ -603,6 +607,56 @@ export const WEAPONS = {
     lureMs: 3400,
     bees: { px: 330, everyMs: 340, damage: 13, speed: 330, lifetimeMs: 2400 },
   },
+  /** Spring Meadow, slot 1. */
+  dandelion: {
+    kind: 'bullet',
+    name: 'Dandelion Puffer',
+    short: 'Dandelion',
+    texture: 'dandelion',
+    fireIntervalMs: 215,
+    bulletSpeed: 450,
+    rangePx: 500,
+    damage: 10,
+    pellets: 1,
+    spreadDeg: 10,
+    knockback: 0,
+    stunMs: 0,
+    hitRadius: 8,
+    seek: { px: 170, turnDeg: 230 },
+  },
+  /** Spring Meadow, slot 2. */
+  snapdragon: {
+    kind: 'bullet',
+    name: 'Snapdragon',
+    short: 'Snapdragon',
+    texture: 'snapdragon',
+    fireIntervalMs: 640,
+    bulletSpeed: 800,
+    rangePx: 165,
+    damage: 17,
+    pellets: 2, // two hungry heads
+    spreadDeg: 38,
+    knockback: 200,
+    stunMs: 230,
+    pierce: 99,
+    hitRadius: 25,
+    sip: { hp: 1, most: 3 },
+  },
+  /** Spring Meadow, slot 3. */
+  sunflower: {
+    kind: 'mortar',
+    name: 'Sunflower',
+    short: 'Sunflower',
+    fireIntervalMs: 3000,
+    minRangePx: 80,
+    rangePx: 540,
+    flightMs: 520,
+    damage: 28,
+    blastRadius: 104,
+    look: 'sunflower',
+    lureMs: 3300,
+    seeds: { count: 3, everyMs: 150, turn: 0.41, damage: 8, speed: 470, rangePx: 260 },
+  },
 } as const satisfies Record<string, WeaponStats>;
 
 /** Crate weapons: 15 s in a temporary slot 4. */
@@ -652,7 +706,7 @@ export const OBSTACLES = {
   spawnClearRadius: 200, // keep the spawn point free
 };
 
-export type EnemyKind = 'rat' | 'cat' | 'possum' | 'dog' | 'boar' | 'stoat' | 'matriarch' | 'hedgehog' | 'bighog' | 'stag' | 'whitepossum' | 'goat' | 'ferret' | 'wallaby' | 'skitter' | 'spider' | 'centipede' | 'leech' | 'lizard' | 'basilisk' | 'croc' | 'rattler' | 'viper' | 'scorpion' | 'cobra' | 'salamander' | 'beetle' | 'toad' | 'dartfrog' | 'eel' | 'otter' | 'hare' | 'tahr' | 'crab' | 'octopus' | 'jellyfish' | 'wasp' | 'weasel';
+export type EnemyKind = 'rat' | 'cat' | 'possum' | 'dog' | 'boar' | 'stoat' | 'matriarch' | 'hedgehog' | 'bighog' | 'stag' | 'whitepossum' | 'goat' | 'ferret' | 'wallaby' | 'skitter' | 'spider' | 'centipede' | 'leech' | 'lizard' | 'basilisk' | 'croc' | 'rattler' | 'viper' | 'scorpion' | 'cobra' | 'salamander' | 'beetle' | 'toad' | 'dartfrog' | 'eel' | 'otter' | 'hare' | 'tahr' | 'crab' | 'octopus' | 'jellyfish' | 'wasp' | 'weasel' | 'bee' | 'ant' | 'millipede' | 'hornet';
 
 export interface EnemyStats {
   kind: EnemyKind;
@@ -1073,6 +1127,50 @@ export const ENEMIES: Record<EnemyKind, EnemyStats> = {
     contactIntervalMs: 700,
     score: 30,
     knockbackTaken: 0.9,
+  },
+  bee: {
+    kind: 'bee',
+    name: 'Bee',
+    maxHealth: 15,
+    speed: 165,
+    radius: 11,
+    contactDamage: 0, // only its sting hurts: see BEE.stingDamage
+    contactIntervalMs: 700,
+    score: 10,
+    knockbackTaken: 1,
+  },
+  ant: {
+    kind: 'ant',
+    name: 'Ant',
+    maxHealth: 22,
+    speed: 138,
+    radius: 11,
+    contactDamage: 6,
+    contactIntervalMs: 700,
+    score: 10,
+    knockbackTaken: 0.8,
+  },
+  millipede: {
+    kind: 'millipede',
+    name: 'Meadow Centipede',
+    maxHealth: 84,
+    speed: 98,
+    radius: 18,
+    contactDamage: 8, // rolling hits harder: see MILLIPEDE.rollDamage
+    contactIntervalMs: 800,
+    score: 45,
+    knockbackTaken: 0.35,
+  },
+  hornet: {
+    kind: 'hornet',
+    name: 'Great Hornet',
+    maxHealth: 610, // 1525 on wave 10
+    speed: 122,
+    radius: 28,
+    contactDamage: 10, // its fly-by hits harder: see HORNET.flybyDamage
+    contactIntervalMs: 900,
+    score: 800,
+    knockbackTaken: 0,
   },
   boar: {
     kind: 'boar',
@@ -1717,6 +1815,95 @@ export const BIGHOG = {
   dazeTaken: 0.35,
 };
 
+/** Spring Meadow: a loose cloud that hangs back, warns all at once, and comes in all at once. A sting costs a bee its wits. */
+export const BEE = {
+  hoverPx: [165, 235] as [number, number],
+  beatMs: 3300, // the whole swarm keeps the same time
+  joinPx: 330, // who is this close when the beat comes joins in
+  aimMs: 620,
+  chargeSpeed: 470,
+  chargePastPx: 130,
+  stingDamage: 7,
+  spentMs: 2600, // sits on the ground after stinging, harmless...
+  spentMul: 2, // ...and twice as easy to beat
+};
+
+/** Spring Meadow: marches in single file, then spreads out round the kiwi. */
+export const ANT = {
+  gapPx: 27,
+  catchUpMul: 1.3,
+  spreadPx: 230, // this close to the kiwi the column breaks up
+  flank: [0.55, 1.05] as [number, number], // radians off the straight way, to either side
+  alarmPx: 260, // when one falls, those this close...
+  alarmMs: 2200, // ...lose their temper for a while
+  alarmMul: 1.42,
+};
+
+/** Spring Meadow: rolls up into an armoured wheel. On its back it is all soft belly. */
+export const MILLIPEDE = {
+  rollRange: 390,
+  curlMs: 680,
+  rollSpeed: 455,
+  rollMs: 2100,
+  rollDamage: 15,
+  rollShovePx: 70,
+  bounces: 3, // trees, stones and the edge of the map; one more and it falls over
+  shellMul: 0.15, // damage that gets through while it is a wheel
+  bellyMs: 2000,
+  bellyMul: 1.7,
+  againMs: [1500, 2600] as [number, number],
+  wave: 0.35, // walks in a gentle S
+  waveMs: 1100,
+};
+
+export type HornetAttack = 'dive' | 'volley' | 'flyby' | 'swarm';
+
+/** The Great Hornet, boss of the Spring Meadow. */
+export const HORNET = {
+  roamMs: 1300,
+  windupMs: { dive: 450, volley: 600, flyby: 800, swarm: 650 } satisfies Record<HornetAttack, number>,
+  actCapMs: { dive: 7000, volley: 1900, flyby: 2600, swarm: 120 } satisfies Record<HornetAttack, number>,
+  recoverMs: { dive: 700, volley: 600, flyby: 700, swarm: 500 } satisfies Record<HornetAttack, number>,
+  summonAttack: 'swarm' as HornetAttack,
+  summonCooldownMs: 9500,
+  enrageAt: 0.4,
+  enrageWindupMul: 0.7,
+  enrageRecoverMul: 0.7,
+  enrageSpeedMul: 1.25,
+
+  // Dive: straight down onto a red circle, sting first, then up again. After the last one the sting is stuck.
+  dives: 2,
+  enrageDives: 3,
+  climbMs: 1050, // from the ground to right above the circle
+  fallMs: 170,
+  diveMaxPx: 620,
+  diveRadius: 92,
+  diveDamage: 18,
+  stuckMs: 2300,
+  stuckDamageMul: 1.5,
+  // Volley: fans of stings. The gaps move from one to the next.
+  volleyEveryMs: 520,
+  volleyStings: 6,
+  volleyArcDeg: 74,
+  stingSpeed: 330,
+  stingRange: 620,
+  stingDamage: 8,
+  // Fly-by: low over the grass, right through where the kiwi was, dropping stings to both sides.
+  flybySpeed: 640,
+  flybyPastPx: 260,
+  flybyMaxPx: 820,
+  flybyDamage: 18,
+  dropEveryPx: 105,
+  dropSpeed: 215,
+  dropRange: 300,
+  // Swarm: its little cousins.
+  swarmCount: 4,
+  enrageSwarmCount: 6,
+  maxBeesForSwarm: 5,
+  hover: 1.25, // height, in 3D units
+  dazeTaken: 0.35,
+};
+
 export type StagAttack = 'rush' | 'gale' | 'bellow';
 
 /** The Stag, boss of the Autumn Forest. */
@@ -1967,6 +2154,21 @@ export const AUTUMN = {
   regrowMs: 16000,
 };
 
+/** Meadow map: flowers taller than a kiwi. Some fill up with nectar, some are ripe with pollen. */
+export const MEADOW = {
+  bells: 7,
+  bellPx: 46, // stand this close to drink
+  nectar: 9, // health
+  refillMs: 23000,
+  puffs: 11,
+  puffPx: 34, // hit it anywhere in here
+  pollenPx: 128,
+  dazeMs: 1500, // predators in the pollen sneeze and see stars
+  pollenDamage: 10,
+  regrowMs: 14000,
+  apartPx: 230,
+};
+
 /** Rocks from above: shared by the volcano, the caves and their bosses. */
 export interface RockConfig {
   everyMs: [number, number];
@@ -2139,11 +2341,19 @@ export const FIORD_MIX: EnemyMixEntry[] = [
   { kind: 'possum', fromWave: 13, weight: 1.2, weightPerWave: 0 },
 ];
 
+/** Spring Meadow (waves 6-10): everything that hums, marches and rolls. */
+export const MEADOW_MIX: EnemyMixEntry[] = [
+  { kind: 'rat', fromWave: 6, weight: 3, weightPerWave: 0 },
+  { kind: 'ant', fromWave: 6, weight: 4.4, weightPerWave: 0.1, hint: 'Ants march in single file. Break the column before it breaks around you!' },
+  { kind: 'bee', fromWave: 7, weight: 3.6, weightPerWave: 0.2, hint: 'Bees warn all together, and charge all together. One step aside, and the whole swarm misses!' },
+  { kind: 'millipede', fromWave: 8, weight: 3, weightPerWave: 0.4, hint: 'The Meadow Centipede rolls up and bounces about. Wait until it lies on its back!' },
+];
+
 /** Enemies that arrive in packs rather than alone. */
-export const PACK_KINDS: EnemyKind[] = ['rat', 'stoat', 'skitter', 'leech', 'dartfrog', 'jellyfish', 'wasp'];
+export const PACK_KINDS: EnemyKind[] = ['rat', 'stoat', 'skitter', 'leech', 'dartfrog', 'jellyfish', 'wasp', 'bee', 'ant'];
 
 /** No more than this many of these at once: each takes some watching. */
-export const MOST_AT_ONCE: Partial<Record<EnemyKind, number>> = { spider: 4, centipede: 3, lizard: 5, basilisk: 5, viper: 4, scorpion: 4, salamander: 3, beetle: 4, toad: 4, eel: 3, otter: 4, hare: 6, tahr: 3, crab: 4, octopus: 3, jellyfish: 9, wasp: 9, weasel: 4 };
+export const MOST_AT_ONCE: Partial<Record<EnemyKind, number>> = { spider: 4, centipede: 3, lizard: 5, basilisk: 5, viper: 4, scorpion: 4, salamander: 3, beetle: 4, toad: 4, eel: 3, otter: 4, hare: 6, tahr: 3, crab: 4, octopus: 3, jellyfish: 9, wasp: 9, weasel: 4, bee: 9, ant: 9, millipede: 4 };
 
 export const SPAWNER = {
   /** Minions a boss calls in get this share of the wave's extra health (0.5: x2 instead of x3 at wave 15). */
@@ -2205,7 +2415,7 @@ export const GOALS = {
   nest: {
     eggs: 3,
     seconds: 65,
-    raiders: ['rat', 'stoat', 'hedgehog', 'skitter', 'lizard', 'hare', 'crab', 'weasel'] as EnemyKind[], // the others keep the kiwi busy
+    raiders: ['rat', 'stoat', 'hedgehog', 'skitter', 'lizard', 'hare', 'crab', 'weasel', 'ant'] as EnemyKind[], // the others keep the kiwi busy
     maxRaiders: 4, // after the eggs at the same time; Difficulty.goalNeed scales it
     othersShare: 0.4, // cats, dogs and possums: never more of the crowd than this, so thieves keep coming
     thiefSpeed: 80, // px/s at most, whoever it is: an egg is heavy

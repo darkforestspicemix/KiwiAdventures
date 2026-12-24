@@ -42,6 +42,10 @@ const FUR: Record<EnemyKind, number> = {
   jellyfish: 0xf070c0,
   wasp: 0xffc820,
   weasel: 0xc87a28,
+  bee: 0xffb81e,
+  ant: 0xb0401c,
+  millipede: 0x7a3ac0,
+  hornet: 0xff8a14,
 };
 
 /** Particles, the hurt flash and scorch marks. Purely visual: nothing here affects gameplay. */
@@ -191,6 +195,17 @@ export class Effects {
     this.sparks.emitParticleAt(x, y, 12);
     const mark = this.scene.add.circle(x, y, radius, 0x6e4322, 0.55).setDepth(2);
     this.scene.tweens.add({ targets: mark, alpha: 0, scale: { from: 0.6, to: 1 }, duration: 500, ease: 'Cubic.Out', onComplete: () => mark.destroy() });
+  }
+
+  /** A flower full of pollen going off. */
+  pollen(x: number, y: number, radius: number): void {
+    this.bus.emit({ type: 'pollen', x, y, radius });
+    this.sparks.particleTint = 0xffe070;
+    this.sparks.emitParticleAt(x, y, 26);
+    for (const [r, color, a] of [[1, 0xf0b020, 0.3], [0.7, 0xffe080, 0.4]] as const) {
+      const c = this.scene.add.circle(x, y, radius * r, color, a).setDepth(24);
+      this.scene.tweens.add({ targets: c, alpha: 0, scale: { from: 0.25, to: 1 }, duration: 750, ease: 'Cubic.Out', onComplete: () => c.destroy() });
+    }
   }
 
   /** A snowdrift bursting. */

@@ -189,6 +189,24 @@ export const GALLERY: GalleryEntry[] = [
     tip: 'Save your shots for the end of the dance. It can\'t roll away from the Leaf Whirl or the bees.',
   },
   {
+    id: 'bee', name: 'Bee', sprite: 'bee-big', role: 'Predator',
+    description: 'Works all day, hums all day, and takes it personally if you step on a flower.',
+    attacks: 'The swarm hangs back, warns all at once, and charges at one spot. After a sting a bee sits on the ground, dizzy.',
+    tip: 'Step aside once, and the whole swarm flies past. Then pick up the ones that are resting in the grass.',
+  },
+  {
+    id: 'ant', name: 'Ant', sprite: 'ant', role: 'Predator',
+    description: 'Follows the ant in front. The ant in front follows orders. Nobody knows whose.',
+    attacks: 'Marches in single file, then comes at you from all sides. When one falls, its friends lose their temper and run faster.',
+    tip: 'Hit the column while it is still a column. A bite of the Snapdragon goes through all of them.',
+  },
+  {
+    id: 'millipede', name: 'Meadow Centipede', sprite: 'millipede', role: 'Predator',
+    description: 'So many legs, and it would still rather roll.',
+    attacks: 'Curls up into an armoured wheel and bounces off trees and stones until it falls over.',
+    tip: 'Shots do little to the wheel. A blast or a cloud of pollen tips it over, and its belly is soft.',
+  },
+  {
     id: 'boar', name: 'Wild Boar', sprite: 'boar', role: 'Boss',
     description: 'Boss of the Native Bush. Immovable, bristly and short-tempered.',
     attacks: 'Charge; stomp (red circle); squeals for rats. Enraged below 40% health.',
@@ -205,6 +223,12 @@ export const GALLERY: GalleryEntry[] = [
     description: 'Boss of the Autumn Forest. Proud, loud, and sure that every tree will step aside.',
     attacks: 'Two or three runs in a row, antlers first; fans of razor leaves; bellows for rats, who hide in the leaf piles.',
     tip: 'Stand in front of a tree. With its antlers stuck in the trunk it takes 1.5× damage.',
+  },
+  {
+    id: 'hornet', name: 'Great Hornet', sprite: 'hornet', role: 'Boss',
+    description: 'Boss of the Spring Meadow. Every flower here belongs to it. It has never asked the flowers.',
+    attacks: 'Dives sting first onto red circles; fires fans of stings; sweeps low across the meadow and drops stings to both sides; "BZZZZZ!" calls bees.',
+    tip: 'Count the dives: after the last one its sting is stuck in the ground, and it takes 1.5× damage. Puffbloom pollen brings it down, too.',
   },
   {
     id: 'whitepossum', name: 'White Possum', sprite: 'whitepossum', role: 'Boss',

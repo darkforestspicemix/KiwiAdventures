@@ -22,15 +22,18 @@ interface Vortex extends Vec2 {
   how: NonNullable<MortarWeaponStats['pull']>;
 }
 
-/** Stands there and does something: a pocket geyser between two eruptions, a storm buoy, a mine, a beehive. */
+/** Stands there and does something: a pocket geyser between two eruptions, a storm buoy, a mine, a beehive, a sunflower. */
 interface Stand extends Vec2 {
   img: Phaser.GameObjects.Image;
-  kind: 'geyser' | 'buoy' | 'puffer' | 'hive';
+  kind: 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower';
   since: number;
   until: number;
   next: number;
   zap: MortarWeaponStats['zap'] | null;
   bees: MortarWeaponStats['bees'] | null;
+  seeds: MortarWeaponStats['seeds'] | null;
+  /** Which way a sunflower looks. */
+  turned: number;
   /** A mine: who it goes off for, and what then. Once it swells up, `litAt` says since when. */
   trip: MortarWeaponStats['trip'] | null;
   litAt: number;
@@ -51,6 +54,7 @@ export class Fields {
     private emit: (e: ViewEvent) => void,
     private spark: (path: Vec2[], from?: number) => void,
     private bee: (from: Vec2, to: Vec2, how: NonNullable<MortarWeaponStats['bees']>) => void = () => {},
+    private seed: (from: Vec2, angle: number, how: NonNullable<MortarWeaponStats['seeds']>) => void = () => {},
   ) {}
 
   addCloud(at: Vec2, r: number, how: Cloud['how'], now: number): void {
@@ -78,16 +82,16 @@ export class Fields {
     sfx.play('vortex', at);
   }
 
-  addStand(kind: Stand['kind'], at: Vec2, ms: number, now: number, { zap = null, bees = null }: { zap?: Stand['zap']; bees?: Stand['bees'] } = {}): void {
+  addStand(kind: Stand['kind'], at: Vec2, ms: number, now: number, { zap = null, bees = null, seeds = null }: { zap?: Stand['zap']; bees?: Stand['bees']; seeds?: Stand['seeds'] } = {}): void {
     const img = this.scene.add.image(at.x, at.y, kind).setDepth(7);
-    this.stands.push({ x: at.x, y: at.y, img, kind, since: now, until: now + ms, next: now + 260, zap, bees, trip: null, litAt: 0, struck: new WeakMap() });
-    sfx.play(kind === 'buoy' ? 'buoy' : kind === 'hive' ? 'hive' : 'bubble', at);
+    this.stands.push({ x: at.x, y: at.y, img, kind, since: now, until: now + ms, next: now + 260, zap, bees, seeds, turned: 0, trip: null, litAt: 0, struck: new WeakMap() });
+    sfx.play(kind === 'buoy' ? 'buoy' : kind === 'hive' ? 'hive' : kind === 'sunflower' ? 'bloom' : 'bubble', at);
   }
 
   /** Lies there for `ms` at most, and goes off for the first one to come close. */
   addMine(at: Vec2, ms: number, trip: NonNullable<Stand['trip']>, now: number, burst: () => void): void {
     const img = this.scene.add.image(at.x, at.y, 'puffer').setDepth(7);
-    this.stands.push({ x: at.x, y: at.y, img, kind: 'puffer', since: now, until: now + ms + trip.fuseMs, next: now + 200, zap: null, bees: null, trip, litAt: 0, burst, struck: new WeakMap() });
+    this.stands.push({ x: at.x, y: at.y, img, kind: 'puffer', since: now, until: now + ms + trip.fuseMs, next: now + 200, zap: null, bees: null, seeds: null, turned: 0, trip, litAt: 0, burst, struck: new WeakMap() });
   }
 
   update(now: number, dtMs: number, enemies: readonly Enemy[]): void {
@@ -133,6 +137,16 @@ export class Fields {
   private stand(s: Stand, now: number, enemies: readonly Enemy[]): void {
     const { zap, bees, trip } = s;
     if (trip) return this.mine(s, trip, now, enemies);
+    if (s.seeds) {
+      s.img.setRotation(s.turned).setScale(1 + 0.05 * Math.sin(now / 60));
+      while (now >= s.next) {
+        s.next += s.seeds.everyMs;
+        s.turned += s.seeds.turn;
+        for (let i = 0; i < s.seeds.count; i++) this.seed(s, s.turned + (i / s.seeds.count) * Math.PI * 2, s.seeds);
+        sfx.play('seedShot', s, 0.55);
+      }
+      return;
+    }
     if (bees) {
       s.img.setAngle(Math.sin(now / 38) * 4);
       if (now < s.next) return;
@@ -178,7 +192,7 @@ export class Fields {
   }
 
   views(): PropView[] {
-    const stands = this.stands.map((s): PropView => ({ id: idOf(s.img), kind: s.kind, x: s.x, y: s.y, rotation: 0, lift: 0, held: false, visible: true, ...(s.trip && { size: s.img.scaleX }) }));
+    const stands = this.stands.map((s): PropView => ({ id: idOf(s.img), kind: s.kind, x: s.x, y: s.y, rotation: s.turned, lift: 0, held: false, visible: true, ...(s.trip && { size: s.img.scaleX }) }));
     return [...stands, ...this.vortexViews()];
   }
 

@@ -27,6 +27,8 @@ export interface MapDescription {
   vents: { x: number; y: number }[];
   /** Geyser Fields: hot pools and mud. Stormy Fiord: puddles. Swamp: bog. Desert: quicksand. */
   pools: { x: number; y: number; r: number; kind: 'hot' | 'mud' | 'puddle' | 'bog' | 'quicksand' }[];
+  /** Spring Meadow only: flowers with nectar to drink, and flowers ripe with pollen. */
+  blooms: { x: number; y: number; kind: 'bell' | 'puff' }[];
   /** Coast only: how far the sea floods from the bottom edge at high tide. */
   floodDepth: number;
 }
@@ -38,6 +40,8 @@ export interface TerrainView {
   /** Each geyser: 0 quiet, up to 0.5 bubbling, 1 going off. */
   vents?: number[];
   piles?: { up: boolean; shake: number }[];
+  /** Each big flower: 0 empty (or burst), 1 full. */
+  blooms?: number[];
   /** Caves: how far the kiwi's lamp reaches, 1 as usual. Set means the map is dark. */
   light?: number;
   /** Desert: how hard the sandstorm blows, 0 to 1, and which way (radians). */
@@ -114,7 +118,7 @@ export interface PickupView {
 }
 
 /** Things that belong to a goal: what to gather, guard, or bring it to. */
-export type PropKind = 'grub' | 'egg' | 'nest' | 'burrow' | 'lantern' | 'web' | 'vortex' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'snowball' | 'ice';
+export type PropKind = 'grub' | 'egg' | 'nest' | 'burrow' | 'lantern' | 'web' | 'vortex' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower' | 'snowball' | 'ice';
 
 export interface PropView {
   id: number;
@@ -171,7 +175,7 @@ export interface WorldSnapshot {
 }
 
 /** A burst without fire: what a pufferfish, a snowball or a beehive leaves behind. */
-export type SoftBlast = 'spray' | 'snow' | 'honey';
+export type SoftBlast = 'spray' | 'snow' | 'honey' | 'petals';
 
 /** Short-lived visual effects, announced as they happen so every view can show them. */
 export type ViewEvent =
@@ -181,6 +185,8 @@ export type ViewEvent =
   | { type: 'snowPuff'; x: number; y: number }
   /** A pile of leaves flying apart. */
   | { type: 'leaves'; x: number; y: number; n: number }
+  /** Golden pollen bursting out of a flower. */
+  | { type: 'pollen'; x: number; y: number; radius: number }
   /** A rock on its way down, to land at `landsAt` (game time). */
   | { type: 'drop'; x: number; y: number; look: 'boulder' | 'stalactite'; landsAt: number; radius: number }
   /** Lightning, just now; `puddle`: into water, which lights up all over. */

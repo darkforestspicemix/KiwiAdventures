@@ -20,6 +20,8 @@ export interface HazardHost {
   /** Everything the kiwi has fired. */
   shots(): { x: number; y: number; rotation: number }[];
   hurtKiwi(damage: number): void;
+  /** Gives the kiwi some health back. False if it needs none. */
+  healKiwi(health: number): boolean;
   hurtEnemy(e: Enemy, damage: number): void;
   /** The way the kiwi is walking, if it is. */
   kiwiHeading(): number | null;
@@ -29,6 +31,8 @@ export interface HazardHost {
   play(name: SfxName, at?: Vec2, gain?: number): void;
   shake(ms: number, intensity: number): void;
   dust(at: Vec2, radius: number): void;
+  /** A golden cloud. */
+  pollen(at: Vec2, radius: number): void;
   announce(title: string, hint: string): void;
 }
 

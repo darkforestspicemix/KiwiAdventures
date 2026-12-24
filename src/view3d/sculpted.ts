@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { CARD_KINDS, type CardKind } from './assets';
-import { cardMaterial, solidMaterial } from './pbr';
+import { cardMaterial, petalMaterial, solidMaterial } from './pbr';
 
 /** Materials for the sculpted scenery (tools/art). */
 
-/** Light from within: lantern mushrooms are blue, embers in the basalt orange. */
-const LIT = { ember: [0xff3008, 1.7], lantern: [0x1488ff, 1.25] } as const;
+/** Light from within: lantern mushrooms are blue, embers in the basalt orange, pollen gold. */
+const LIT = { ember: [0xff3008, 1.7], lantern: [0x1488ff, 1.25], pollen: [0xffa820, 1.7] } as const;
 
 const isCard = (name: string): name is CardKind => (CARD_KINDS as readonly string[]).includes(name);
 
@@ -22,7 +22,8 @@ export function dress(root: THREE.Object3D, rim = 1, lit: keyof typeof LIT = 'la
       if (name === 'glow') {
         const [emissive, emissiveIntensity] = LIT[lit];
         m = new THREE.MeshStandardMaterial({ color: 0x0a0f12, roughness: 0.5, emissive, emissiveIntensity });
-      } else m = isCard(name) ? cardMaterial(name, rim) : solidMaterial(src, rim);
+      } else if (name === 'petal') m = petalMaterial(rim);
+      else m = isCard(name) ? cardMaterial(name, rim) : solidMaterial(src, rim);
       m.name = name;
       made.set(name, m);
     }

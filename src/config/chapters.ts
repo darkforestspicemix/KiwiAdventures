@@ -1,7 +1,7 @@
 import { gentleMix } from '../systems/crawlers';
-import { AUTUMN_MIX, BUSH_MIX, CAVES_MIX, COAST_MIX, DESERT_MIX, FIORD_MIX, GEYSER_MIX, SWAMP_MIX, VOLCANO_MIX, WAVES, WEAPONS, WINTER_MIX, type BulletWeaponStats, type EnemyKind, type EnemyMixEntry, type MortarWeaponStats } from './balance';
+import { AUTUMN_MIX, BUSH_MIX, MEADOW_MIX, CAVES_MIX, COAST_MIX, DESERT_MIX, FIORD_MIX, GEYSER_MIX, SWAMP_MIX, VOLCANO_MIX, WAVES, WEAPONS, WINTER_MIX, type BulletWeaponStats, type EnemyKind, type EnemyMixEntry, type MortarWeaponStats } from './balance';
 
-export type Biome = 'bush' | 'winter' | 'coast' | 'autumn' | 'caves' | 'volcano' | 'geysers' | 'fiord' | 'swamp' | 'desert';
+export type Biome = 'bush' | 'winter' | 'coast' | 'autumn' | 'caves' | 'volcano' | 'geysers' | 'fiord' | 'swamp' | 'desert' | 'meadow';
 
 /** One map: five waves ending in a boss. Data only; the game scene reads it. */
 export interface ChapterDef {
@@ -34,13 +34,14 @@ export interface ChapterDef {
  *               → Autumn Forest → Glow-worm Caves, the Volcano or the Stormy Fiord
  *               → Geyser Fields → The Coast, Glow-worm Caves, the Volcano or the Desert
  *               → The Swamp     → The Coast, Glow-worm Caves, the Stormy Fiord or the Desert
+ *               → Spring Meadow → The Coast, Glow-worm Caves, the Volcano or the Stormy Fiord
  */
 export const CHAPTERS: ChapterDef[] = [
   {
     id: 'bush',
     name: 'Native Bush',
     stage: 0,
-    next: [1, 3, 6, 8],
+    next: [1, 3, 6, 8, 10],
     subtitle: 'Waves 1–5',
     mapSeed: 2026,
     mainWeapon: WEAPONS.fernFlinger,
@@ -194,6 +195,22 @@ export const CHAPTERS: ChapterDef[] = [
     mix: DESERT_MIX,
     bossHint: 'King Cobra! Keep off the red circles. After its last strike its nose is in the sand: now!',
     mainWeaponHint: 'Cactus balls burst into needles',
+  },
+  {
+    id: 'meadow',
+    name: 'Spring Meadow',
+    stage: 1,
+    next: [2, 4, 5, 7],
+    subtitle: 'Waves 6–10 · giant flowers, and everything that hums in them',
+    mapSeed: 3205,
+    mainWeapon: WEAPONS.dandelion,
+    kit: { second: WEAPONS.snapdragon, heavy: WEAPONS.sunflower, hint: 'The Snapdragon bites, and every bite does you good. The Sunflower shoots seeds all round, then bursts' },
+    boss: 'hornet',
+    biome: 'meadow',
+    portalColor: 0xff7ac8,
+    mix: MEADOW_MIX,
+    bossHint: 'Great Hornet! Keep off the red circles. After its last dive the sting is stuck in the ground: now!',
+    mainWeaponHint: 'Seeds drift toward whoever is near',
   },
 ];
 
