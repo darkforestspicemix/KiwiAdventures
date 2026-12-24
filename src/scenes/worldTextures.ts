@@ -376,22 +376,25 @@ function snowSeaAndLeaves(g: G): void {
   hare('hare-lying', 'lie');
   hare('hare-kicking', 'kick');
 
-  // Tahr: a straw-coloured ruff, two short curved horns, a climber's rope.
-  g.clear();
-  for (const x of [28, 58]) for (const s of [-1, 1]) g.fillStyle(0x24160e).fillEllipse(x, 32 + s * 17, 13, 10);
-  g.fillStyle(0x3e2614).fillEllipse(6, 32, 13, 7).fillEllipse(38, 32, 62, 37);
-  g.fillStyle(0x6a4626).fillEllipse(34, 32, 46, 22);
-  for (let i = 0; i < 13; i++) {
-    const a = 0.7 + (i / 12) * 4.9;
-    const [x, y] = [59 + Math.cos(a) * 15, 32 + Math.sin(a) * 15];
-    g.fillStyle(i % 2 ? 0xe0bd72 : 0xb88c48).fillTriangle(x + Math.sin(a) * 6, y - Math.cos(a) * 6, x - Math.sin(a) * 6, y + Math.cos(a) * 6, 59 + Math.cos(a) * 26, 32 + Math.sin(a) * 25);
+  // Tahr: a straw-coloured ruff, two short curved horns, a climber's rope. Kicking, its hind legs are out behind it.
+  for (const kicking of [false, true]) {
+    g.clear();
+    if (kicking) for (const s of [-1, 1]) g.lineStyle(8, 0x3e2614).lineBetween(20, 32 + s * 9, 7, 32 + s * 15).fillStyle(0x24160e).fillEllipse(6, 32 + s * 15, 12, 10);
+    for (const x of kicking ? [58] : [28, 58]) for (const s of [-1, 1]) g.fillStyle(0x24160e).fillEllipse(x, 32 + s * 17, 13, 10);
+    g.fillStyle(0x3e2614).fillEllipse(6, 32, 13, 7).fillEllipse(38, 32, 62, 37);
+    g.fillStyle(0x6a4626).fillEllipse(34, 32, 46, 22);
+    for (let i = 0; i < 13; i++) {
+      const a = 0.7 + (i / 12) * 4.9;
+      const [x, y] = [59 + Math.cos(a) * 15, 32 + Math.sin(a) * 15];
+      g.fillStyle(i % 2 ? 0xe0bd72 : 0xb88c48).fillTriangle(x + Math.sin(a) * 6, y - Math.cos(a) * 6, x - Math.sin(a) * 6, y + Math.cos(a) * 6, 59 + Math.cos(a) * 26, 32 + Math.sin(a) * 25);
+    }
+    g.fillStyle(0xd0a85e).fillEllipse(60, 32, 33, 33);
+    g.lineStyle(4, 0xe0541c).beginPath().moveTo(30, 15).lineTo(33, 49).strokePath();
+    g.fillStyle(0x2c1a10).fillEllipse(74, 32, 29, 19).fillEllipse(85, 32, 13, 13);
+    for (const s of [-1, 1]) for (const [w, c] of [[9, 0x3a2c1c], [5.5, 0xc0a878]]) g.lineStyle(w, c).beginPath().moveTo(72, 32 + s * 5).lineTo(62, 32 + s * 10).lineTo(52, 32 + s * 8).strokePath();
+    eyes(79, 32, 2.6, 7, 0xe8f030);
+    g.generateTexture(kicking ? 'tahr-kicking' : 'tahr', 96, 64);
   }
-  g.fillStyle(0xd0a85e).fillEllipse(60, 32, 33, 33);
-  g.lineStyle(4, 0xe0541c).beginPath().moveTo(30, 15).lineTo(33, 49).strokePath();
-  g.fillStyle(0x2c1a10).fillEllipse(74, 32, 29, 19).fillEllipse(85, 32, 13, 13);
-  for (const s of [-1, 1]) for (const [w, c] of [[9, 0x3a2c1c], [5.5, 0xc0a878]]) g.lineStyle(w, c).beginPath().moveTo(72, 32 + s * 5).lineTo(62, 32 + s * 10).lineTo(52, 32 + s * 8).strokePath();
-  eyes(79, 32, 2.6, 7, 0xe8f030);
-  g.generateTexture('tahr', 96, 64);
 
   // Shore Crab: a red shell with barnacles, one big claw. Turned over, it is all pale belly and waving legs.
   const crab = (key: string, over: boolean) => {

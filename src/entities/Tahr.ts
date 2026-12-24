@@ -2,14 +2,15 @@ import type Phaser from 'phaser';
 import { ENEMIES, TAHR as T } from '../config/balance';
 import { Enemy, type Target } from './Enemy';
 
-/** The Tahr: butts a ball of snow at the kiwi, and it grows all the way. From close by, it butts the kiwi. */
+/** The Tahr: turns its back and kicks a ball of snow at the kiwi with its hind legs, and it grows all the way. From close by, it butts the kiwi. */
 export class Tahr extends Enemy {
-  private mode: 'walk' | 'paw' | 'rear' | 'butt' | 'rest' = 'walk';
+  private mode: 'walk' | 'turn' | 'rear' | 'butt' | 'rest' = 'walk';
   private until = 0;
   private again = 0;
   private from: Target = { x: 0, y: 0 };
   private hitDone = false;
   private side = 1;
+  private kickedUntil = 0;
 
   constructor(scene: Phaser.Scene) {
     super(scene, 'tahr', ENEMIES.tahr);
@@ -44,19 +45,21 @@ export class Tahr extends Enemy {
       case 'walk':
         if (now >= this.again) {
           if (d < T.hornRange) return this.wind('rear', T.rearMs * warn, now);
-          if (d < T.ballRange && d > T.ballMinPx) return this.wind('paw', T.pawMs * warn, now);
+          if (d < T.ballRange && d > T.ballMinPx) return this.wind('turn', T.turnMs * warn, now);
         }
         // Not too close while it waits: it likes a run-up.
         return this.chaseToward(target, this.speed, now, d < 230 ? this.side * 1.4 : 0);
-      case 'paw':
+      case 'turn':
       case 'rear':
         this.halt();
-        if (this.until - now > 190) this.setRotation(this.angleTo(target));
+        if (this.until - now > 190) this.setRotation(this.angleTo(target) + (this.mode === 'turn' ? Math.PI : 0));
         if (now < this.until) return;
         this.showAlert(false);
-        if (this.mode === 'paw') {
-          this.host.rollBall({ x: this.x + Math.cos(this.rotation) * 30, y: this.y + Math.sin(this.rotation) * 30 }, this.rotation);
-          this.setScale(1.1, 0.9);
+        if (this.mode === 'turn') {
+          const back = this.rotation + Math.PI;
+          this.host.rollBall({ x: this.x + Math.cos(back) * 34, y: this.y + Math.sin(back) * 34 }, back);
+          this.setTexture('tahr-kicking').setScale(1);
+          this.kickedUntil = now + T.kickMs;
           return this.rest(now, T.restMs * rest);
         }
         this.mode = 'butt';
@@ -71,6 +74,7 @@ export class Tahr extends Enemy {
         return this.rest(now, T.restMs * 1.2 * rest);
       case 'rest':
         this.halt();
+        if (now >= this.kickedUntil) this.setTexture('tahr'); // hind feet back on the ground
         if (this.until - now < T.restMs * 0.7) this.setScale(1);
         if (now < this.until) return;
         this.side *= -1;
@@ -79,11 +83,10 @@ export class Tahr extends Enemy {
     }
   }
 
-  private wind(mode: 'paw' | 'rear', ms: number, now: number): void {
+  private wind(mode: 'turn' | 'rear', ms: number, now: number): void {
     this.mode = mode;
     this.until = now + ms;
-    if (mode === 'paw') this.setScale(0.88, 1.12);
-    else this.setScale(1.14);
+    this.setScale(mode === 'turn' ? 1 : 1.14);
     this.halt();
     this.showAlert(true);
   }
@@ -96,6 +99,6 @@ export class Tahr extends Enemy {
 
   private walk(): void {
     this.mode = 'walk';
-    this.setScale(1);
+    this.setTexture('tahr').setScale(1);
   }
 }

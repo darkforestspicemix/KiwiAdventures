@@ -1621,7 +1621,8 @@ export const HARE = {
 export const TAHR = {
   ballRange: 430,
   ballMinPx: 150,
-  pawMs: 820, // pawing the snow: step off the line
+  turnMs: 820, // its back to the kiwi: step off the line
+  kickMs: 380, // hind legs in the air
   ballSpeed: 285,
   ballFrom: 13,
   ballTo: 36,
@@ -2261,7 +2262,7 @@ export const WINTER_MIX: EnemyMixEntry[] = [
   { kind: 'rat', fromWave: 6, weight: 4, weightPerWave: 0 },
   { kind: 'stoat', fromWave: 6, weight: 3.4, weightPerWave: 0.2, hint: STOAT_HINT },
   { kind: 'hare', fromWave: 6, weight: 3.4, weightPerWave: 0.2, hint: 'A hare that turns its back is about to kick snow. The Snow Blower freezes it to the spot!' },
-  { kind: 'tahr', fromWave: 7, weight: 2, weightPerWave: 0.4, hint: 'The tahr sends a snowball rolling, and it flattens everyone. Step off the line, or shoot it apart!' },
+  { kind: 'tahr', fromWave: 7, weight: 2, weightPerWave: 0.4, hint: 'A tahr that turns its back is about to kick a snowball, and it flattens everyone. Step off the line, or shoot it apart!' },
   { kind: 'cat', fromWave: 8, weight: 1.2, weightPerWave: 0 },
 ];
 
