@@ -884,7 +884,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
           this,
           (x, y, r, dmg) => {
             if (stats.toss) return this.gush(x, y, r, dmg, stats.toss);
-            this.onBlast(x, y, r, dmg, stats.roll ? 'snow' : stats.look === 'puffer' ? 'spray' : stats.look === 'hive' ? 'honey' : stats.look === 'sunflower' ? 'petals' : undefined);
+            this.onBlast(x, y, r, dmg, stats.look === 'bigsnowball' ? 'snow' : stats.look === 'puffer' ? 'spray' : stats.look === 'hive' ? 'honey' : stats.look === 'sunflower' ? 'petals' : undefined);
             if (stats.bloom) this.fields.addStand('sunflower', { x, y }, stats.bloom.ms, this.now, { growTo: (stats.bloom.growTo * r) / stats.blastRadius });
             if (stats.spines && dmg === stats.damage) this.spines(x, y, stats.spines); // not from the little extra ones
           },
@@ -897,7 +897,6 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
           },
           (at) => stats.cloud && this.fields.addCloud(at, stats.blastRadius, stats.cloud, this.now),
           (at, burst) => this.fields.addMine(at, stats.lureMs!, stats.trip!, this.now, burst),
-          (from, angle, far, burst) => this.rollers.roll(from, angle, far, stats.roll!, burst),
         );
       case 'boomerang':
         return new BoomerangWeapon(stats, this, this.specials, this.kiwi);
@@ -934,7 +933,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   private rollersHost(): RollersHost {
     return {
       kiwi: this.kiwi,
-      hurtEnemy: (e, n, charges) => this.damageEnemy(e, n, charges),
+      hurtEnemy: (e, n) => this.damageEnemy(e, n, false),
       hitKiwi: (n, from, push) => {
         if (this.over || this.kiwi.isInvulnerable(this.now)) return false;
         this.hurtKiwi(n);

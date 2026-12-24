@@ -329,6 +329,11 @@ export function buildLob(look: MortarLook | 'ink'): THREE.Object3D {
   if (look === 'puffer') return pufferfish();
   if (look === 'hive') return beehive();
   if (look === 'sunflower') return sunflower();
+  if (look === 'bigsnowball') {
+    const ball = bigSnowball();
+    ball.scale.setScalar(1.5);
+    return ball;
+  }
   if (look === 'lantern') return buildProp('lantern');
   if (look === 'lavaball') return lavaBall();
   if (look === 'geyser') return pocketGeyser();

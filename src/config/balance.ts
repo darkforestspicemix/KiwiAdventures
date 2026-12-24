@@ -76,8 +76,6 @@ export interface MortarWeaponStats extends BaseWeaponStats {
   toss?: { px: number; ms: number; dazeMs: number };
   /** While it stands there, lightning goes from it to one predator after another (Storm Buoy). */
   zap?: { px: number; everyMs: number; damage: number; stunMs: number };
-  /** Rolls along the ground instead of flying, and grows (Rolling Snowball). */
-  roll?: { speed: number; fromRadius: number; toRadius: number; growPx: number; damage: number; push: number };
   /** Lies there until someone steps close, or `lureMs` is up (Pufferfish Mine). */
   trip?: { px: number; fuseMs: number };
   /** Spines fly out all round when it bursts. */
@@ -88,7 +86,7 @@ export interface MortarWeaponStats extends BaseWeaponStats {
   bloom?: { growTo: number; ms: number };
 }
 
-export type MortarLook = 'lantern' | 'pot' | 'vortex' | 'lavaball' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower';
+export type MortarLook = 'lantern' | 'pot' | 'vortex' | 'lavaball' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower' | 'bigsnowball';
 
 /** Flies out, then back to the kiwi, passing through enemies (each can be hit once per pass). */
 export interface BoomerangWeaponStats extends BaseWeaponStats {
@@ -526,17 +524,17 @@ export const WEAPONS = {
     freeze: { hits: 9, ms: 1500 },
   },
   /** Winter Alps, slot 3. */
-  rollingSnowball: {
+  giantSnowball: {
     kind: 'mortar',
-    name: 'Rolling Snowball',
+    name: 'Giant Snowball',
     short: 'Snowball',
     fireIntervalMs: 1900,
-    minRangePx: 120,
+    minRangePx: 80,
     rangePx: 560,
-    flightMs: 1000,
-    damage: 36,
-    blastRadius: 108,
-    roll: { speed: 430, fromRadius: 15, toRadius: 42, growPx: 420, damage: 20, push: 330 },
+    flightMs: 520,
+    damage: 54,
+    blastRadius: 118,
+    look: 'bigsnowball',
   },
   /** The Coast, slot 2. */
   pincers: {

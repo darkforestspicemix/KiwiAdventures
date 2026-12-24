@@ -563,7 +563,7 @@ export const PL: Record<string, string> = {
   // Winter Alps, Coast and Autumn Forest: their own predators and weapons
   'Snow Blower': 'Dmuchawa Śnieżna',
   'Blower': 'Dmuchawa',
-  'Rolling Snowball': 'Tocząca się Śnieżka',
+  'Giant Snowball': 'Wielka Śnieżka',
   'Snowball': 'Śnieżka',
   'Pincers': 'Szczypce',
   'Pufferfish Mine': 'Mina Najeżka',
@@ -583,7 +583,7 @@ export const PL: Record<string, string> = {
   'Pinched! Dodge to break free': 'Krab cię trzyma! Zrób unik, żeby się wyrwać',
   'Waves 6–10 · ice, snowdrifts, and snowballs as big as you': 'Fale 6–10 · lód, zaspy i śnieżki większe od ciebie',
   'Waves 11–15 · the tide, and all it brings in': 'Fale 11–15 · przypływ i wszystko, co przynosi',
-  'Keep the Snow Blower on them and they freeze solid. The Snowball grows as it rolls': 'Dmuchaj śniegiem, aż wrogowie zamarzną na kość. Śnieżka rośnie, gdy się toczy',
+  'Keep the Snow Blower on them and they freeze solid. The Giant Snowball buries a whole pack': 'Dmuchaj śniegiem, aż wrogowie zamarzną na kość. Wielka Śnieżka zasypie całe stado',
   'The Pincers crack shells from close by. The Pufferfish lies in wait, then sends spines everywhere': 'Szczypce z bliska rozłupują pancerze. Najeżka czeka w ukryciu, a potem strzela kolcami na wszystkie strony',
   'The Whirl takes everyone along and sweeps shots away. The Hive sends out its bees': 'Wir porywa wrogów i zmiata ich pociski. Z Ula wylatują pszczoły',
   'A hare that turns its back is about to kick snow. The Snow Blower freezes it to the spot!': 'Zając odwraca się tyłem? Zaraz kopnie śniegiem! Dmuchawa zamrozi go w miejscu!',

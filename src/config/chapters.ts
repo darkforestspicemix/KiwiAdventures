@@ -60,7 +60,7 @@ export const CHAPTERS: ChapterDef[] = [
     subtitle: 'Waves 6–10 · ice, snowdrifts, and snowballs as big as you',
     mapSeed: 7331,
     mainWeapon: WEAPONS.frostFlinger,
-    kit: { second: WEAPONS.snowBlower, heavy: WEAPONS.rollingSnowball, hint: 'Keep the Snow Blower on them and they freeze solid. The Snowball grows as it rolls' },
+    kit: { second: WEAPONS.snowBlower, heavy: WEAPONS.giantSnowball, hint: 'Keep the Snow Blower on them and they freeze solid. The Giant Snowball buries a whole pack' },
     boss: 'matriarch',
     biome: 'winter',
     portalColor: 0x8fd4ff,

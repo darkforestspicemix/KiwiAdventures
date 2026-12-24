@@ -10,8 +10,6 @@ export type LaunchHandler = (from: { x: number; y: number }, to: { x: number; y:
 
 /** It lies there until someone steps on it. `burst` sets it off. */
 export type MineHandler = (at: { x: number; y: number }, burst: () => void) => void;
-/** It rolls there along the ground. `burst` is for wherever it ends. */
-export type RollHandler = (from: { x: number; y: number }, angle: number, far: number, burst: (at: { x: number; y: number }) => void) => void;
 
 /** Lobs an egg over obstacles to the aim point; it bursts on landing. The lantern first stands there for a while. */
 export class MortarWeapon extends Weapon<MortarWeaponStats> {
@@ -23,24 +21,14 @@ export class MortarWeapon extends Weapon<MortarWeaponStats> {
     private onStand: StandHandler = () => {},
     private onCloud: (at: { x: number; y: number }) => void = () => {},
     private onMine: MineHandler = () => {},
-    private onRoll: RollHandler = () => {},
   ) {
     super(stats);
   }
 
   protected fire(origin: Phaser.Math.Vector2, _angle: number, aim: Phaser.Math.Vector2): void {
-    const { minRangePx, rangePx, flightMs, blastRadius, damage, look, lureMs, cloud, again, roll, trip } = this.stats;
+    const { minRangePx, rangePx, flightMs, blastRadius, damage, look, lureMs, cloud, again, trip } = this.stats;
     const target = clampToRange(origin, aim, minRangePx, rangePx);
     const scene = this.scene;
-    if (roll) {
-      const far = Math.hypot(target.x - origin.x, target.y - origin.y);
-      this.onRoll(origin, Math.atan2(target.y - origin.y, target.x - origin.x), far, (at) => {
-        this.burst(at.x, at.y);
-        this.onBlast(at.x, at.y, blastRadius, damage);
-        this.clusterBlasts(at.x, at.y);
-      });
-      return;
-    }
     this.onLaunch(origin, target, flightMs);
 
     // Where it will land, so the player can read the shot.

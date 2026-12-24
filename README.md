@@ -70,7 +70,7 @@ Every map but the first swaps slots 2 and 3 as well (your upgrades carry over):
 | Geyser Fields | 2 | Steam Jet | Blows everyone in front of you far away, and you back a step: hop away while you shoot. |
 | Geyser Fields | 3 | Pocket Geyser | Stands where it lands and goes off three times, throwing whoever is on it into the air. |
 | Winter Alps | 2 | Snow Blower | A steady gust of snow up close. Whoever is hit slows down, and after nine hits freezes solid in a block of ice for 1.5 s. |
-| Winter Alps | 3 | Rolling Snowball | Rolls along the ground and grows, pushing everyone out of the way, then bursts. |
+| Winter Alps | 3 | Giant Snowball | Flies over trees and drifts, and bursts where it lands. |
 | The Coast | 2 | Pincers | Two claws, short reach. They go straight through shells and spines, and turn crabs on their backs. |
 | The Coast | 3 | Pufferfish Mine | Lies in wait for up to 7 s. When someone comes close it blows itself up, bursts, and sends spines in every direction. |
 | Autumn Forest | 2 | Leaf Whirl | A slow, wide whirl of leaves: hits again and again, takes the small ones along, makes them dizzy and sweeps up shots. |

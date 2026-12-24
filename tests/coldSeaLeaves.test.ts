@@ -28,7 +28,7 @@ type Animal = ReturnType<typeof animal>;
 
 describe('the Alps, the Coast and the Autumn Forest', () => {
   it('bring a second and a third weapon of their own', () => {
-    expect(kitOf(map('winter'))).toMatchObject({ second: WEAPONS.snowBlower, heavy: WEAPONS.rollingSnowball });
+    expect(kitOf(map('winter'))).toMatchObject({ second: WEAPONS.snowBlower, heavy: WEAPONS.giantSnowball });
     expect(kitOf(map('coast'))).toMatchObject({ second: WEAPONS.pincers, heavy: WEAPONS.pufferMine });
     expect(kitOf(map('autumn'))).toMatchObject({ second: WEAPONS.leafWhirl, heavy: WEAPONS.beehive });
   });
@@ -74,27 +74,25 @@ describe('big snowballs', () => {
     };
     return { balls, log, run };
   };
-  const plan = WEAPONS.rollingSnowball.roll!;
 
-  it('grow, take everyone on the line along once, and burst at the end', () => {
+  it('of the kiwi are thrown: they fly there and burst at once', () => {
+    const { flightMs, look } = WEAPONS.giantSnowball;
+    expect(look).toBe('bigsnowball');
+    expect('roll' in WEAPONS.giantSnowball).toBe(false);
+    expect('lureMs' in WEAPONS.giantSnowball).toBe(false);
+    expect(flightMs).toBeLessThan(600);
+  });
+
+  it('of a tahr grow, take every predator on the line along once, and fall to bits at the end', () => {
     const { balls, log, run } = setup();
-    let burst: { x: number } | null = null;
-    const [a, b, aside] = [animal('rat', 200), animal('rat', 330), animal('rat', 200, 200)];
-    balls.roll({ x: 50, y: 0 }, 0, 400, plan, (at) => void (burst = at));
-    run([a, b, aside], 200);
-    // At the very edge of the map it is over at once: start further in.
-    const again = setup();
-    let end: { x: number } | null = null;
-    const [c, d, off] = [animal('rat', 400, 500), animal('rat', 530, 500), animal('rat', 400, 700)];
-    again.balls.roll({ x: 200, y: 500 }, 0, 480, plan, (at) => void (end = at));
-    again.run([c, d, off], 500);
-    expect(again.balls.views()[0].size).toBeGreaterThan(plan.fromRadius);
-    again.run([c, d, off], 1200);
-    expect(again.log.hurt).toEqual([c, d]);
-    expect(c.knocked).toBe(1);
-    expect(end!.x).toBeGreaterThan(660);
-    expect(again.balls.views()).toHaveLength(0);
-    expect(burst).not.toBeNull();
+    const [a, b, aside] = [animal('rat', 400, 500), animal('rat', 530, 500), animal('rat', 400, 700)];
+    balls.butt({ x: 200, y: 500 }, 0);
+    run([a, b, aside], 500);
+    expect(balls.views()[0].size).toBeGreaterThan(TAHR.ballFrom);
+    run([a, b, aside], 9000);
+    expect(log.hurt).toEqual([a, b]);
+    expect(a.knocked).toBe(1);
+    expect(balls.views()).toHaveLength(0);
     expect(log.puffs).toHaveLength(1);
   });
 

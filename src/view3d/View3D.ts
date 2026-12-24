@@ -565,6 +565,10 @@ export class View3D {
         const tumble = m.userData.tumble as THREE.Object3D | undefined;
         add(m, e.ms, (t) => {
           m.position.set(from.x + (to.x - from.x) * t, 1 + Math.sin(t * Math.PI) * 4, from.z + (to.z - from.z) * t);
+          if (e.look === 'bigsnowball') {
+            (m.userData.ball as THREE.Object3D).rotation.set(t * 4, 0, -t * 9);
+            this.smoke.burst({ n: 1, at: m.position, color: 0xf0f8ff, speed: 0.8, size: 0.9, grow: 0.8, life: 420, alpha: 0.5, gravity: 2, spread: 0.8 }, this.now);
+          }
           if (!tumble) return;
           tumble.rotation.set(t * 7, t * 5, 0);
           this.sparks.burst({ n: 1, at: m.position, color: 0xff6a1e, speed: 0.8, size: 0.32, life: 380, gain: 2, gravity: 2, spread: 0.3 }, this.now);
