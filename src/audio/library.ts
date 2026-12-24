@@ -47,7 +47,6 @@ export const LIBRARY = {
   'dandelionShot': 4,
   'snapShot': 3,
   'bloom': 1,
-  'seedShot': 3,
   'stingShot': 3,
   'sip': 1,
   'pollen': 2,

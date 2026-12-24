@@ -1098,9 +1098,6 @@ function meadow(g: G, speckled: (key: string, base: number, bits: [number, numbe
   g.fillStyle(0xffd840).fillCircle(9, 26, 6);
   g.generateTexture('snapdragon', 46, 52);
   g.clear();
-  g.fillStyle(0x1c140c).fillEllipse(8, 4, 15, 7).fillStyle(0xf4ead0).fillRect(3, 3.2, 10, 1.6);
-  g.generateTexture('sunseed', 16, 8);
-  g.clear();
   petals(26, 26, 12, 13, 9, 4.6, 0xe89410);
   petals(26, 26, 12, 12, 8, 3.8, 0xffd83a, 0.26);
   g.fillStyle(0x3a1e0a).fillCircle(26, 26, 12.5).fillStyle(0x7a4a18).fillCircle(26, 26, 8);

@@ -836,9 +836,11 @@ export class View3D {
         if (Math.random() < 0.35) this.sparks.burst({ n: 1, at: new THREE.Vector3(pos.x, 1.2, pos.z), color: 0xffc030, speed: 3, up: 1.6, size: 0.16, life: 420, gain: 1.8, gravity: 0, spread: 1 }, this.now);
       }
       if (p.kind === 'sunflower') {
-        (obj.userData.head as THREE.Object3D).rotation.y = headingToYaw(p.rotation);
-        const born = (obj.userData.born ??= this.now) as number;
-        item.scale.setScalar(Math.min(1, 0.2 + (this.now - born) / 240) * (1 + 0.03 * Math.sin(s.time / 60)));
+        const size = p.size ?? 1;
+        const tall = size ** 0.45; // more wide than tall, so that it stays over the ground it hits
+        item.scale.set(size, tall, size);
+        (obj.userData.head as THREE.Object3D).rotation.y = size * 0.5; // unscrews itself out of the ground
+        this.sparks.burst({ n: 2, at: new THREE.Vector3(pos.x, tall, pos.z), color: 0xffc830, speed: 2 * size, up: 2, size: 0.18, life: 420, gain: 2, gravity: 2, spread: size }, this.now);
       }
       if (p.kind === 'vortex') {
         const born = (obj.userData.born ??= this.now) as number;
@@ -1034,7 +1036,7 @@ export class View3D {
     if (this.biome === 'winter') g.add(buildBolt('flurry'), buildProjectile('snowball', true), buildProp('snowball'), buildProp('ice'));
     if (this.biome === 'coast') g.add(buildBolt('pincers'), buildBolt('spine'), buildProp('puffer'), inkBlob(), inkPool());
     if (this.biome === 'autumn') g.add(buildBolt('leafwhirl'), buildBolt('bee'), buildProp('hive'));
-    if (this.biome === 'meadow') g.add(buildBolt('dandelion'), buildBolt('snapdragon'), buildBolt('sunseed'), buildProp('sunflower'), buildProjectile('stinger', true));
+    if (this.biome === 'meadow') g.add(buildBolt('dandelion'), buildBolt('snapdragon'), buildProp('sunflower'), buildProjectile('stinger', true));
     if (this.biome === 'swamp') g.add(buildBolt('dart'), buildBolt('whip'), buildLob('pot'), buildProjectile('spit', true));
     if (this.biome === 'desert') g.add(buildBolt('cactus'), buildBolt('sandpuff'), buildLob('vortex'), buildProp('vortex'), buildProjectile('venom', true));
     if (this.biome === 'volcano') g.add(buildBolt('flame'), buildLob('lavaball'), buildProjectile('flame', true), buildProjectile('acid', true), lavaPool(1, 1), heatPool(1, 0xff5a14), beetleShell());

@@ -84,8 +84,8 @@ export interface MortarWeaponStats extends BaseWeaponStats {
   spines?: { count: number; damage: number; rangePx: number };
   /** While it stands there, bees go after whoever is near (Beehive). */
   bees?: { px: number; everyMs: number; damage: number; speed: number; lifetimeMs: number };
-  /** While it stands there, it turns and sends seeds out in so many directions at once (Sunflower). */
-  seeds?: { count: number; everyMs: number; turn: number; damage: number; speed: number; rangePx: number };
+  /** Shoots up from its own size to this many times that while it stands there, and bursts once it is full-grown (Sunflower). */
+  growTo?: number;
 }
 
 export type MortarLook = 'lantern' | 'pot' | 'vortex' | 'lavaball' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower';
@@ -647,15 +647,15 @@ export const WEAPONS = {
     kind: 'mortar',
     name: 'Sunflower',
     short: 'Sunflower',
-    fireIntervalMs: 3000,
+    fireIntervalMs: 1900,
     minRangePx: 80,
     rangePx: 540,
-    flightMs: 520,
-    damage: 28,
-    blastRadius: 104,
+    flightMs: 440,
+    damage: 56,
+    blastRadius: 120,
     look: 'sunflower',
-    lureMs: 3300,
-    seeds: { count: 3, everyMs: 150, turn: 0.41, damage: 8, speed: 470, rangePx: 260 },
+    lureMs: 460, // just long enough to see it grow
+    growTo: 4, // about as wide as the blast
   },
 } as const satisfies Record<string, WeaponStats>;
 

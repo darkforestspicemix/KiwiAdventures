@@ -76,7 +76,7 @@ Every map but the first swaps slots 2 and 3 as well (your upgrades carry over):
 | Autumn Forest | 2 | Leaf Whirl | A slow, wide whirl of leaves: hits again and again, takes the small ones along, makes them dizzy and sweeps up shots. |
 | Autumn Forest | 3 | Beehive | Stands there for 3.4 s while its bees go after whoever is near, then bursts. |
 | Spring Meadow | 2 | Snapdragon | Two hungry flowers on a short reach. They bite through everyone in the way, and every bite gives a little health back. |
-| Spring Meadow | 3 | Sunflower | Stands there for 3.3 s, turns, shoots seeds all round and draws everyone in, then bursts. |
+| Spring Meadow | 3 | Sunflower | Throw it: where it lands it shoots up to giant size in half a second, then bursts and hits everyone under it. |
 | Stormy Fiord | 2 | Sparker | Three sparks that jump from one predator to the next and stop them for a moment. |
 | Stormy Fiord | 3 | Storm Buoy | Floats there for almost 3 s, striking everyone near with lightning in turn, then bursts. |
 

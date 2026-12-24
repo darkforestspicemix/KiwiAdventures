@@ -152,7 +152,6 @@ const SHOT_COLORS: Record<string, number> = {
   bee: 0xffb820,
   dandelion: 0xfff0b0,
   snapdragon: 0xff5aa0,
-  sunseed: 0xffc040,
   stinger: 0xff4a18,
 };
 
@@ -197,7 +196,7 @@ export function buildProjectile(texture: string, hostile = false): THREE.Object3
 }
 
 /** The shots the robotic arm turns into energy; the living ones (boomerang, beetles) stay what they are. */
-const BOLTS = new Set(['seed', 'kauri', 'frost', 'paua', 'hail', 'leaf', 'glowbolt', 'fireball', 'mudball', 'wave', 'echo', 'dart', 'whip', 'cactus', 'needle', 'sandpuff', 'flame', 'steam', 'zap', 'flurry', 'pincers', 'leafwhirl', 'spine', 'bee', 'dandelion', 'snapdragon', 'sunseed']);
+const BOLTS = new Set(['seed', 'kauri', 'frost', 'paua', 'hail', 'leaf', 'glowbolt', 'fireball', 'mudball', 'wave', 'echo', 'dart', 'whip', 'cactus', 'needle', 'sandpuff', 'flame', 'steam', 'zap', 'flurry', 'pincers', 'leafwhirl', 'spine', 'bee', 'dandelion', 'snapdragon']);
 export const isBolt = (texture: string): boolean => BOLTS.has(texture);
 
 /** Not everything that flies is light: a ball of mud, dripping as it goes. */
@@ -530,7 +529,7 @@ export function buildBolt(texture: string): THREE.Object3D {
   const c = new THREE.Color(shotColor(texture));
   const hsl = c.getHSL({ h: 0, s: 0, l: 0 });
   c.setHSL(hsl.h, Math.max(0.85, hsl.s), Math.min(0.58, hsl.l)); // pure light: stronger than the seed it stands for
-  const size = texture === 'kauri' ? 0.72 : texture === 'hail' ? 0.8 : texture === 'needle' || texture === 'sunseed' ? 0.45 : texture === 'fireball' ? 1.15 : 1;
+  const size = texture === 'kauri' ? 0.72 : texture === 'hail' ? 0.8 : texture === 'needle' ? 0.45 : texture === 'fireball' ? 1.15 : 1;
   const g = new THREE.Group();
   const add = (m: THREE.Object3D) => (m.position.setY(1.1), g.add(m), m);
   const light = (color: THREE.Color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });

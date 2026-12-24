@@ -171,7 +171,7 @@ export function stingerShot(): THREE.Object3D {
   return g;
 }
 
-/** A sunflower on a short stem. `userData.head` turns. */
+/** A sunflower on a short stem. `userData.head` turns as it grows. */
 export function sunflower(): THREE.Object3D {
   const g = new THREE.Group();
   const stem = part(geo('sunStem', () => new THREE.CylinderGeometry(0.09, 0.13, 1.0, 8).translate(0, 0.5, 0)), lit(0x4c8a26, 0.7, 0.05));

@@ -91,17 +91,23 @@ describe('meadow maths', () => {
 });
 
 describe('the Sunflower', () => {
-  it('shoots seeds in a turning ring until it wilts', () => {
-    const shots: number[] = [];
-    const seeds = WEAPONS.sunflower.seeds;
-    const fields = new Fields(scene, () => undefined, () => undefined, () => undefined, () => undefined, (_, angle) => void shots.push(angle));
-    fields.addStand('sunflower', { x: 0, y: 0 }, 2000, 0, { seeds });
-    for (let t = 0; t <= 2600; t += 16) fields.update(t, 16, [] as Enemy[]);
-    expect(shots.length % seeds.count).toBe(0);
-    expect(shots.length / seeds.count).toBeGreaterThan(9);
-    expect(shots.length / seeds.count).toBeLessThan(2000 / seeds.everyMs + 1);
-    expect(shots[1] - shots[0]).toBeCloseTo((Math.PI * 2) / seeds.count);
-    expect(shots[seeds.count] - shots[0]).toBeCloseTo(seeds.turn);
+  const { lureMs, growTo, flightMs, blastRadius } = WEAPONS.sunflower;
+
+  it('shoots up as soon as it lands, and is full-grown just before it bursts', () => {
+    const fields = new Fields(scene, () => undefined, () => undefined, () => undefined);
+    fields.addStand('sunflower', { x: 0, y: 0 }, lureMs, 0, { growTo });
+    const size = (now: number) => (fields.update(now, 16, [] as Enemy[]), fields.views()[0]?.size);
+    expect(size(0)).toBeCloseTo(1);
+    expect(size(lureMs / 2)).toBeGreaterThan(growTo * 0.6);
+    expect(size(lureMs * 0.8)).toBeCloseTo(growTo);
+    expect(size(lureMs - 1)).toBeCloseTo(growTo);
+    expect(size(lureMs)).toBeUndefined(); // gone: this is when the blast comes
     expect(played).toContain('bloom');
+  });
+
+  it('is quick about it, and looks about as wide as it hits', () => {
+    expect(flightMs + lureMs).toBeLessThan(1000);
+    expect((52 / 2) * growTo).toBeGreaterThan(blastRadius * 0.8);
+    expect((52 / 2) * growTo).toBeLessThanOrEqual(blastRadius);
   });
 });

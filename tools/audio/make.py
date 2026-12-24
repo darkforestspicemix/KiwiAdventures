@@ -908,12 +908,6 @@ def bloom(i):
     return mix(1.0, (0, 0.7, crackle(0.4, 20, 900, 3200, peak=0.35)), (0, 0.6, air(0.45, [(0, 700), (1, 2600)], 1.5, [(0, 0), (0.5, 1), (1, 0)])), *[(0.10 + 0.05 * k, 0.4, kalimba(note(q), 0.7)) for k, q in enumerate(('G4', 'B4', 'D5', 'G5'))])
 
 
-def seedShot(i):
-    """Seeds spat out of a sunflower."""
-    p = u(0.93, 1.1)
-    return mix(0.16, *[(0.018 * k, 0.8 - 0.15 * k, struck(0.06, [1050 * p * (1 + 0.1 * k), 2350 * p], [0.03, 0.018], [1, 0.5], 0.03, 0.6)) for k in range(3)], (0, 0.5, air(0.1, 2600 * p, 1.4) * env(int(0.1 * SR), 0.002, 0.05)))
-
-
 def stingShot(i):
     """The Great Hornet flicks its tail."""
     p = u(0.92, 1.1)
@@ -1417,7 +1411,7 @@ SOUNDS = {
     'dartShot': (dartShot, 4, -21), 'whipShot': (whipShot, 4, -17), 'cactusShot': (cactusShot, 4, -19), 'sandShot': (sandShot, 3, -15), 'spitShot': (spitShot, 3, -20), 'spores': (spores, 2, -18), 'vortex': (vortex, 1, -16),
     'flameShot': (flameShot, 5, -23), 'steamShot': (steamShot, 3, -16), 'sparkShot': (sparkShot, 4, -20), 'fireSpit': (fireSpit, 4, -24), 'fireBreath': (fireBreath, 2, -16), 'zap': (zap, 3, -18), 'shock': (shock, 2, -15), 'fuse': (fuse, 1, -17), 'buoy': (buoy, 1, -17),
     'step-bush': (step_bush, 6, -29), 'step-meadow': (step_meadow, 6, -29), 'step-winter': (step_winter, 6, -27), 'step-coast': (step_coast, 6, -29), 'step-autumn': (step_autumn, 6, -28), 'step-caves': (step_caves, 6, -29), 'step-volcano': (step_volcano, 6, -28), 'step-geysers': (step_geysers, 6, -29), 'step-fiord': (step_fiord, 6, -28), 'step-swamp': (step_swamp, 6, -28), 'step-desert': (step_desert, 6, -29),
-    'dandelionShot': (dandelionShot, 4, -23), 'snapShot': (snapShot, 3, -18), 'bloom': (bloom, 1, -17), 'seedShot': (seedShot, 3, -24), 'stingShot': (stingShot, 3, -21), 'sip': (sip, 1, -17), 'pollen': (pollen, 2, -15), 'blowerShot': (blowerShot, 4, -23), 'whirlShot': (whirlShot, 3, -17), 'hive': (hive, 1, -16), 'inflate': (inflate, 2, -15), 'rollSnow': (rollSnow, 2, -16), 'snowBurst': (snowBurst, 3, -14), 'freeze': (freeze, 2, -15), 'thaw': (thaw, 2, -17),
+    'dandelionShot': (dandelionShot, 4, -23), 'snapShot': (snapShot, 3, -18), 'bloom': (bloom, 1, -17), 'stingShot': (stingShot, 3, -21), 'sip': (sip, 1, -17), 'pollen': (pollen, 2, -15), 'blowerShot': (blowerShot, 4, -23), 'whirlShot': (whirlShot, 3, -17), 'hive': (hive, 1, -16), 'inflate': (inflate, 2, -15), 'rollSnow': (rollSnow, 2, -16), 'snowBurst': (snowBurst, 3, -14), 'freeze': (freeze, 2, -15), 'thaw': (thaw, 2, -17),
     'rustle': (rustle, 2, -18), 'leaves': (leaves, 3, -17), 'gust': (gust, 1, -15), 'rockfall': (rockfall, 3, -13), 'crumble': (crumble, 2, -20), 'lava': (lava, 2, -17), 'rumble': (rumble, 1, -15), 'thunk': (thunk, 2, -11),
     'bubble': (bubble, 2, -22), 'geyser': (geyser, 3, -15), 'thunder': (thunder, 3, -11), 'plop': (plop, 4, -19), 'boing': (boing, 2, -17), 'splash': (splash, 3, -13),
     'whoosh': (whoosh, 2, -15), 'snap': (snap, 2, -12), 'snakeStrike': (snakeStrike, 3, -16), 'sandBurst': (sandBurst, 2, -14), 'sting': (sting, 2, -14), 'squelch': (squelch, 3, -19), 'storm': (storm, 1, -17),

@@ -383,7 +383,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     this.fx = new Effects(this, this.viewBus);
     this.hazard = this.makeHazard(spawn);
     this.lanterns = new Lanterns(this);
-    this.fields = new Fields(this, (e, n) => this.damageEnemy(e, n), (e) => this.viewBus.emit(e), (path, from) => this.fx.spark(path, from), (from, to, how) => this.releaseBee(from, to, how), (from, angle, how) => this.sowSeed(from, angle, how));
+    this.fields = new Fields(this, (e, n) => this.damageEnemy(e, n), (e) => this.viewBus.emit(e), (path, from) => this.fx.spark(path, from), (from, to, how) => this.releaseBee(from, to, how));
     this.rollers = new Rollers(this, this.rollersHost());
     this.ink = [];
     this.blocks = new Map();
@@ -892,7 +892,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
             if (stats.pull) this.fields.addVortex(at, ms, stats.pull, this.now);
             else if (stats.look === 'geyser' || stats.look === 'buoy') this.fields.addStand(stats.look, at, ms, this.now, { zap: stats.zap });
             else if (stats.look === 'hive') this.fields.addStand('hive', at, ms, this.now, { bees: stats.bees });
-            else if (stats.look === 'sunflower') this.fields.addStand('sunflower', at, ms, this.now, { seeds: stats.seeds });
+            else if (stats.look === 'sunflower') this.fields.addStand('sunflower', at, ms, this.now, { growTo: stats.growTo });
             else this.lanterns.add(at, this.now + ms, stats.lurePx ?? 0);
           },
           (at) => stats.cloud && this.fields.addCloud(at, stats.blastRadius, stats.cloud, this.now),
@@ -913,11 +913,6 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       const s = this.bullets.get(x, y) as Bullet | null;
       s?.fire(x, y, turn + (i / count) * Math.PI * 2, 560, rangePx, damage, 'spine', 90, 90, 1);
     }
-  }
-
-  /** A sunflower sends out one of its seeds. */
-  private sowSeed(from: { x: number; y: number }, angle: number, { damage, speed, rangePx }: NonNullable<MortarWeaponStats['seeds']>): void {
-    (this.bullets.get(from.x, from.y) as Bullet | null)?.fire(from.x, from.y, angle, speed, rangePx, damage, 'sunseed');
   }
 
   /** Something did the kiwi good. False if it was in the best of health already. */
