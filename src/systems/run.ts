@@ -19,6 +19,10 @@ export interface RunState {
   /** Time spent fighting so far: what the boss marathon is judged by. */
   fightMs: number;
   goalsWon: number;
+  /** Set when a saved run is taken up again in the middle of a map: the state the map was entered with. */
+  entry?: RunState;
+  /** Begun from a link on some map or wave, for testing: never saved. */
+  unsaved?: boolean;
 }
 
 export function newRun(chapter = 0, difficulty: DifficultyId = DEFAULT_DIFFICULTY, mode: ModeId = DEFAULT_MODE): RunState {

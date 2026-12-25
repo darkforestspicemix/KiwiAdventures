@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
-import { MODES, type ModeDef } from '../config/modes';
+import { DEFAULT_MODE, MODES, type ModeDef } from '../config/modes';
 import { num, t } from '../i18n';
 import { readBest } from '../systems/bestScore';
 import { loadDifficulty } from '../systems/difficulty';
 import { raceTime } from '../systems/goals';
+import { loadSave } from '../systems/save';
 import { backdrop, body, C, embers, heading, INK, panel, rule } from '../ui/theme';
 import { isTouch } from '../view/stage';
 import { launch, resumeLaunch } from './launch';
@@ -39,8 +40,19 @@ export class ModesScene extends Phaser.Scene {
       if (Date.now() < readyAt) return;
       sfx.unlock();
       sfx.play('click');
+      // A new journey takes the place of the saved one: ask first.
+      if (m.id === DEFAULT_MODE && !sure && loadSave()) {
+        sure = true;
+        say(t('SURE? THE SAVE IS LOST'));
+        this.time.delayedCall(4000, () => {
+          sure = false;
+          say(t('GAME MODES'));
+        });
+        return;
+      }
       launch(this, { fresh: true, mode: m.id }, say);
     };
+    let sure = false;
     const readyAt = Date.now() + 200; // the tap that opened this screen doesn't start a game
     const bests = MODES.map((m, i) => this.card(m, i, cx + (i - (MODES.length - 1) / 2) * (W + GAP) * k, top + (H * k) / 2, k, () => start(m)));
     const showBests = () => MODES.forEach((m, i) => bests[i].setText(bestOf(m)));

@@ -201,6 +201,8 @@ When 3 or fewer predators are left in a wave, arrows at the screen edge point to
 
 **Normal**, which is what **PLAY** starts, is every map one after the other, five waves on each with a boss at the end, and nothing else to do. You win once all of them are behind you. Every wave after a map's first brings an **upgrade card**.
 
+The run **saves itself** in the browser as each wave begins and when the portal opens: **CONTINUE** in the menu takes it up again there, with your upgrades, score and health. There is one save; **NEW GAME** asks before replacing it. Falling moves it to where TRY AGAIN would start, so on Hard it is gone. The other modes are short and aren't saved.
+
 In the **Mixed** mode three of the five waves have a goal instead. Predators keep coming (fewer than in a plain wave) until it is settled. Reach it and you **choose an upgrade card**; miss it and you simply play on without one.
 
 | Goal | What to do | Easy / Medium / Hard |

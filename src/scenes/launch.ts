@@ -1,18 +1,18 @@
 import type Phaser from 'phaser';
 import { CHAPTERS } from '../config/chapters';
 import { t } from '../i18n';
-import { FRESH_RUN, type FreshRun } from '../systems/run';
+import { FRESH_RUN, type FreshRun, type RunState } from '../systems/run';
 import { goFullscreen } from '../view/stage';
 import { loadViewMode } from '../view/viewMode';
 import { loadView3D, view3dProgress, view3dReadyFor } from '../view3d/loader';
 
 /** What was chosen while the 3D art is still on its way. Outlives the scene, which starts over when a phone goes full screen. */
-let begun: FreshRun | null = null;
+let begun: FreshRun | RunState | null = null;
 
-export const chosen = (): FreshRun | null => begun;
+export const chosen = (): FreshRun | RunState | null => begun;
 
 /** Starts a run from a menu. `show` is given a line to display while the 3D art loads. */
-export function launch(s: Phaser.Scene, run: FreshRun, show: (text: string) => void): void {
+export function launch(s: Phaser.Scene, run: FreshRun | RunState, show: (text: string) => void): void {
   if (begun) return;
   begun = run;
   goFullscreen();

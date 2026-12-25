@@ -6,7 +6,10 @@ import { relayout } from './overlay';
 import { DIFFICULTIES, nextDifficulty } from '../config/difficulty';
 import { loadDifficulty, saveDifficulty } from '../systems/difficulty';
 import { FRESH_RUN } from '../systems/run';
-import { DEFAULT_MODE } from '../config/modes';
+import { DEFAULT_MODE, mapsIn, roundNumber } from '../config/modes';
+import { CHAPTERS } from '../config/chapters';
+import { WAVES } from '../config/balance';
+import { loadSave } from '../systems/save';
 import { loadViewMode, otherMode, saveViewMode } from '../view/viewMode';
 import { loadView3D, view3dIfLoaded } from '../view3d/loader';
 import { crawlersOn, saveCrawlers } from '../systems/crawlers';
@@ -67,7 +70,10 @@ export class MenuScene extends Phaser.Scene {
     y += 62 * k;
     rule(this, left + 4, y, 360 * k);
     y += 14 * k;
-    body(this, left + 4, y, t('Defend the bush from introduced predators.'), (touch ? 26 : 21) * k, C.dim);
+    const saved = loadSave();
+    const where = saved && { map: t(CHAPTERS[saved.chapter].name), n: roundNumber(saved.mode, saved.chapter, saved.firstWave, saved.path), all: mapsIn(saved.mode) * WAVES.bossEvery, level: t(DIFFICULTIES[saved.difficulty].label) };
+    const about = where ? t('{map}  ·  wave {n} of {all}  ·  {level}', where) : t('Defend the bush from introduced predators.');
+    const line = body(this, left + 4, y, about, (touch ? 26 : 21) * k, where ? C.bone : C.dim);
     y += 50 * k;
 
     const w = Math.round((touch ? 400 : 350) * k);
@@ -80,12 +86,22 @@ export class MenuScene extends Phaser.Scene {
       fn();
     };
 
-    const begin = () => {
-      sfx.unlock();
-      sfx.play('click');
-      launch(this, FRESH_RUN, (text) => play.setLabel(text));
+    // A saved run comes first; a new one, beside it, asks twice, as it takes the old one's place.
+    const begin = click(() => launch(this, saved ?? FRESH_RUN, (text) => play.setLabel(text)));
+    const playW = saved ? Math.round(w * (touch ? 0.6 : 0.58)) : w;
+    const play = button(this, left, y, playW, playH, t(saved ? 'CONTINUE' : 'PLAY'), 'ENTER', begin, true);
+    let sure = false;
+    const ask = (on: boolean) => {
+      sure = on;
+      anew?.setLabel(t(on ? 'SURE?' : 'NEW GAME'));
+      line.setText(on ? t('The saved game will be lost.') : about);
     };
-    const play = button(this, left, y, w, playH, t('PLAY'), 'ENTER', begin, true);
+    const startOver = click(() => {
+      if (sure) return launch(this, FRESH_RUN, (text) => play.setLabel(text));
+      ask(true);
+      this.time.delayedCall(4000, () => ask(false));
+    });
+    const anew = saved && button(this, left + playW + gap, y, w - playW - gap, playH, t('NEW GAME'), '', startOver);
     y += playH + gap;
     const openModes = click(() => this.scene.start('Modes'));
     const openBiomes = click(() => this.scene.start('Biomes'));
@@ -171,6 +187,7 @@ export class MenuScene extends Phaser.Scene {
 
     const kb = this.input.keyboard;
     kb?.on('keydown-ENTER', begin);
+    if (saved) kb?.on('keydown-R', startOver);
     kb?.on('keydown-T', openModes);
     kb?.on('keydown-N', openBiomes);
     kb?.on('keydown-D', nextLevel);
