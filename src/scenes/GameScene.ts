@@ -14,6 +14,7 @@ import { GeyserHazard } from '../hazards/GeyserHazard';
 import { FiordHazard } from '../hazards/FiordHazard';
 import { SwampHazard } from '../hazards/SwampHazard';
 import { MeadowHazard } from '../hazards/MeadowHazard';
+import { FieldsHazard } from '../hazards/FieldsHazard';
 import { DesertHazard } from '../hazards/DesertHazard';
 import { RingWaves } from '../hazards/RingWaves';
 import type { GoalHost, GoalRun } from '../goals/GoalRun';
@@ -96,6 +97,8 @@ const THEMES = {
   desert: { ground: 'ground-desert', tree: 'rock-desert', log: 'log-wreck', logV: 'logV-wreck', background: '#c79a5a', snowfall: false, canopy: false },
   // The "trees" are flowers: a thick stem, and petals to walk under.
   meadow: { ground: 'ground-meadow', tree: 'tree-bloom', log: 'log-meadow', logV: 'logV-meadow', background: '#3f6b2a', snowfall: false, canopy: true },
+  // Sheaves for trees, and straw bales for logs.
+  fields: { ground: 'ground-fields', tree: 'tree-sheaf', log: 'log-fields', logV: 'logV-fields', background: '#a8803c', snowfall: false, canopy: true },
 } as const;
 
 /** What the scene needs from whichever boss is out. */
@@ -139,6 +142,9 @@ const FIRE_SOUND: Record<string, SfxName> = {
   Dandelion: 'dandelionShot',
   Snapdragon: 'snapShot',
   Sunflower: 'mortarLaunch',
+  Popper: 'popShot',
+  Scythe: 'scytheSwing',
+  Poppy: 'mortarLaunch',
 };
 
 /** How far the kiwi looks for something to shoot when a tap leaves the aiming to it: about what a phone shows. */
@@ -147,18 +153,18 @@ const AUTO_AIM_PX = 470;
 const AIM_REACH_PX = 230;
 
 /** What predators are heard to throw or spit. */
-const SHOT_SOUND: Record<string, SfxName> = { web: 'webShot', spit: 'spitShot', venom: 'spitShot', flame: 'fireSpit', acid: 'spitShot', snowball: 'throw', stinger: 'stingShot' };
+const SHOT_SOUND: Record<string, SfxName> = { web: 'webShot', spit: 'spitShot', venom: 'spitShot', flame: 'fireSpit', acid: 'spitShot', snowball: 'throw', stinger: 'stingShot', plume: 'throw' };
 
 const DEATH_CRY: Partial<Record<EnemyKind, SfxName>> = {
   rat: 'die-rat', stoat: 'die-stoat', cat: 'die-cat', possum: 'die-possum', dog: 'die-dog', hedgehog: 'die-hedgehog', skitter: 'die-skitter', spider: 'die-spider', centipede: 'die-centipede',
   leech: 'die-leech', lizard: 'die-lizard', basilisk: 'die-basilisk', rattler: 'die-snake', viper: 'die-snake', scorpion: 'die-scorpion',
   salamander: 'die-salamander', beetle: 'die-beetle', toad: 'die-toad', dartfrog: 'die-frog', eel: 'die-eel', otter: 'die-otter',
   hare: 'die-hare', tahr: 'die-tahr', crab: 'die-crab', octopus: 'die-octopus', jellyfish: 'die-jellyfish', wasp: 'die-wasp', weasel: 'die-weasel',
-  bee: 'die-bee', ant: 'die-ant', millipede: 'die-millipede',
+  bee: 'die-bee', ant: 'die-ant', millipede: 'die-millipede', grasshopper: 'die-grasshopper', ladybird: 'die-ladybird', sandlizard: 'die-sandlizard', cornsnake: 'die-cornsnake',
 };
-const ROAR: Partial<Record<EnemyKind, SfxName>> = { boar: 'roar-boar', matriarch: 'roar-matriarch', bighog: 'roar-bighog', stag: 'roar-stag', whitepossum: 'roar-whitepossum', goat: 'roar-goat', ferret: 'roar-ferret', wallaby: 'roar-wallaby', croc: 'roar-croc', cobra: 'roar-cobra', hornet: 'roar-hornet' };
+const ROAR: Partial<Record<EnemyKind, SfxName>> = { boar: 'roar-boar', matriarch: 'roar-matriarch', bighog: 'roar-bighog', stag: 'roar-stag', whitepossum: 'roar-whitepossum', goat: 'roar-goat', ferret: 'roar-ferret', wallaby: 'roar-wallaby', croc: 'roar-croc', cobra: 'roar-cobra', hornet: 'roar-hornet', pheasant: 'roar-pheasant' };
 /** What a boss is heard to do when it calls for help. */
-const CALL_CRY: Partial<Record<EnemyKind, string>> = { stag: 'BELLOW!', whitepossum: 'SCREECH!', ferret: 'DOOK DOOK!', croc: 'GRROAAR!', cobra: 'HISSSS!', hornet: 'BZZZZZ!' };
+const CALL_CRY: Partial<Record<EnemyKind, string>> = { stag: 'BELLOW!', whitepossum: 'SCREECH!', ferret: 'DOOK DOOK!', croc: 'GRROAAR!', cobra: 'HISSSS!', hornet: 'BZZZZZ!', pheasant: 'KOK-KOK-KOK!' };
 /** The 2D view is drawn a little larger on touch screens. */
 const PHONE_ZOOM_2D = 1.35;
 /** Distance the kiwi covers per step. */
@@ -227,6 +233,10 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   private fields!: Fields;
   private rollers!: Rollers;
   /** Puddles of ink lying about. */
+  /** Puddles that burn. */
+  private toxic: { x: number; y: number; r: number; until: number; next: number; damage: number; everyMs: number; img: Phaser.GameObjects.Image }[] = [];
+  /** Lizards' tails, still wriggling. */
+  private tails: { img: Phaser.GameObjects.Image; until: number; size: number; turn: number }[] = [];
   private ink: { x: number; y: number; r: number; until: number; img: Phaser.GameObjects.Image }[] = [];
   /** The 2D view's blocks of ice, one for each frozen predator. */
   private blocks = new Map<Enemy, Phaser.GameObjects.Image>();
@@ -386,6 +396,8 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     this.fields = new Fields(this, (e, n) => this.damageEnemy(e, n), (e) => this.viewBus.emit(e), (path, from) => this.fx.spark(path, from), (from, to, how) => this.releaseBee(from, to, how));
     this.rollers = new Rollers(this, this.rollersHost());
     this.ink = [];
+    this.toxic = [];
+    this.tails = [];
     this.blocks = new Map();
     this.web = this.add.image(0, 0, 'webbed').setDepth(11).setVisible(false);
     this.waterRings = new RingWaves(this, this.kiwi, (n) => this.over || this.hurtKiwi(n));
@@ -535,6 +547,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     }
 
     this.hazard?.update(time);
+    this.updateLeavings(time);
     this.lanterns.update(time);
     this.fields.update(time, delta, this.enemies.getChildren() as Enemy[]);
     for (const b of this.bullets.getChildren() as Bullet[]) {
@@ -814,7 +827,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
 
   private makeHazard(spawn: { x: number; y: number }): Hazard | null {
     const { biome, mapSeed } = this.chapter;
-    const Kind = biome === 'autumn' ? AutumnHazard : biome === 'caves' ? CavesHazard : biome === 'volcano' ? VolcanoHazard : biome === 'geysers' ? GeyserHazard : biome === 'fiord' ? FiordHazard : biome === 'swamp' ? SwampHazard : biome === 'desert' ? DesertHazard : biome === 'meadow' ? MeadowHazard : null;
+    const Kind = biome === 'autumn' ? AutumnHazard : biome === 'caves' ? CavesHazard : biome === 'volcano' ? VolcanoHazard : biome === 'geysers' ? GeyserHazard : biome === 'fiord' ? FiordHazard : biome === 'swamp' ? SwampHazard : biome === 'desert' ? DesertHazard : biome === 'meadow' ? MeadowHazard : biome === 'fields' ? FieldsHazard : null;
     return Kind && new Kind(this.hazardHost(), { rng: createRng(mapSeed + 1), spawn, clear: (x, y, extra) => this.spawnerReadyClear(x, y, extra) });
   }
 
@@ -839,6 +852,8 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       hurtKiwi: (n) => this.over || this.hurtKiwi(n),
       healKiwi: (n) => this.healKiwi(n),
       hurtEnemy: (e, n) => this.damageEnemy(e, n, false),
+      chargeCall: (n) => void this.callMeter.add(n * this.callChargeMul),
+      blocked: (x, y, r) => this.solidAt(x, y, r),
       kiwiHeading: () => this.kiwi.heading,
       tossKiwi: (to, ms, n) => {
         if (this.over || this.leaving || this.kiwi.isInvulnerable(this.now)) return;
@@ -885,8 +900,9 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
           this,
           (x, y, r, dmg) => {
             if (stats.toss) return this.gush(x, y, r, dmg, stats.toss);
-            this.onBlast(x, y, r, dmg, stats.look === 'bigsnowball' ? 'snow' : stats.look === 'puffer' ? 'spray' : stats.look === 'hive' ? 'honey' : stats.look === 'sunflower' ? 'petals' : undefined);
-            if (stats.bloom) this.fields.addStand('sunflower', { x, y }, stats.bloom.ms, this.now, { growTo: (stats.bloom.growTo * r) / stats.blastRadius });
+            this.onBlast(x, y, r, dmg, stats.look === 'bigsnowball' ? 'snow' : stats.look === 'puffer' ? 'spray' : stats.look === 'hive' ? 'honey' : stats.look === 'sunflower' ? 'petals' : stats.look === 'poppy' ? 'poppy' : undefined);
+            if (stats.sleepMs) this.lull(x, y, r, stats.sleepMs);
+            if (stats.bloom) this.fields.addStand(stats.look === 'poppy' ? 'poppy' : 'sunflower', { x, y }, stats.bloom.ms, this.now, { growTo: (stats.bloom.growTo * r) / stats.blastRadius });
             if (stats.spines && dmg === stats.damage) this.spines(x, y, stats.spines); // not from the little extra ones
           },
           (from, to, ms) => this.viewBus.emit({ type: 'lob', fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, ms, blastRadius: stats.blastRadius, look: stats.look, standsMs: stats.trip ? undefined : stats.lureMs }),
@@ -931,6 +947,19 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     sfx.play('buzz', from, 0.5);
   }
 
+  /** A tree, a rock or a log within `r` of here? */
+  private solidAt(x: number, y: number, r: number): boolean {
+    return this.obstacles.getChildren().some((o) => {
+      const b = (o as Phaser.Physics.Arcade.Image).body as Phaser.Physics.Arcade.StaticBody;
+      return x > b.x - r && x < b.right + r && y > b.y - r && y < b.bottom + r;
+    });
+  }
+
+  /** Poppies: whoever is this close nods off. */
+  private lull(x: number, y: number, radius: number, ms: number): void {
+    for (const e of this.activeEnemies()) if (!e.untargetable && Math.hypot(e.x - x, e.y - y) <= radius + e.stats.radius * 0.5) e.daze(ms, this.now);
+  }
+
   private rollersHost(): RollersHost {
     return {
       kiwi: this.kiwi,
@@ -941,11 +970,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
         this.shoveKiwi(from, push);
         return true;
       },
-      blocked: (x, y, r) =>
-        this.obstacles.getChildren().some((o) => {
-          const b = (o as Phaser.Physics.Arcade.Image).body as Phaser.Physics.Arcade.StaticBody;
-          return x > b.x - r && x < b.right + r && y > b.y - r && y < b.bottom + r;
-        }),
+      blocked: (x, y, r) => this.solidAt(x, y, r),
       puff: (at, r) => {
         this.fx.snowPuff(at.x, at.y);
         this.damageDriftsNear(at.x, at.y, r + 10, 30);
@@ -969,6 +994,27 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       b.destroy();
       this.blocks.delete(e);
     }
+  }
+
+  /** Puddles burn whoever stands in them; tails wriggle until they stop. */
+  private updateLeavings(now: number): void {
+    this.toxic = this.toxic.filter((p) => now < p.until || (p.img.destroy(), false));
+    for (const p of this.toxic) {
+      p.img.setAlpha(Math.min(0.9, (p.until - now) / 600));
+      if (now < p.next || this.over || Math.hypot(p.x - this.kiwi.x, p.y - this.kiwi.y) > p.r) continue;
+      p.next = now + p.everyMs;
+      this.hurtKiwi(p.damage);
+      sfx.play('fizz', p);
+    }
+    this.tails = this.tails.filter((l) => now < l.until || (l.img.destroy(), false));
+    for (const l of this.tails) {
+      const k = Math.min(1, (l.until - now) / 1200);
+      l.img.setRotation(l.turn + 0.7 * k * Math.sin(now / 45)).setAlpha(Math.min(1, (l.until - now) / 400));
+    }
+  }
+
+  private tailViews(): PropView[] {
+    return this.tails.map(({ img, size }): PropView => ({ id: idOf(img), kind: 'tail', x: img.x, y: img.y, rotation: img.rotation, lift: 0, held: false, visible: true, size }));
   }
 
   private inkSlow(now: number): number {
@@ -1214,8 +1260,8 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   /** Mortar landing: damage every active enemy in the blast. */
   private onBlast(x: number, y: number, radius: number, damage: number, soft?: SoftBlast): void {
     if (this.over) return;
-    sfx.play('boom', { x, y }, soft === 'petals' ? 0.8 : soft ? 0.45 : 1);
-    if (soft) sfx.play(({ snow: 'snowBurst', spray: 'splash', honey: 'leaves', petals: 'leaves' } as const)[soft], { x, y });
+    sfx.play('boom', { x, y }, soft === 'petals' || soft === 'poppy' ? 0.8 : soft ? 0.45 : 1);
+    if (soft) sfx.play(({ snow: 'snowBurst', spray: 'splash', honey: 'leaves', petals: 'leaves', poppy: 'leaves' } as const)[soft], { x, y });
     this.fx.blast(x, y, radius, !soft, soft);
     const active = (this.enemies.getChildren() as Enemy[]).filter((e) => e.active && !e.untargetable);
     for (const i of withinRadius(active, { x, y }, radius)) {
@@ -1415,7 +1461,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       for (const e of next) this.damageEnemy(e, damage * chainMul);
     }
     if (bullet.splashRadius > 0) {
-      this.fx.splat(enemy.x, enemy.y, bullet.splashRadius);
+      this.fx.splat(enemy.x, enemy.y, bullet.splashRadius, bullet.texture.key === 'grain' ? 'grain' : 'mud');
       const others = (this.enemies.getChildren() as Enemy[]).filter((e) => e !== enemy && e.active && !e.untargetable);
       for (const i of withinRadius(others, enemy, bullet.splashRadius)) {
         others[i].chill(slowMul, slowMs, this.now);
@@ -1503,10 +1549,26 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   }
 
   /** EnemyHost: a crab's claws. */
-  holdKiwi(mul: number, ms: number): void {
+  holdKiwi(mul: number, ms: number, cry = t('Pinched! Dodge to break free')): void {
     if (this.over) return;
     this.kiwi.snare(mul, ms, this.now, false);
-    this.floatText(this.kiwi.x, this.kiwi.y - 40, t('Pinched! Dodge to break free'), '#ffd0b8', 20);
+    if (ms > 0) this.floatText(this.kiwi.x, this.kiwi.y - 40, cry, '#ffd0b8', 20);
+  }
+
+  /** EnemyHost: a toxic ladybird. */
+  toxicPool(x: number, y: number, radius: number, ms: number, damage: number, everyMs: number): void {
+    if (this.over) return;
+    const img = this.add.image(x, y, 'toxicpool').setDepth(3).setScale(0.2 * (radius / 48)).setRotation(Math.random() * 6);
+    this.tweens.add({ targets: img, scale: radius / 48, duration: 260, ease: 'Cubic.Out' });
+    this.toxic.push({ x, y, r: radius, until: this.now + ms, next: this.now + 260, damage, everyMs, img });
+    this.viewBus.emit({ type: 'cloud', x, y, radius, ms, look: 'toxic' });
+    sfx.play('fizz', { x, y }, 0.5);
+  }
+
+  /** EnemyHost: a sand lizard is off without it. */
+  dropTail(x: number, y: number, rotation: number, ms: number, size: number): void {
+    const img = this.add.image(x, y, 'lizard-tail').setDepth(6).setRotation(rotation).setScale(size);
+    this.tails.push({ img, until: this.now + ms, size, turn: rotation });
   }
 
   /** EnemyHost: a tahr. */
@@ -1696,7 +1758,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       removedObstacles: [...this.removedObstacles],
       crackedObstacles: [...this.crackedObstacles],
       tideLevel: this.tide ? this.tide.level(this.now) : null,
-      props: [...(this.goal?.propViews() ?? []), ...this.lanterns.views(), ...this.fields.views(), ...this.rollers.views(), ...this.iceViews(), ...this.webViews()],
+      props: [...(this.goal?.propViews() ?? []), ...this.lanterns.views(), ...this.fields.views(), ...this.rollers.views(), ...this.iceViews(), ...this.webViews(), ...this.tailViews()],
       marks: this.goal?.markViews() ?? [],
       night: this.isNight ? 1 : 0,
       camera: { x: view.centerX, y: view.centerY },
@@ -1735,6 +1797,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
       vents: [],
       pools: [],
       blooms: [],
+      grain: [],
       ...this.hazard?.describe(),
       floodDepth: this.chapter.biome === 'coast' ? COAST.floodDepth : 0,
     };

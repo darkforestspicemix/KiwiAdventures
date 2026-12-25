@@ -22,6 +22,7 @@ Decisions agreed for the next phase.
 | 6–10 | Swamp ✅ | Deep bog slows only the kiwi | Old Crocodile (dives, breaches, gets its jaws stuck in trees) |
 | 6–10 | Spring Meadow ✅ | Nectar bells heal, puffblooms make predators dizzy | Great Hornet (dives sting first and gets stuck, fans of stings, fly-by, calls bees) |
 | 11–15 | Desert ✅ | Quicksand, sandstorms | King Cobra (venom fans, strike combos) |
+| 11–15 | Summer Fields ✅ | Standing grain slows only the kiwi, until it is mown; round bales roll over predators | Great Pheasant (runs, rings of feathers, pounces, calls grasshoppers) |
 
 Ideas for more: wreck island, a town at night, an abandoned farm, meadows under the aurora.
 
@@ -50,7 +51,8 @@ Fern Flinger (bush) → Frost Flinger (winter, slows) → Pāua Disc (coast, ric
 8. Geyser Fields and Stormy Fiord ✅
 9. Swamp and Desert ✅
 10. Spring Meadow ✅
-11. More maps, one or two at a time
+11. Summer Fields ✅
+12. More maps, one or two at a time
 
 ## Graphics: 2D/3D view, character gallery, 3D maps (agreed)
 

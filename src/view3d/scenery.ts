@@ -32,6 +32,7 @@ export function sculptedObstacle(type: ObstacleType, biome: Biome, w: number, h:
   const pick = (): [string, [number, number, number], number, number] => {
     const turn = (id * 2.399) % (Math.PI * 2);
     if (type === 'tree') {
+      if (biome === 'fields') return [`sheaf${(id % 2) + 1}`, [1.12, 1.08 + (id % 4) * 0.05, 1.12], turn, 0];
       if (biome === 'meadow') return [`bloom${(id % 4) + 1}`, [1.28, 1.05 + (id % 5) * 0.05, 1.28], turn, 0];
       if (biome === 'autumn') return [`beech${(id % 3) + 1}`, [1.0, 1.02 + (id % 5) * 0.05, 1.0], turn, 0];
       if (biome === 'fiord') return [`rimu${(id % 2) + 1}`, [1.12, 1.16 + (id % 4) * 0.07, 1.12], turn, 0];
@@ -47,13 +48,14 @@ export function sculptedObstacle(type: ObstacleType, biome: Biome, w: number, h:
       if (biome === 'fiord') return ['fiordrock', [r * 1.12, r * (1.05 + (id % 3) * 0.12), r * 1.12], turn, r * 0.4];
       if (biome === 'desert') return id % 4 === 0 ? ['hoodoo', [r * 0.98, r * 0.78, r * 0.98], turn, r * 0.5] : [`redrock${(id % 2) + 1}`, [r * 1.08, r * (0.95 + (id % 3) * 0.14), r * 1.08], turn, r * 0.45];
       if (biome === 'coast') return ['seastack', [r * 1.1, r * (1.0 + (id % 3) * 0.25), r * 1.1], turn, r * 0.35];
-      return [biome === 'winter' ? 'snowrock' : `rock${(id % 3) + 1}`, [r * 1.12, r * 1.05, r * 1.12], turn, r * 0.4];
+      return [biome === 'winter' ? 'snowrock' : biome === 'fields' ? `rock${(id % 2) + 1}` : `rock${(id % 3) + 1}`, [r * 1.12, r * 1.05, r * 1.12], turn, r * 0.4];
     }
     if (type === 'drift') return ['drift', [W / 2 * 1.12, 1.25, H / 2 * 1.15], 0, 0.25];
     const long = Math.max(W, H);
     const thick = Math.min(W, H) / 2;
     // A ridge of rock, long and low.
     if (biome === 'caves') return ['caverock', [long / 1.75, thick * 1.35, thick * 1.2], type === 'logV' ? Math.PI / 2 : 0, thick * 0.5];
+    if (biome === 'fields') return ['strawbales', [long / 3.62, thick / 0.5, thick / 0.5], type === 'logV' ? Math.PI / 2 : id % 2 ? Math.PI : 0, 0.02];
     const log = biome === 'coast' || biome === 'geysers' ? 'driftlog' : biome === 'swamp' ? 'swamplog' : biome === 'desert' ? 'timber' : 'log';
     return [log, [long / 3.6, thick / 0.45, thick / 0.45], type === 'logV' ? Math.PI / 2 : id % 2 ? Math.PI : 0, thick * 0.82];
   };
@@ -240,7 +242,7 @@ export function buildScenery(map: MapDescription): Scenery {
 
   // Ground, wide enough to run on past the arena into the mist.
   const M = 70;
-  const fallback = { bush: 0x33391f, winter: 0xdde7ef, coast: 0xc2a878, autumn: 0x5a4424, caves: 0x1c2430, volcano: 0x2a2220, geysers: 0xa89c88, fiord: 0x2f3a34, swamp: 0x2c3320, desert: 0xd2a066, meadow: 0x4f7a30 }[map.biome];
+  const fallback = { bush: 0x33391f, winter: 0xdde7ef, coast: 0xc2a878, autumn: 0x5a4424, caves: 0x1c2430, volcano: 0x2a2220, geysers: 0xa89c88, fiord: 0x2f3a34, swamp: 0x2c3320, desert: 0xd2a066, meadow: 0x4f7a30, fields: 0xa8803c }[map.biome];
   const mat = groundMaterial(map.biome, 13, { w: W, h: H }, mood.ground) ?? new THREE.MeshStandardMaterial({ color: fallback, roughness: 1 });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(W + M * 2, H + M * 2).rotateX(-Math.PI / 2), mat);
   ground.position.set(W / 2, 0, H / 2);
@@ -435,6 +437,37 @@ export function buildScenery(map: MapDescription): Scenery {
       }),
     );
     edge(...cells(pads).map(lilyPads));
+  } else if (map.biome === 'fields') {
+    const dry = tuft(rng, 22, 0.62, 0.032, [0x7a5a20, 0xe0bc66], 0.95);
+    const green = tuft(rng, 22, 0.6, 0.034, [0x4a5a1c, 0xb0b050], 0.95);
+    add(...tufts(dry, [...places(230, 0.9, 0.6, 1.3), ...feet(4, 0.6, 1.1)]));
+    add(...tufts(green, places(90, 1.4, 0.6, 1.2)));
+    add(...many('stubble', places(150, 1.1, 0.8, 1.2), false));
+    // Poppies and cornflowers seek each other's company.
+    for (const [i, name] of ['poppies', 'cornflowers'].entries()) {
+      const drifts = places(8, 6).flatMap((c) => Array.from({ length: 5 }, () => ({ x: c.x + (rng() - 0.5) * 4.5, z: c.z + (rng() - 0.5) * 3.5, rot: rng() * 6.28, s: 0.75 + rng() * 0.45 })));
+      add(...many(name, drifts.filter((p) => p.x > 0.5 && p.z > 0.5 && p.x < W - 0.5 && p.z < H - 0.5 && blockers.every((f) => Math.hypot(p.x - f.x, p.z - f.z) > f.r)), true));
+      edge(...many(name, around(0.4, 3.2, 3.0 + i, 0.9, 1.5), false));
+    }
+    add(...many('rock2', places(14, 3, 0.10, 0.26).map((p) => ({ ...p, y: 0.04 })), true));
+    edge(...tufts(dry, around(0.4, 4, 1.4, 0.9, 1.6)));
+    // The great fields all round, in strips of wheat and barley, behind an old fence.
+    const strips = (z0: number, sign: number): void => {
+      for (let row = 0; row < 3; row++)
+        for (let x = -18 + (row % 2) * 6; x < W + 18; x += 12.5) {
+          const p = [{ x: x + rng() * 0.8, z: z0 + sign * row * 6.6, s: 1.38, rot: rng() < 0.5 ? 0 : Math.PI }];
+          edge(...many((Math.floor(x / 12.5) + row) % 2 ? 'wheatfield' : 'barleyfield', p, false));
+        }
+    };
+    strips(-7.5, -1);
+    strips(H + 7.5, 1);
+    for (const [x0, sign] of [[-7.5, -1], [W + 7.5, 1]]) for (let row = 0; row < 2; row++) for (let z = 1; z < H; z += 12.5) edge(...many((Math.floor(z / 12.5) + row) % 2 ? 'wheatfield' : 'barleyfield', [{ x: x0 + sign * row * 6.6, z, s: 1.38, rot: Math.PI / 2 }], false));
+    const rails: Place[] = [];
+    for (let x = 2; x < W; x += 4.3) if (rng() < 0.75) rails.push({ x, z: -1.7, rot: 0 }, { x, z: H + 1.7, rot: Math.PI });
+    for (let z = 2; z < H; z += 4.3) if (rng() < 0.75) rails.push({ x: -1.7, z, rot: Math.PI / 2 }, { x: W + 1.7, z, rot: -Math.PI / 2 });
+    edge(...many('fence', rails, true));
+    edge(...many('scarecrow', [[0.22, -3.2, -1.5], [0.74, -3.4, -1.8], [0.5, H + 3.4, 1.5]].map(([k, z, rot]) => ({ x: W * k, z, rot, s: 1.35 })), true));
+    edge(...many('scarecrow', [{ x: -3.4, z: H * 0.4, rot: 0, s: 1.35 }, { x: W + 3.4, z: H * 0.6, rot: Math.PI, s: 1.35 }], true));
   } else if (map.biome === 'meadow') {
     const grass = tuft(rng, 26, 0.80, 0.036, [0x34591a, 0x9cc24a], 0.95);
     add(...tufts(grass, [...places(420, 0.8, 0.6, 1.4), ...feet(5, 0.6, 1.2)]));

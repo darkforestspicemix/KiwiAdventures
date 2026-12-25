@@ -29,6 +29,8 @@ export interface MapDescription {
   pools: { x: number; y: number; r: number; kind: 'hot' | 'mud' | 'puddle' | 'bog' | 'quicksand' }[];
   /** Spring Meadow only: flowers with nectar to drink, and flowers ripe with pollen. */
   blooms: { x: number; y: number; kind: 'bell' | 'puff' }[];
+  /** Summer Fields only: every tuft of grain. */
+  grain: { x: number; y: number; kind: 'wheat' | 'barley' }[];
   /** Coast only: how far the sea floods from the bottom edge at high tide. */
   floodDepth: number;
 }
@@ -42,6 +44,10 @@ export interface TerrainView {
   piles?: { up: boolean; shake: number }[];
   /** Each big flower: 0 empty (or burst), 1 full. */
   blooms?: number[];
+  /** How tall each tuft stands: 0 stubble, 1 ripe. */
+  grain?: number[];
+  /** Round bales. `dir`: the way they roll, `way`: how far they have rolled (px), `size`: 0 gone, 1 as big as they get. */
+  bales?: { x: number; y: number; dir: number; way: number; size: number }[];
   /** Caves: how far the kiwi's lamp reaches, 1 as usual. Set means the map is dark. */
   light?: number;
   /** Desert: how hard the sandstorm blows, 0 to 1, and which way (radians). */
@@ -118,7 +124,7 @@ export interface PickupView {
 }
 
 /** Things that belong to a goal: what to gather, guard, or bring it to. */
-export type PropKind = 'grub' | 'egg' | 'nest' | 'burrow' | 'lantern' | 'web' | 'vortex' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower' | 'snowball' | 'ice';
+export type PropKind = 'grub' | 'egg' | 'nest' | 'burrow' | 'lantern' | 'web' | 'vortex' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower' | 'poppy' | 'tail' | 'snowball' | 'ice';
 
 export interface PropView {
   id: number;
@@ -175,7 +181,7 @@ export interface WorldSnapshot {
 }
 
 /** A burst without fire: what a pufferfish, a snowball or a beehive leaves behind. */
-export type SoftBlast = 'spray' | 'snow' | 'honey' | 'petals';
+export type SoftBlast = 'spray' | 'snow' | 'honey' | 'petals' | 'poppy';
 
 /** Short-lived visual effects, announced as they happen so every view can show them. */
 export type ViewEvent =
@@ -192,7 +198,9 @@ export type ViewEvent =
   /** Lightning, just now; `puddle`: into water, which lights up all over. */
   | { type: 'bolt'; x: number; y: number; radius: number; puddle: boolean }
   /** A ball of mud bursting. */
-  | { type: 'splat'; x: number; y: number; radius: number }
+  | { type: 'splat'; x: number; y: number; radius: number; look?: 'mud' | 'grain' }
+  /** Chaff and straw flying: grain mown, or a bale coming apart. */
+  | { type: 'straw'; x: number; y: number; radius: number }
   /** A spark jumping from one enemy to the next. */
   /** `from`: how high it starts (3D units), if not at an enemy's back. */
   | { type: 'spark'; path: { x: number; y: number }[]; from?: number }
@@ -213,5 +221,5 @@ export type ViewEvent =
   /** A lobbed mortar egg: from, to, flight time. It lands as a 'blast'. */
   | { type: 'lob'; fromX: number; fromY: number; toX: number; toY: number; ms: number; blastRadius: number; look?: MortarLook | 'ink'; standsMs?: number }
   /** Spores hang about here for a while, or lava lies about. */
-  | { type: 'cloud'; x: number; y: number; radius: number; ms: number; look?: 'spores' | 'lava' | 'ink' }
+  | { type: 'cloud'; x: number; y: number; radius: number; ms: number; look?: 'spores' | 'lava' | 'ink' | 'toxic' }
   | { type: 'shockwave'; x: number; y: number; radius: number };

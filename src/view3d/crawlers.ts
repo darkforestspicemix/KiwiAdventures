@@ -20,12 +20,13 @@ interface Eight {
   pairs?: number;
 }
 
-export const EIGHT: Record<'spider' | 'skitter' | 'scorpion' | 'beetle' | 'crab' | 'ant', Eight> = {
+export const EIGHT: Record<'spider' | 'skitter' | 'scorpion' | 'beetle' | 'crab' | 'ant' | 'ladybird', Eight> = {
   spider: { reach: 1.5, lift: 0.42, low: 0.05, nerves: 0.6 },
   skitter: { reach: 0.8, lift: 0.3, low: 0, nerves: 1.4 },
   scorpion: { reach: 1.1, lift: 0.3, low: 0, nerves: 0.5 },
   beetle: { reach: 1.0, lift: 0.26, low: 0, nerves: 0.4, pairs: 3 },
   ant: { reach: 1.15, lift: 0.3, low: 0.02, nerves: 0.9, pairs: 3 },
+  ladybird: { reach: 0.95, lift: 0.26, low: 0, nerves: 0.5, pairs: 3 },
   crab: { reach: 1.15, lift: 0.3, low: 0, nerves: 0.4, pairs: 3 },
 };
 
@@ -134,8 +135,8 @@ export function eightLegs(bone: Bones, size: number, how: Eight, thread: THREE.O
 const q0 = new THREE.Vector3();
 
 /** Six legs, and two hard cases on its back that spring open when it means to fire. */
-export function beetle(bone: Bones, size: number): Moves {
-  const walk = eightLegs(bone, size, EIGHT.beetle, null);
+export function beetle(bone: Bones, size: number, how: Eight = EIGHT.beetle): Moves {
+  const walk = eightLegs(bone, size, how, null);
   const [wingL, wingR] = [bone('wingL'), bone('wingR')];
   const lift = new Spring(0, 260, 15);
   const seed = Math.random() * 10;
@@ -152,7 +153,7 @@ export function beetle(bone: Bones, size: number): Moves {
     animate(s: State) {
       const open = s.pose.endsWith('open');
       walk.animate({ ...s, act: null });
-      const k = Math.max(0, lift.update(dead ? 0.55 : open ? 1 : 0, Math.max(1, s.dtMs))) + (open ? 0.03 * Math.sin(s.time / 14 + seed) : 0);
+      const k = Math.max(0, lift.update(dead ? 0.55 : open ? 1 : 0, Math.max(1, s.dtMs))) + (open ? ((s.lift ?? 0) > 0.2 ? 0.16 : 0.03) * Math.sin(s.time / 14 + seed) : 0);
       wingL.rotation.set(-0.25 * k, -0.62 * k, -0.80 * k);
       wingR.rotation.set(0.25 * k, 0.62 * k, -0.80 * k);
     },

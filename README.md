@@ -77,6 +77,8 @@ Every map but the first swaps slots 2 and 3 as well (your upgrades carry over):
 | Autumn Forest | 3 | Beehive | Stands there for 3.4 s while its bees go after whoever is near, then bursts. |
 | Spring Meadow | 2 | Snapdragon | Two hungry flowers on a short reach. They bite through everyone in the way, and every bite gives a little health back. |
 | Spring Meadow | 3 | Sunflower | Throw it: the moment it lands a giant flower explodes out of the ground and hits everyone there. |
+| Summer Fields | 2 | Scythe | One wide swing at arm's length, through everyone in the way. It mows standing grain, too, and every ear charges the Kiwi Call. |
+| Summer Fields | 3 | Poppy Bomb | Throw it: a giant poppy opens where it lands, and whoever it catches falls asleep for 2.6 s (bosses are only dazed). |
 | Stormy Fiord | 2 | Sparker | Three sparks that jump from one predator to the next and stop them for a moment. |
 | Stormy Fiord | 3 | Storm Buoy | Floats there for almost 3 s, striking everyone near with lightning in turn, then bursts. |
 
@@ -84,7 +86,7 @@ Each weapon keeps its own cooldown, so switching never resets it.
 
 ## Predators
 
-Don't like spiders? **Spiders: off** in the menu (**B**) sends rats, possums and dogs in their place (scorpions, big beetles, wasps, and the Spring Meadow's bees, ants and centipedes count as spiders).
+Don't like spiders? **Spiders: off** in the menu (**B**) sends rats, possums and dogs in their place (scorpions, big beetles, wasps, and the Spring Meadow's bees, ants and centipedes and the Summer Fields' grasshoppers and ladybirds count as spiders).
 
 | Predator | From wave | Behaviour | How to beat it |
 |---|---|---|---|
@@ -118,6 +120,10 @@ Don't like spiders? **Spiders: off** in the menu (**B**) sends rats, possums and
 | Ant | 6 (meadow) | Marches in single file, then comes from all sides. When one falls, those near it lose their temper and run faster | Break the column while it is one: the Snapdragon bites through all of it |
 | Bee | 7 (meadow) | The swarm hangs back, warns all at once (**!**) and charges one spot together. After a sting it sits on the ground, dizzy | One step aside and they all miss; then pick up those resting in the grass |
 | Meadow Centipede | 8 (meadow) | Curls up (**!**) and rolls as an armoured wheel that bounces off trees and stones | Wait until it falls on its back (1.7× damage), or tip it over with a blast or a puffbloom |
+| Grasshopper | 11 (fields) | Comes in hops, rubs its legs (**!**) and leaps high over everything, onto the circle where you stood | Leave the circle, then hit it while it sorts out its legs |
+| Sand Lizard | 12 (fields) | Runs, stops, looks, and bites in a straight line (**!**). Badly hurt it drops its tail, runs off, and comes back faster | Step off the line, then finish it in one go: the Scythe |
+| Toxic Ladybird | 13 (fields) | Hard as a helmet while its wings are shut (a quarter of the damage). Opens them (**!**), flies over you and drops a trail of puddles that burn | Shoot while the wings are open and while it rests; a blast opens them, too |
+| Corn Snake | 14 (fields) | Winds through the grain, coils up (**!**), shoots out, and wraps itself round you | Dodge: that throws it off, and it lies there dazed |
 | Electric Eel | 12 (fiord) | Travels from puddle to puddle, then gives everything in the red circle a shock (**!**) that numbs your legs. Lightning charges it up | Keep off the puddles and out of the circle; after a shock its battery is flat |
 | **Wild Boar** (boss) | 5 | Charges, stomps (red circle), squeals for rats. Enraged below 40% health | Step out of the circle or dodge through it; make it charge into a tree to stun it and deal 1.5× damage |
 
@@ -140,6 +146,7 @@ Don't like spiders? **Spiders: off** in the menu (**B**) sends rats, possums and
 | **King Cobra** (boss) | 15 | Rears up and spits fans of venom; strikes three or four times in a row at the red circles; rings around you, spitting; calls vipers. Enraged below 40% | Count the strikes: after the last one its nose is in the sand, and it takes extra damage |
 
 | **Great Hornet** (boss) | 10 | Flies up and dives sting first onto two or three red circles; fires fans of stings; sweeps low across the meadow dropping stings to both sides; "BZZZZZ!" calls bees. Enraged below 40% | Count the dives: after the last one its sting is stuck in the ground (1.5× damage). Puffbloom pollen brings it down too |
+| **Great Pheasant** (boss) | 15 | Runs you down, but turns badly; throws rings of tail feathers with moving gaps; flutters up and lands claws first on two or three red circles; "KOK-KOK-KOK!" calls grasshoppers. Enraged below 40% | Let it run into a sheaf. After its last pounce it is out of breath (1.5× damage) |
 
 Enemies that attack show **!** first, so every hit can be avoided.
 
@@ -174,8 +181,9 @@ A run is three maps long, one from each stage:
 | 3 | 11–15 | **The Volcano**: **cracks** in the ground glow, fill with lava, then cool; **rocks** fall from the sky. Both hurt predators too | **Ember Blaster** (sets enemies on fire) | **The Goat** |
 | 3 | 11–15 | **Stormy Fiord**: **lightning** strikes where a circle appears, and in a **puddle** it reaches the whole puddle, 1.5× as hard. It hurts and dazes predators too | **Surge Cannon** (a wave that rolls through several enemies and pushes them back) | **The Furious Wallaby** |
 | 3 | 11–15 | **The Desert**: **quicksand** drags everyone to its middle; now and then a **sandstorm** pushes everyone sideways and hides what is far off | **Cactus Gun** (balls that burst into needles) | **King Cobra** |
+| 3 | 11–15 | **Summer Fields**: ripe wheat and barley, sheaves and straw bales. **Standing grain** slows you down, but nothing that lives there; mow it with the Scythe or a blast. **Round bales** roll off when pushed or shot, right over predators | **Grain Popper** (every grain goes pop and hits the neighbours too) | **Great Pheasant** |
 
-Two ways on are drawn from those a map leads to, ones you haven't seen first: the Bush leads to the Alps, the Autumn Forest, the Geyser Fields, the Swamp or the Spring Meadow; the Alps to the Coast, the Volcano, the Fiord or the Desert; the Autumn Forest to the Caves, the Volcano or the Fiord; the Geyser Fields to the Coast, the Caves, the Volcano or the Desert; the Swamp to the Coast, the Caves, the Fiord or the Desert; the Spring Meadow to the Coast, the Caves, the Volcano or the Fiord. `?play&chapter=1` to `11` starts on a map (Bush, Alps, Coast, Autumn Forest, Caves, Volcano, Geyser Fields, Fiord, Swamp, Desert, Spring Meadow).
+Two ways on are drawn from those a map leads to, ones you haven't seen first: the Bush leads to the Alps, the Autumn Forest, the Geyser Fields, the Swamp or the Spring Meadow; the Alps to the Coast, the Volcano, the Fiord or the Desert; the Autumn Forest to the Caves, the Volcano or the Fiord; the Geyser Fields to the Coast, the Caves, the Volcano, the Desert or the Summer Fields; the Swamp to the Coast, the Caves, the Fiord, the Desert or the Summer Fields; the Spring Meadow to the Coast, the Caves, the Volcano, the Fiord or the Summer Fields. `?play&chapter=1` to `12` starts on a map (Bush, Alps, Coast, Autumn Forest, Caves, Volcano, Geyser Fields, Fiord, Swamp, Desert, Spring Meadow, Summer Fields).
 
 ## Collectibles
 
@@ -243,6 +251,7 @@ Best with headphones: every sound comes from where it happens, so a growl on the
 | New animals and weapons for the Volcano (fire salamanders, bombardier beetles), the Geyser Fields (mud toads, dart frogs) and the Fiord (electric eels, giant otters) | ✅ |
 | New animals and weapons for the Alps (snow hares, tahrs), the Coast (crabs, jellyfish, octopuses) and the Autumn Forest (wasps, weasels) | ✅ |
 | A new map: the Spring Meadow (bees, ants, meadow centipedes, the Great Hornet), with flowers that heal and flowers that burst, and three weapons of its own | ✅ |
+| A new map: the Summer Fields (grasshoppers, toxic ladybirds, sand lizards, corn snakes, the Great Pheasant), with grain to mow and bales to roll, and three weapons of its own | ✅ |
 
 What's next, and the decisions behind it: [docs/ROADMAP.md](docs/ROADMAP.md).
 

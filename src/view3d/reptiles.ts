@@ -41,7 +41,8 @@ interface Snake {
 const taper = (thin: number, fat: number, stretch: number, start: number, pow: number, less: number, from: number) => (f: number) =>
   thin + fat * Math.sin(Math.PI * Math.min(1, f * stretch + start)) ** pow - (less * Math.max(0, f - from)) / (1 - from);
 
-export const SNAKES: Record<'rattler' | 'viper' | 'cobra' | 'eel', Snake> = {
+export const SNAKES: Record<'rattler' | 'viper' | 'cobra' | 'eel' | 'cornsnake', Snake> = {
+  cornsnake: { n: 16, seg: 0.29, ahead: 1.12, wind: 0.34, wave: 2.3, thick: taper(0.115, 0.085, 1, 0.1, 0.9, 0.105, 0.62) },
   rattler: { n: 14, seg: 0.29, ahead: 1.0, wind: 0.26, wave: 2.1, thick: taper(0.125, 0.105, 1.02, 0.1, 0.9, 0.075, 0.7), rattle: true },
   viper: { n: 12, seg: 0.27, ahead: 0.85, wind: 0.3, wave: 1.9, thick: taper(0.125, 0.125, 1, 0.12, 0.8, 0.09, 0.72) },
   cobra: { n: 17, seg: 0.34, ahead: 1.2, wind: 0.36, wave: 3.0, thick: taper(0.15, 0.125, 0.95, 0.1, 0.9, 0.12, 0.66), hood: true },
@@ -75,6 +76,7 @@ export function serpent(bone: Bones, size: number, how: Snake): Moves {
   let dir = 0;
   let way = Math.random() * 3;
   let yaw0: number | null = null;
+  let hug = 0;
   let coil = 0;
   let rear = 0;
   let strike = 0;
@@ -93,6 +95,12 @@ export function serpent(bone: Bones, size: number, how: Snake): Moves {
     }
     const e = line[line.length - 1];
     return out.set(e.x - left, low, e.y);
+  };
+  /** One turn round someone's middle, drawing tighter and easing off, the head looking over its own tail. */
+  const wrapped = (s: number, t: number, out: THREE.Vector3): THREE.Vector3 => {
+    const R = 0.80 + 0.05 * Math.sin(t * 5);
+    const w = 0.35 + s / R;
+    return out.set(Math.cos(w) * R, 1.0 - 0.60 * (s / long) + 0.05 * Math.sin(w * 3 + t * 3), Math.sin(w) * R);
   };
   /** Wound up, the neck in an S above the coils, the tail stood on end. */
   const coiled = (s: number, t: number, out: THREE.Vector3): THREE.Vector3 => {
@@ -128,6 +136,7 @@ export function serpent(bone: Bones, size: number, how: Snake): Moves {
       yaw0 = yaw;
       if (dead >= 0) dead = Math.min(1, dead + dt / 380);
       const d = dead < 0 ? 0 : ease(dead);
+      hug = follow(hug, s.pose.endsWith('hug') ? 1 : 0, dt, 70);
       const wound = s.pose.endsWith('coiled') || s.pose.endsWith('charged');
       coil = follow(coil, wound ? 1 : 0, dt, wound ? 90 : 40);
       rear = follow(rear, s.pose.endsWith('reared') || (!how.rattle && !how.live && s.act === 'rear') ? 1 : 0, dt, s.act === 'lunge' ? 35 : 110);
@@ -159,6 +168,7 @@ export function serpent(bone: Bones, size: number, how: Snake): Moves {
         p.y = rest[i];
         if (coil > 0.01) p.lerp(coiled(at, t, b), coil);
         if (rear > 0.01) p.lerp(reared(at, t, b), rear);
+        if (hug > 0.01) p.lerp(wrapped(at, t, b), hug);
         if (how.live && wound) p.set(p.x + 0.025 * Math.sin(t * 71 + i * 2.1), p.y + 0.03 * Math.abs(Math.sin(t * 57 + i)), p.z + 0.025 * Math.cos(t * 64 + i * 1.7));
         p.y += 0.05 * w * Math.max(0, Math.sin(((way - at) / how.wave) * Math.PI * 4));
         if (i < 4) p.y += (0.16 - 0.04 * i) * (1 - coil) * (1 - rear) * (1 - d) * (0.6 + 0.12 * Math.sin(t * 2.1 + seed)); // head off the ground
@@ -218,7 +228,8 @@ interface Sprawl {
   eyes: number;
 }
 
-export const SPRAWL: Record<'lizard' | 'basilisk' | 'croc' | 'salamander', Sprawl> = {
+export const SPRAWL: Record<'lizard' | 'basilisk' | 'croc' | 'salamander' | 'sandlizard', Sprawl> = {
+  sandlizard: { reach: 0.95, lift: 0.22, swing: 0.22, gape: 0.6, eyes: 0.62 },
   lizard: { reach: 0.95, lift: 0.22, swing: 0.2, gape: 0.6, eyes: 0.62 },
   basilisk: { reach: 1.1, lift: 0.34, swing: 0.14, upright: 3.2, gape: 0.7, eyes: 0.72 },
   croc: { reach: 0.95, lift: 0.22, swing: 0.13, gape: 0.95, eyes: 0.62 },

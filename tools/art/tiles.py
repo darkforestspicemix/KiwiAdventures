@@ -271,13 +271,29 @@ def meadow(rng, n):
     things(12, lambda r: stone(r, (0.24, 0.24, 0.20), 0.11), rng, zf)
 
 
+def fields(rng, n):
+    """Dry August earth between the crops: straw, stubble and a little green."""
+    h = pnoise(n, (2, 5, 11, 26), rng)
+    fine = pnoise(n, (40, 90, 180), rng)
+    H = 0.11 * h + 0.03 * fine
+    dry = np.clip((pnoise(n, (2, 5, 12, 34), rng) + 0.55) * 2.4 + fine * 0.7, 0, 1)[..., None]
+    soil = C(0.160, 0.105, 0.050) + (C(0.270, 0.185, 0.090) - C(0.160, 0.105, 0.050)) * np.clip(0.5 + fine * 0.8, 0, 1)[..., None]
+    grass = C(0.250, 0.200, 0.070) + (C(0.420, 0.330, 0.115) - C(0.250, 0.200, 0.070)) * np.clip(0.5 + fine * 0.9 + 0.2 * h, 0, 1)[..., None]
+    base(H + 0.04 * dry[..., 0], soil * (1 - dry) + grass * dry)
+    zf = lambda p: H[int(p[0] / S * n) % n, int(p[1] / S * n) % n] + 0.03
+    leaves(1900, 0.44, 0.045, [(0.46, 0.34, 0.115), (0.56, 0.42, 0.155), (0.36, 0.27, 0.090), (0.62, 0.48, 0.20)], rng, zf)
+    leaves(620, 0.34, 0.050, [(0.200, 0.230, 0.055), (0.260, 0.280, 0.075)], rng, zf)
+    leaves(110, 0.13, 0.095, [(0.70, 0.07, 0.03), (0.20, 0.26, 0.72), (0.86, 0.72, 0.40)], rng, lambda p: zf(p) + 0.03, 0.1)
+    things(16, lambda r: stone(r, (0.30, 0.25, 0.18), 0.10), rng, zf)
+
+
 def tile(name, px=1024):
     import OpenEXR
     reset()
     M._cache.clear()
     s = bpy.context.scene
     s.render.threads_mode, s.render.threads = 'FIXED', int(os.environ.get('ART_THREADS', '2'))
-    {'bush': bush, 'winter': winter, 'coast': coast, 'autumn': autumn, 'volcano': volcano, 'caves': caves, 'geysers': geysers, 'fiord': fiord, 'swamp': swamp, 'desert': desert, 'meadow': meadow}[name](np.random.default_rng({'bush': 5, 'winter': 6, 'coast': 7, 'autumn': 8, 'volcano': 9, 'caves': 10, 'geysers': 11, 'fiord': 12, 'swamp': 13, 'desert': 14, 'meadow': 15}[name]), 420)
+    {'bush': bush, 'winter': winter, 'coast': coast, 'autumn': autumn, 'volcano': volcano, 'caves': caves, 'geysers': geysers, 'fiord': fiord, 'swamp': swamp, 'desert': desert, 'meadow': meadow, 'fields': fields}[name](np.random.default_rng({'bush': 5, 'winter': 6, 'coast': 7, 'autumn': 8, 'volcano': 9, 'caves': 10, 'geysers': 11, 'fiord': 12, 'swamp': 13, 'desert': 14, 'meadow': 15, 'fields': 16}[name]), 420)
     world((1, 1, 1), 1.0)
     camera((S / 2, S / 2, 20), (S / 2, S / 2, 0), ortho=S)
     s.camera.rotation_euler = (0, 0, 0)

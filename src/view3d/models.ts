@@ -9,6 +9,7 @@ import { model } from './assets';
 import { acidShot, flameShot, lavaBall, pocketGeyser, sparkShot, steamShot, stormBuoy } from './arsenal';
 import { cloudTexture } from './atmosphere';
 import { beehive, beeShot, bigSnowball, flurryShot, iceBlock, inkBlob, pincerShot, pufferfish, snowballShot, spineShot, whirlShot} from './oddments';
+import { grainShot, lizardTail, plumeShot, poppy, scytheShot } from './harvest';
 import { dandelionShot, snapdragonShot, stingerShot, sunflower } from './blooms';
 import { glow, glowMap } from './glow';
 import { SHARED } from './pbr';
@@ -43,6 +44,7 @@ const OBSTACLE_COLORS: Record<Biome, { trunk: number; canopy: number; log: numbe
   geysers: { trunk: 0x8a7a62, canopy: 0xb8a88c, log: 0xb5a488 },
   fiord: { trunk: 0x3a2a1c, canopy: 0x24502c, log: 0x3c2a1c },
   swamp: { trunk: 0x3e3420, canopy: 0x4a5c24, log: 0x3a3a1c },
+  fields: { trunk: 0xb88430, canopy: 0xf0c050, log: 0xe2b850 },
   meadow: { trunk: 0x4f8a34, canopy: 0xff6ec0, log: 0x6b4426 },
   desert: { trunk: 0x9c4e28, canopy: 0xb8683a, log: 0x7a5636 },
 };
@@ -153,6 +155,9 @@ const SHOT_COLORS: Record<string, number> = {
   dandelion: 0xfff0b0,
   snapdragon: 0xff5aa0,
   stinger: 0xff4a18,
+  grain: 0xffc850,
+  scythe: 0xfff0c0,
+  plume: 0xff6a20,
 };
 
 /** The light a shot gives off (muzzle flash, trail). */
@@ -169,6 +174,7 @@ export function buildProjectile(texture: string, hostile = false): THREE.Object3
   if (texture === 'acid') return acidShot();
   if (texture === 'snowball') return snowballShot();
   if (texture === 'stinger') return stingerShot();
+  if (texture === 'plume') return plumeShot();
   const base = SHOT_COLORS[texture] ?? 0xffffff;
   const g = new THREE.Group();
   const long = LONG.has(texture);
@@ -196,7 +202,7 @@ export function buildProjectile(texture: string, hostile = false): THREE.Object3
 }
 
 /** The shots the robotic arm turns into energy; the living ones (boomerang, beetles) stay what they are. */
-const BOLTS = new Set(['seed', 'kauri', 'frost', 'paua', 'hail', 'leaf', 'glowbolt', 'fireball', 'mudball', 'wave', 'echo', 'dart', 'whip', 'cactus', 'needle', 'sandpuff', 'flame', 'steam', 'zap', 'flurry', 'pincers', 'leafwhirl', 'spine', 'bee', 'dandelion', 'snapdragon']);
+const BOLTS = new Set(['seed', 'kauri', 'frost', 'paua', 'hail', 'leaf', 'glowbolt', 'fireball', 'mudball', 'wave', 'echo', 'dart', 'whip', 'cactus', 'needle', 'sandpuff', 'flame', 'steam', 'zap', 'flurry', 'pincers', 'leafwhirl', 'spine', 'bee', 'dandelion', 'snapdragon', 'grain', 'scythe']);
 export const isBolt = (texture: string): boolean => BOLTS.has(texture);
 
 /** Not everything that flies is light: a ball of mud, dripping as it goes. */
@@ -329,6 +335,7 @@ export function buildLob(look: MortarLook | 'ink'): THREE.Object3D {
   if (look === 'puffer') return pufferfish();
   if (look === 'hive') return beehive();
   if (look === 'sunflower') return sunflower();
+  if (look === 'poppy') return poppy();
   if (look === 'bigsnowball') {
     const ball = bigSnowball();
     ball.scale.setScalar(1.5);
@@ -529,6 +536,8 @@ export function buildBolt(texture: string): THREE.Object3D {
   if (texture === 'leafwhirl') return whirlShot();
   if (texture === 'spine') return spineShot();
   if (texture === 'bee') return beeShot();
+  if (texture === 'grain') return grainShot();
+  if (texture === 'scythe') return scytheShot();
   if (texture === 'dandelion') return dandelionShot();
   if (texture === 'snapdragon') return snapdragonShot();
   const c = new THREE.Color(shotColor(texture));
@@ -640,6 +649,8 @@ const PROP: Record<PropKind, { size: number; color: number; glow: number }> = {
   buoy: { size: 1.2, color: 0x5ab4ff, glow: 0 },
   puffer: { size: 1.15, color: 0xffb030, glow: 0 },
   sunflower: { size: 1.15, color: 0xffc83a, glow: 0 },
+  poppy: { size: 1.15, color: 0xff3a1c, glow: 0 },
+  tail: { size: 1, color: 0x4cb83a, glow: 0 },
   hive: { size: 1.1, color: 0xffb030, glow: 0 },
   snowball: { size: 1, color: 0xeef6ff, glow: 0 },
   ice: { size: 1, color: 0x9ad8ff, glow: 0 },
@@ -664,8 +675,8 @@ export function buildProp(kind: PropKind): THREE.Object3D {
     g.add(halo, pool);
   } else if (kind === 'vortex') {
     item.add(whirlwind());
-  } else if (kind === 'puffer' || kind === 'hive' || kind === 'sunflower' || kind === 'snowball' || kind === 'ice') {
-    const m = { puffer: pufferfish, hive: beehive, sunflower, snowball: bigSnowball, ice: iceBlock }[kind]();
+  } else if (kind === 'puffer' || kind === 'hive' || kind === 'sunflower' || kind === 'poppy' || kind === 'tail' || kind === 'snowball' || kind === 'ice') {
+    const m = { puffer: pufferfish, hive: beehive, sunflower, poppy, tail: lizardTail, snowball: bigSnowball, ice: iceBlock }[kind]();
     m.scale.setScalar(size);
     Object.assign(g.userData, m.userData);
     item.add(m);

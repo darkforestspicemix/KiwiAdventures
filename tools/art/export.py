@@ -361,12 +361,31 @@ def scenery(name):
         one(T.posy(r, int(name[-1])), size=128, budget=130)
     elif name in ('nectarbell', 'puffleaf', 'puffball'):
         one(getattr(T, name)(r), size=256, budget=900)
+    elif name in ('wheat', 'barley'):
+        one(T.tuft(r, name), size=128, budget=110)
+    elif name == 'stubble':
+        one(T.stubble(r), size=64, budget=60)
+    elif name in ('sheaf1', 'sheaf2'):
+        one(T.sheaf(r, 'wheat' if name == 'sheaf1' else 'barley'), size=512, budget=2000)
+    elif name == 'strawbales':
+        one(T.squarebales(r), size=512, budget=1300)
+    elif name == 'roundbale':
+        one(T.roundbale(r), size=512, budget=1100)
+    elif name in ('poppies', 'cornflowers'):
+        one(T.wildflowers(r, 'poppy' if name == 'poppies' else 'cornflower'), size=128, budget=120)
+    elif name in ('wheatfield', 'barleyfield'):
+        one(T.grainfield(r, name[:-5]), size=256, budget=1900)
+    elif name == 'scarecrow':
+        one(T.scarecrow(r), size=512, budget=2600)
+    elif name == 'fence':
+        one(T.fence(r), size=256, budget=500)
 
 
 SCEN = ['tree1', 'tree2', 'bigtree', 'ponga', 'pine', 'fern', 'rock1', 'rock2', 'rock3', 'snowrock', 'drift', 'seastack', 'log', 'driftlog', 'crate', 'honey', 'plume', 'portal', 'grub', 'egg', 'nest', 'burrow',
         'beech1', 'beech2', 'beech3', 'bigbeech', 'leafpile', 'stump', 'basalt', 'lavarock1', 'lavarock2', 'charred', 'stalagmite1', 'stalagmite2', 'stalactite', 'mushrooms', 'caverock',
         'sinter1', 'sinter2', 'vent', 'deadtree', 'rimu1', 'rimu2', 'fiordrock', 'cliff',
-        'bloom1', 'bloom2', 'bloom3', 'bloom4', 'bigbloom1', 'bigbloom2', 'lanternflower', 'lupin', 'posy1', 'posy2', 'posy3', 'nectarbell', 'puffleaf', 'puffball']
+        'bloom1', 'bloom2', 'bloom3', 'bloom4', 'bigbloom1', 'bigbloom2', 'lanternflower', 'lupin', 'posy1', 'posy2', 'posy3', 'nectarbell', 'puffleaf', 'puffball',
+        'wheat', 'barley', 'stubble', 'sheaf1', 'sheaf2', 'strawbales', 'roundbale', 'poppies', 'cornflowers', 'wheatfield', 'barleyfield', 'scarecrow', 'fence']
 
 if __name__ == '__main__':
     for n in sys.argv[1:]:

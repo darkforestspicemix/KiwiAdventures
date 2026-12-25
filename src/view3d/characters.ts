@@ -490,6 +490,11 @@ export const CHARACTERS: Record<CharacterId, CharacterFactory> = {
   ant: rat,
   millipede: () => hedgehogBody('hedgehog'),
   hornet: boar,
+  grasshopper: rat,
+  ladybird: () => hedgehogBody('hedgehog'),
+  sandlizard: rat,
+  cornsnake: rat,
+  pheasant: boar,
 };
 
 export function buildCharacter(id: CharacterId): CharacterRig {

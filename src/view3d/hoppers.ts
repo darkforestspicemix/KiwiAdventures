@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { CharacterRig } from './characters';
 import { blink, clamp, ease, follow, Limb, Spring, turn } from './motion';
 
-/** How frogs and toads move (tools/art/amphibians.py). Same bones-at-rest rules as in rigged.ts. */
+/** How frogs, toads and the Grasshopper move (tools/art/amphibians.py, tools/art/fields.py). Same bones-at-rest rules as in rigged.ts. */
 
 type State = Parameters<CharacterRig['animate']>[0];
 type Moves = Pick<CharacterRig, 'animate' | 'flinch' | 'die'>;
@@ -15,11 +15,14 @@ interface Hopper {
   /** Throat: how big it blows up when it means business. */
   puff: number;
   eyes: number;
+  /** An insect: a third pair of legs, no throat to blow up, and a behind that pumps as it breathes. */
+  insect?: boolean;
 }
 
-export const HOPPERS: Record<'toad' | 'dartfrog', Hopper> = {
+export const HOPPERS: Record<'toad' | 'dartfrog' | 'grasshopper', Hopper> = {
   toad: { pitch: 0.75, weight: 8, puff: 1.9, eyes: 0.75 },
   dartfrog: { pitch: 1, weight: 4.5, puff: 1.5, eyes: 0.75 },
+  grasshopper: { pitch: 0.85, weight: 4, puff: 1, eyes: 1.0, insect: true },
 };
 
 /** Sits on folded legs; every hop is a push with both hind feet, a stretch through the air and a landing on its hands. */
@@ -31,6 +34,7 @@ export function hopper(bone: Bones, how: Hopper): Moves {
     { limb: new Limb(bone(`thigh${s}`), bone(`shin${s}`), home, 0, 0, bone(`foot${s}`)), foot: bone(`foot${s}`), chain: [bone(`thigh${s}`), bone(`shin${s}`)], front: false, z: i ? 1 : -1 },
     { limb: new Limb(bone(`upper${s}`), bone(`lower${s}`), chest0, 0, 0, bone(`hand${s}`)), foot: bone(`hand${s}`), chain: [bone(`upper${s}`), bone(`lower${s}`)], front: true, z: i ? 1 : -1 },
   ]);
+  const mids = how.insect ? ['midL', 'midR'].map(bone) : [];
   const seed = Math.random() * 10;
   const land = new Spring(0, 210, 15);
   const hit = new Spring(0, 200, 13);
@@ -80,7 +84,11 @@ export function hopper(bone: Bones, how: Hopper): Moves {
       head.rotation.set(h * 0.3, (head.userData.look as number) + clamp(spin * 0.03, -0.2, 0.2), -0.24 * push + 0.20 * fall + 0.16 * lick - 0.14 * flat - h * 0.3);
       jaw.rotation.z = -0.62 * lick - 0.16 * fall - clamp(Math.abs(h), 0, 0.4) - 0.35 * d;
       const swell = 1 + (0.16 + 0.10 * (1 - puff)) * Math.max(0, Math.sin(t * 7.5 + seed)) + (how.puff - 1) * puff;
-      throat.scale.set(1 + (swell - 1) * 0.6, swell, 1 + (swell - 1) * 0.8);
+      if (how.insect) {
+        // Its throat is its tail end: it bobs, and goes like a bow on a fiddle before a leap.
+        throat.rotation.z = 0.05 * Math.sin(t * 5 + seed) + flat * 0.10 * Math.sin(t * 70) + 0.18 * fall;
+        mids.forEach((m, i) => m.rotation.set(0, (i ? 1 : -1) * 0.75 * push, (i ? 1 : -1) * 0 - 0.35 * fall));
+      } else throat.scale.set(1 + (swell - 1) * 0.6, swell, 1 + (swell - 1) * 0.8);
       const shut = Math.max(blink(s.time, seed) * 1.15, d * 1.1, 0.55 * flat, lick * 0.8) - 0.2 * puff;
       lidL.quaternion.setFromAxisAngle(axis.set(Math.sin(how.eyes), 0, Math.cos(how.eyes)), -shut);
       lidR.quaternion.setFromAxisAngle(axis.set(-Math.sin(how.eyes), 0, Math.cos(how.eyes)), -shut);

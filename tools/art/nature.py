@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+import kit
 import mats as M
 from kit import *
 
@@ -1029,4 +1030,259 @@ def puffball(rng):
     g = glowmat('glow_lantern', C(1.0, 0.50, 0.04), 2.0)
     for d in D[::5]:
         out.append(lathe('bead', d * 0.98, d, [(0, 0), (0.02, 0.05), (0.07, 0.045), (0.10, 0)], g, 5))
+    return out
+
+
+# ---------------------------------------------------------------- the Summer Fields
+
+WHEAT, WHEATTIP, STRAW, BARLEY, BARLEYTIP = C(0.46, 0.20, 0.022), C(0.88, 0.45, 0.075), C(0.64, 0.40, 0.11), C(0.42, 0.27, 0.055), C(0.72, 0.50, 0.14)
+POPPY, CORNFLOWER = C(0.95, 0.045, 0.012), C(0.09, 0.16, 0.92)
+
+
+def ears(rng, tops, dirs, kind, k=1.0, low=False):
+    """Ripe ears, one at each of `tops`, leaning along `dirs`. Wheat: plump grains in a plait; barley: slimmer, with a long beard."""
+    out = []
+    wheat = kind == 'wheat'
+    for top, d in zip(tops, dirs):
+        d = unit_(C(*d))
+        x = unit_(np.cross(d, C(0.3, 1, 0.1)))
+        y = np.cross(d, x)
+        n = 7 if low else 9 if wheat else 8
+        L = (0.40 if wheat else 0.36) * k
+        roots, ways = [], []
+        for i in range(n):
+            a = (i % 3) * 2.094 + 0.3 * i
+            r = 0.028 * k
+            roots.append(C(*top) + d * L * i / n + (x * math.cos(a) + y * math.sin(a)) * r)
+            ways.append(d * 1.0 + (x * math.cos(a) + y * math.sin(a)) * 0.55)
+        a, b = (WHEAT, WHEATTIP) if wheat else (BARLEY, BARLEYTIP)
+        out.append(petals((0, 0, 0), n, (0.165 if low else 0.145) * k, (0.105 if low else 0.105) * k, a * 0.9, b, 0.0, 0.15, dirs=ways, roots=roots, round_=2.4, cup=0.9, seg=2, across=1 if low else 2, r0=0, rng=rng, vein=0.18))
+        if not wheat:
+            out.append(petals((0, 0, 0), 4 if low else 6, 0.62 * k, 0.018 * k, b * 0.95, b * 1.1, 0.0, 0.10, dirs=[w * 0.55 + d for w in ways[:4 if low else 6]], roots=roots[:4 if low else 6], round_=8, cup=0, seg=1, across=1, r0=0, rng=rng, vein=0))
+    return out
+
+
+def tuft(rng, kind, n=9, h=1.12, wide=0.58):
+    """A handful of stalks as they stand in the field. It ripples with the wind."""
+    a = rng.random(n) * 6.283
+    q = np.sqrt((np.arange(n) + 0.4) / n) * wide
+    feet = np.stack([np.cos(np.arange(n) * 2.4) * q, np.sin(np.arange(n) * 2.4) * q, 0 * q - 0.05], 1)
+    lean = np.stack([np.cos(a), np.sin(a), 0 * a], 1) * rng.uniform(0.04, 0.16, n)[:, None]
+    hs = h * rng.uniform(0.82, 1.12, n)
+    ways = lean + C(0, 0, 1)
+    ways /= np.linalg.norm(ways, axis=1, keepdims=True)
+    col = STRAW if kind == 'wheat' else BARLEY * 1.15
+    out = [petals((0, 0, 0), n, 1.0, 0.042, col * 0.42, col, 0.0, 0.10, dirs=ways * hs[:, None], roots=feet, round_=30, cup=0, seg=2, across=1, r0=0, vein=0)]
+    # The petals above are all as long as one another: stretch each to its own height.
+    o = out[0]
+    V = np.array([v.co for v in o.data.vertices])
+    per = len(V) // n
+    for i in range(n):
+        s = slice(i * per, (i + 1) * per)
+        V[s] = feet[i] + (V[s] - feet[i]) * hs[i]
+    o.data.vertices.foreach_set('co', V.ravel())
+    tops = feet + ways * hs[:, None] * 0.97
+    out += ears(rng, tops, ways + lean * 1.5, kind, 1.12, True)
+    out.append(petals((0, 0, 0), 5, 0.62, 0.055, col * 0.4, col * 0.85, 1.15, 1.6, rng=rng, round_=2, cup=0.2, seg=2, across=1, r0=0.06, vein=0))
+    return out
+
+
+def stubble(rng, n=9, wide=0.36):
+    """What the Scythe leaves."""
+    q = np.sqrt((np.arange(n) + 0.4) / n) * wide
+    feet = np.stack([np.cos(np.arange(n) * 2.4) * q, np.sin(np.arange(n) * 2.4) * q, 0 * q - 0.03], 1)
+    ways = np.concatenate([rng.normal(0, 0.18, (n, 2)), np.ones((n, 1))], 1)
+    return [petals((0, 0, 0), n, 0.24, 0.062, STRAW * 0.45, STRAW * 1.05, 0.0, 0.05, dirs=ways, roots=feet, round_=40, cup=0, seg=1, across=1, r0=0, rng=rng, vein=0)]
+
+
+def strawmat(tone=STRAW):
+    """Pressed straw: short lines every which way."""
+    key = f'straw{tone[0]:.2f}'
+    if key in M._cache:
+        return M._cache[key]
+    m = M.vcol(0.8, 0.0, 30.0, key)
+    M._cache[key] = m
+    return m
+
+
+def strawed(o, tone=STRAW, scale=(3, 3, 26), dark=0.35, seed=0):
+    v = np.array([q.co for q in o.data.vertices])
+    n = 0.5 + 0.9 * vnoise(v * C(*scale), 1.0, seed) + 0.35 * vnoise(v * 2.0, 1.0, seed + 3)
+    set_cols(o.data, np.clip(tone[None] * (dark + (1.25 - dark) * np.clip(n, 0, 1.15))[:, None], 0, 1))
+    return o
+
+
+def sheaf(rng, kind='wheat', h=2.9, k=1.0, small=False):
+    """A shock of grain: bound at the waist, a skirt of stalks below, a crown of ears above. Stands where a trunk would."""
+    z0 = h * 0.46
+    col = STRAW if kind == 'wheat' else BARLEY * 1.2
+    core = lathe('straw', (0, 0, -0.1), (0, 0, 1), [(0, 0.62 * k), (z0 * 0.5, 0.44 * k), (z0, 0.30 * k), (z0 * 1.35, 0.42 * k), (h * 0.80, 0.66 * k), (h * 0.84, 0.0)], strawmat(), 26)
+    core = kit_sub(core)
+    out = [strawed(core, col, (9, 9, 0.6), 0.25)]
+    n = 26 if small else 44
+    th = np.arange(n) * 2.39996
+    skirt = [(math.cos(a), math.sin(a), -1.9 + 0.5 * rng.random()) for a in th]
+    out.append(petals((0, 0, 0), n, z0 * 1.02, 0.13 * k, col * 1.0, col * 0.55, 0.0, -0.10, dirs=skirt, roots=[C(math.cos(a), math.sin(a), 0) * 0.27 * k + C(0, 0, z0) for a in th], round_=20, cup=0.3, seg=2, across=2, r0=0, rng=rng, vein=0.25))
+    m = 20 if small else 34
+    q = np.sqrt((np.arange(m) + 0.5) / m)
+    th = np.arange(m) * 2.39996
+    ways = np.stack([np.cos(th) * q * 0.75, np.sin(th) * q * 0.75, np.ones(m)], 1)
+    roots = np.stack([np.cos(th) * q * 0.26 * k, np.sin(th) * q * 0.26 * k, np.full(m, z0)], 1)
+    L = h * 0.42
+    tops = roots + ways * L / np.linalg.norm(ways, axis=1, keepdims=True)
+    out.append(petals((0, 0, 0), m, L, 0.10 * k, col * 0.7, col * 1.1, 0, 0.0, dirs=ways, roots=roots, round_=30, cup=0.3, seg=1, across=2, r0=0, rng=rng, vein=0.2))
+    droop = ways * C(1.7, 1.7, 0.7)
+    out += ears(rng, tops, droop, kind, 1.75 * k)
+    band = tube('band', [(math.cos(a) * 0.335 * k, math.sin(a) * 0.335 * k, z0 + 0.03 * math.sin(a * 2)) for a in np.linspace(0, 6.283, 17)[:-1]], 0.085 * k, strawmat(), 8, cyclic=True, flat=0.7)
+    out.append(strawed(band, C(0.62, 0.30, 0.07), (20, 20, 20), 0.4))
+    if not small:
+        for i in range(3):  # poppies someone tucked in
+            a = 0.6 + i * 1.1
+            d = C(math.cos(a), math.sin(a), 0)
+            out += bloomlet(d * 0.46 * k + C(0, 0, z0 + 0.18 + 0.1 * (i % 2)), 0.36, d + C(0, 0, 0.7), 'poppy', rng)
+    return out
+
+
+def kit_sub(o):
+    m = o.modifiers.new('s', 'SUBSURF')
+    m.levels = m.render_levels = 2
+    kit._apply(o)
+    return o
+
+
+def bloomlet(c, k, up, kind, rng, seg=3):
+    """A poppy or a cornflower."""
+    c, up = C(*c), unit_(C(*up))
+    if kind == 'poppy':
+        o = lathe('eye', c + up * 0.02 * k, up, [(-0.02, k * 0.24), (k * 0.20, k * 0.20), (k * 0.28, 0)], M.vcol(0.6, 0.2, 30.0, 'stalk'), 8)
+        set_cols(o.data, np.tile(C(0.030, 0.016, 0.030), (len(o.data.vertices), 1)))
+        return [petals(c, 4, k, 1.35 * k, POPPY * 0.35, POPPY, 0.55, 0.60, up=up, rng=rng, round_=5, cup=0.35, ruffle=0.05, seg=seg, across=4, r0=0.06 * k, vein=0.06, edge=C(1, 0.16, 0.05)), o]
+    out = [petals(c, 9, k, 0.55 * k, CORNFLOWER * 0.6, CORNFLOWER, 0.45, 0.5, up=up, rng=rng, round_=8, cup=0.3, ruffle=0.06, seg=2, across=2, r0=0.1 * k, vein=0.1, edge=C(0.30, 0.42, 1.0)),
+           petals(c, 7, 0.5 * k, 0.22 * k, C(0.20, 0.03, 0.45), C(0.42, 0.12, 0.80), 1.0, 0.4, up=up, rng=rng, round_=5, seg=1, across=2, r0=0.04 * k, vein=0)]
+    return out
+
+
+def wildflowers(rng, kind):
+    """A clump at the edge of the field."""
+    out = [petals((0, 0, -0.02), 9, 0.62, 0.10, STEM * 0.8, STEM * 1.9, 1.0, 1.1, rng=rng, round_=1.6, seg=3, across=2, r0=0.03)]
+    for i in range(5):
+        a, d = i * 2.4 + rng.random(), 0.10 + 0.075 * i
+        w = C(math.cos(a), math.sin(a), 0)
+        top = w * d * 1.8 + C(0, 0, 0.62 + 0.40 * rng.random())
+        out.append(stalk([w * d * 0.4, w * d * 0.9 + C(0, 0, top[2] * 0.6), top], 0.016, sides=4))
+        out += bloomlet(top, 0.19 + 0.06 * rng.random(), w * 0.45 + C(0, 0, 1), kind, rng, 2)
+    return out
+
+
+def grainfield(rng, kind, n=210, w=9.0, d=5.0, h=1.35):
+    """A block of the great fields all round: a carpet of ears over a dark floor. Seen from afar."""
+    V, F = [], []
+    nx, ny = 22, 12
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            x, y = (i / nx - 0.5) * w, (j / ny - 0.5) * d
+            edge = min(1, 5 * min(i / nx, 1 - i / nx, j / ny, 1 - j / ny))
+            V.append((x + rng.normal(0, 0.05), y + rng.normal(0, 0.05), h * (0.72 * edge ** 0.4 + 0.10 * rng.random() + 0.05 * math.sin(x * 2 + y)) - 0.05))
+    F = [[j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i] for j in range(ny) for i in range(nx)]
+    col = WHEAT if kind == 'wheat' else BARLEY
+    top = mesh_obj('straw', np.array(V), F, strawmat())
+    strawed(top, col * 0.9, (9, 9, 2), 0.25)
+    v = np.array([q.co for q in top.data.vertices])
+    shade = 0.16 + 0.84 * np.clip(v[:, 2] / h - 0.25, 0, 0.5)[:, None] * 2  # dark down between the stalks
+    cols = np.clip((col * 0.9)[None] * (0.55 + 0.6 * vnoise(v * C(6, 6, 1), 1.0, 3))[:, None] * shade, 0, 1)
+    set_cols(top.data, cols)
+    out = [top]
+    P = C(1, 1, 0) * (rng.random((n, 3)) - 0.5) * C(w * 0.97, d * 0.95, 0) + C(0, 0, h * 0.62)
+    ways = np.concatenate([rng.normal(0.18, 0.16, (n, 1)), rng.normal(0, 0.16, (n, 1)), np.ones((n, 1))], 1)
+    out += ears(rng, P, ways, kind, 1.5, True)
+    m, k = 120, 50
+    rim = lambda a, b, off: np.concatenate([np.stack([np.linspace(-0.5, 0.5, a) * w + rng.normal(0, 0.04, a), s * (d * 0.49 + off) + rng.normal(0, 0.07, a), np.zeros(a)], 1) for s in (-1, 1)] + [np.stack([s * (w * 0.49 + off) + rng.normal(0, 0.07, b), np.linspace(-0.5, 0.5, b) * d, np.zeros(b)], 1) for s in (-1, 1)])
+    e = rim(m, 66, 0.06)
+    out.append(petals((0, 0, 0), len(e), h * 0.95, 0.075, col * 0.30, col * 1.5, 0, 0.05, dirs=[(rng.normal(0, 0.09), rng.normal(0, 0.09), 1) for _ in e], roots=e, round_=30, seg=1, across=1, r0=0, rng=rng, vein=0))
+    e = rim(k, 26, 0.10) + C(0, 0, h * 0.80) + rng.normal(0, 1, (2 * k + 52, 3)) * C(0, 0, 0.09)
+    out += ears(rng, e, np.stack([rng.normal(0, 0.2, len(e)), e[:, 1] * 0.08, np.ones(len(e))], 1), kind, 1.35, True)
+    return out
+
+
+def squarebales(rng):
+    """Three small bales end to end, where a log would lie."""
+    out = []
+    for i in range(3):
+        s = Sculpt()
+        x = (i - 1) * 1.21
+        s.ell((x, 0.03 * (i % 2), 0.40), (0.62, 0.50, 0.44), k=0.02)
+        o = s.mesh('straw', 0.05, strawmat())
+        v = np.array([q.co for q in o.data.vertices])
+        c = C(x, 0.03 * (i % 2), 0.40)
+        q = (v - c) / C(0.62, 0.50, 0.44)
+        box = q / np.maximum(np.abs(q).max(1, keepdims=True), 1e-6)  # blown up into a box with soft edges
+        v = c + (box * 0.80 + q * 0.17) * C(0.60, 0.50, 0.43) + 0.014 * np.stack([vnoise(v * 9, 1.0, 5 + j) - 0.5 for j in range(3)], 1) * 2
+        o.data.vertices.foreach_set('co', v.ravel())
+        out.append(strawed(o, STRAW * C(1.0, 0.96, 0.9), (3, 20, 20), 0.35, i))
+        for dx in (-0.22, 0.22):
+            r = [(x + dx, sy * 0.515 + 0.03 * (i % 2), 0.40 + sz * 0.445) for sy, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            tw = tube('twine', [C(*r[j]) * (1 - t) + C(*r[(j + 1) % 4]) * t for j in range(4) for t in (0, 0.5)], 0.022, strawmat(), 4, cyclic=True, up=(1, 0, 0))
+            out.append(strawed(tw, C(0.10, 0.22, 0.42), (1, 1, 1), 0.8))
+    n = 40
+    e = np.stack([rng.uniform(-1.8, 1.8, n), rng.choice([-1, 1], n) * rng.uniform(0.44, 0.52, n), rng.uniform(0.05, 0.85, n)], 1)
+    out.append(petals((0, 0, 0), n, 0.26, 0.035, STRAW * 0.8, STRAW * 1.3, 0, 0.6, dirs=[(rng.normal(0, 0.6), p[1] * 2, rng.normal(0.1, 0.5)) for p in e], roots=e, round_=20, seg=1, across=1, r0=0, rng=rng, vein=0))
+    return out
+
+
+def roundbale(rng, res=0.045):
+    """A round bale on its side, axle along Y, centred on the origin, radius one."""
+    s = lathe('straw', (0, -0.62, 0), (0, 1, 0), [(0.0, 0.0), (0.0, 0.55), (0.0, 0.93), (0.045, 1.0), (0.62, 1.012), (1.195, 1.0), (1.24, 0.93), (1.24, 0.55), (1.24, 0.0)], strawmat(), 72)
+    s = kit_sub(s)
+    v = np.array([q.co for q in s.data.vertices])
+    r = np.hypot(v[:, 0], v[:, 2])
+    a = np.arctan2(v[:, 2], v[:, 0])
+    side = np.abs(v[:, 1]) > 0.58
+    spiral = 0.5 + 0.5 * np.sin((r - a / 6.283 * 0.13) / 0.13 * 6.283)
+    v[:, 1] += np.sign(v[:, 1]) * side * (spiral - 0.5) * 0.045
+    rim = ~side
+    v[rim] *= (1 + 0.022 * vnoise(np.stack([a[rim] * 9, v[rim][:, 1] * 1.2, 0 * a[rim]], 1), 1.0, 4))[:, None] * C(1, 0, 1) + C(0, 1, 0)
+    s.data.vertices.foreach_set('co', v.ravel())
+    strawed(s, STRAW * C(1.05, 1.0, 0.9), (2.2, 26, 2.2), 0.35)
+    out = [s]
+    for y in (-0.36, 0.0, 0.36):
+        tw = tube('twine', [(math.cos(t) * 1.018, y, math.sin(t) * 1.018) for t in np.linspace(0, 6.283, 33)[:-1]], 0.020, strawmat(), 4, cyclic=True, up=(0, 1, 0))
+        out.append(strawed(tw, C(0.12, 0.26, 0.46), (1, 1, 1), 0.8))
+    n = 46
+    t = rng.random(n) * 6.283
+    e = np.stack([np.cos(t) * 1.0, rng.uniform(-0.6, 0.6, n), np.sin(t) * 1.0], 1)
+    out.append(petals((0, 0, 0), n, 0.24, 0.035, STRAW * 0.8, STRAW * 1.3, 0, 0.4, dirs=[(-math.sin(q) + 0.5 * math.cos(q), rng.normal(0, 0.4), math.cos(q) + 0.5 * math.sin(q)) for q in t], roots=e, round_=20, seg=1, across=1, r0=0, rng=rng, vein=0))
+    return out
+
+
+def scarecrow(rng, hat=False):
+    """At the edge of the field, arms out. Someone has taken its hat."""
+    wood = M.wood((0.30, 0.20, 0.12))
+    out = [tube('post', [(0, 0, -0.2), (0.02, 0, 1.5), (0, 0, 2.9)], 0.085, wood, 8), tube('post', [(0, -1.35, 2.25), (0, 0, 2.31), (0, 1.35, 2.22)], 0.065, wood, 7, up=(1, 0, 0))]
+    cloth = Sculpt().ell((0, 0, 1.85), (0.27, 0.42, 0.62), k=0.05).cap((0, 0.25, 2.24), (0, 1.12, 2.14), 0.19, 0.17, 0.08).cap((0, -0.25, 2.24), (0, -1.12, 2.14), 0.19, 0.17, 0.08).cap((0, 0, 1.55), (0.03, 0, 1.15), 0.34, 0.42, 0.10)
+    o = cloth.mesh('cloth', 0.05, strawmat(), noise=lambda P: 0.022 * vnoise(P * 5, 1.0, 7))
+    v = np.array([q.co for q in o.data.vertices])
+    plaid = np.where((np.sin(v[:, 2] * 17) > 0.55) | (np.sin(v[:, 1] * 17) > 0.55), 0.45, 1.0)
+    set_cols(o.data, np.clip(C(0.56, 0.055, 0.035)[None] * plaid[:, None] * (0.75 + 0.5 * vnoise(v, 6.0, 2))[:, None], 0, 1))
+    out.append(o)
+    head = Sculpt().ell((0.02, 0, 2.86), (0.31, 0.31, 0.35)).mesh('cloth', 0.045, strawmat(), noise=lambda P: 0.015 * vnoise(P * 7, 1.0, 9))
+    v = np.array([q.co for q in head.data.vertices])
+    dark = np.zeros(len(v))
+    for y in (0.12, -0.12):
+        dark = np.maximum(dark, (np.hypot(v[:, 1] - y, v[:, 2] - 2.92) < 0.055) * (v[:, 0] > 0))
+    dark = np.maximum(dark, (np.abs(v[:, 2] - 2.74 - 0.9 * v[:, 1] ** 2) < 0.022) * (np.abs(v[:, 1]) < 0.18) * (v[:, 0] > 0))
+    set_cols(head.data, np.clip(C(0.62, 0.45, 0.24)[None] * (0.7 + 0.5 * vnoise(v, 9.0, 3))[:, None] * (1 - 0.92 * dark)[:, None], 0, 1))
+    out.append(head)
+    for root, d, n in (((0, 1.12, 2.14), (0, 1, -0.3), 12), ((0, -1.12, 2.14), (0, -1, -0.3), 12), ((0, 0, 1.0), (0, 0, -1), 22), ((0, 0, 3.12), (0, 0, 1), 16)):
+        out.append(petals((0, 0, 0), n, 0.42, 0.05, STRAW * 0.8, STRAW * 1.25, 0, 0.5, dirs=[C(*d) + rng.normal(0, 0.42, 3) for _ in range(n)], roots=[C(*root) + rng.normal(0, 0.10, 3) for _ in range(n)], round_=20, seg=2, across=1, r0=0, rng=rng, vein=0))
+    return out
+
+
+def fence(rng):
+    """A stretch of an old field fence, four units long."""
+    wood = M.wood((0.33, 0.245, 0.165))
+    out = []
+    for x in (-1.9, 0.0, 1.9):
+        out.append(tube('post', [(x, 0, -0.2), (x + rng.normal(0, 0.04), rng.normal(0, 0.03), 1.25)], 0.10, wood, 7, taper=[1.05, 0.9]))
+    for z in (0.50, 0.98):
+        out.append(tube('rail', [(-2.15, 0.09, z + rng.normal(0, 0.05)), (0, 0.10, z), (2.15, 0.09, z + rng.normal(0, 0.05))], 0.065, wood, 6, flat=0.55, up=(0, 1, 0)))
     return out

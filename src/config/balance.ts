@@ -45,6 +45,7 @@ export interface BulletWeaponStats extends BaseWeaponStats {
   startlePx?: number; // firing it shakes whatever hangs from the ceiling loose, this far around
   recoilPx?: number; // firing it throws the kiwi back this far
   freeze?: { hits: number; ms: number }; // this many hits in quick succession, and it stands there like a block of ice
+  mows?: boolean; // cuts standing grain
   crack?: boolean; // goes straight through shells and spines
   dizzyMs?: number; // whoever is light enough goes round and round for this long
   rehitMs?: number; // hits the same one again and again, this often
@@ -72,6 +73,8 @@ export interface MortarWeaponStats extends BaseWeaponStats {
   cloud?: { ms: number; everyMs: number; damage: number; slowMul: number; look?: 'spores' | 'lava' };
   /** Bursts again on the same spot (Pocket Geyser). */
   again?: { times: number; everyMs: number };
+  /** Whoever it catches falls asleep for this long (bosses only nod). */
+  sleepMs?: number;
   /** Whoever it catches goes up in the air, and lands this far off, dazed. */
   toss?: { px: number; ms: number; dazeMs: number };
   /** While it stands there, lightning goes from it to one predator after another (Storm Buoy). */
@@ -86,7 +89,7 @@ export interface MortarWeaponStats extends BaseWeaponStats {
   bloom?: { growTo: number; ms: number };
 }
 
-export type MortarLook = 'lantern' | 'pot' | 'vortex' | 'lavaball' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower' | 'bigsnowball';
+export type MortarLook = 'lantern' | 'pot' | 'vortex' | 'lavaball' | 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower' | 'poppy' | 'bigsnowball';
 
 /** Flies out, then back to the kiwi, passing through enemies (each can be hit once per pass). */
 export interface BoomerangWeaponStats extends BaseWeaponStats {
@@ -654,6 +657,57 @@ export const WEAPONS = {
     look: 'sunflower',
     bloom: { growTo: 4, ms: 560 }, // about as wide as the blast
   },
+  /** Summer Fields, slot 1. */
+  popper: {
+    kind: 'bullet',
+    name: 'Grain Popper',
+    short: 'Popper',
+    texture: 'grain',
+    fireIntervalMs: 150,
+    bulletSpeed: 720,
+    rangePx: 470,
+    damage: 9,
+    pellets: 1,
+    spreadDeg: 7,
+    knockback: 0,
+    stunMs: 0,
+    hitRadius: 7,
+    splashRadius: 46, // goes pop
+    splashMul: 0.45,
+  },
+  /** Summer Fields, slot 2. */
+  scythe: {
+    kind: 'bullet',
+    name: 'Scythe',
+    short: 'Scythe',
+    texture: 'scythe',
+    fireIntervalMs: 620,
+    bulletSpeed: 620,
+    rangePx: 175,
+    damage: 32,
+    pellets: 1,
+    spreadDeg: 0,
+    knockback: 230,
+    stunMs: 260,
+    pierce: 99,
+    hitRadius: 42,
+    mows: true,
+  },
+  /** Summer Fields, slot 3. */
+  poppyBomb: {
+    kind: 'mortar',
+    name: 'Poppy Bomb',
+    short: 'Poppy',
+    fireIntervalMs: 2100,
+    minRangePx: 80,
+    rangePx: 540,
+    flightMs: 460,
+    damage: 40,
+    blastRadius: 128,
+    look: 'poppy',
+    bloom: { growTo: 4.2, ms: 620 },
+    sleepMs: 2600,
+  },
 } as const satisfies Record<string, WeaponStats>;
 
 /** Crate weapons: 15 s in a temporary slot 4. */
@@ -703,7 +757,7 @@ export const OBSTACLES = {
   spawnClearRadius: 200, // keep the spawn point free
 };
 
-export type EnemyKind = 'rat' | 'cat' | 'possum' | 'dog' | 'boar' | 'stoat' | 'matriarch' | 'hedgehog' | 'bighog' | 'stag' | 'whitepossum' | 'goat' | 'ferret' | 'wallaby' | 'skitter' | 'spider' | 'centipede' | 'leech' | 'lizard' | 'basilisk' | 'croc' | 'rattler' | 'viper' | 'scorpion' | 'cobra' | 'salamander' | 'beetle' | 'toad' | 'dartfrog' | 'eel' | 'otter' | 'hare' | 'tahr' | 'crab' | 'octopus' | 'jellyfish' | 'wasp' | 'weasel' | 'bee' | 'ant' | 'millipede' | 'hornet';
+export type EnemyKind = 'rat' | 'cat' | 'possum' | 'dog' | 'boar' | 'stoat' | 'matriarch' | 'hedgehog' | 'bighog' | 'stag' | 'whitepossum' | 'goat' | 'ferret' | 'wallaby' | 'skitter' | 'spider' | 'centipede' | 'leech' | 'lizard' | 'basilisk' | 'croc' | 'rattler' | 'viper' | 'scorpion' | 'cobra' | 'salamander' | 'beetle' | 'toad' | 'dartfrog' | 'eel' | 'otter' | 'hare' | 'tahr' | 'crab' | 'octopus' | 'jellyfish' | 'wasp' | 'weasel' | 'bee' | 'ant' | 'millipede' | 'hornet' | 'grasshopper' | 'ladybird' | 'sandlizard' | 'cornsnake' | 'pheasant';
 
 export interface EnemyStats {
   kind: EnemyKind;
@@ -1167,6 +1221,61 @@ export const ENEMIES: Record<EnemyKind, EnemyStats> = {
     contactDamage: 10, // its fly-by hits harder: see HORNET.flybyDamage
     contactIntervalMs: 900,
     score: 800,
+    knockbackTaken: 0,
+  },
+  grasshopper: {
+    kind: 'grasshopper',
+    name: 'Grasshopper',
+    maxHealth: 20,
+    speed: 150,
+    radius: 12,
+    contactDamage: 5, // landing on the kiwi hurts more: see GRASSHOPPER.landDamage
+    contactIntervalMs: 700,
+    score: 15,
+    knockbackTaken: 1,
+  },
+  ladybird: {
+    kind: 'ladybird',
+    name: 'Toxic Ladybird',
+    maxHealth: 58,
+    speed: 88,
+    radius: 18,
+    contactDamage: 8,
+    contactIntervalMs: 800,
+    score: 40,
+    knockbackTaken: 0.4,
+  },
+  sandlizard: {
+    kind: 'sandlizard',
+    name: 'Sand Lizard',
+    maxHealth: 46,
+    speed: 205,
+    radius: 14,
+    contactDamage: 6, // the bite is worse: see SANDLIZARD.biteDamage
+    contactIntervalMs: 750,
+    score: 35,
+    knockbackTaken: 0.8,
+  },
+  cornsnake: {
+    kind: 'cornsnake',
+    name: 'Corn Snake',
+    maxHealth: 62,
+    speed: 122,
+    radius: 14,
+    contactDamage: 7,
+    contactIntervalMs: 800,
+    score: 40,
+    knockbackTaken: 0.55,
+  },
+  pheasant: {
+    kind: 'pheasant',
+    name: 'Great Pheasant',
+    maxHealth: 500, // like the other bosses at the end of the road
+    speed: 128,
+    radius: 34,
+    contactDamage: 11, // a peck on the run is worse: see PHEASANT.rushDamage
+    contactIntervalMs: 900,
+    score: 1000,
     knockbackTaken: 0,
   },
   boar: {
@@ -1903,6 +2012,123 @@ export const HORNET = {
   dazeTaken: 0.35,
 };
 
+/** Summer Fields: rubs its legs, then comes down right where the kiwi stood. */
+export const GRASSHOPPER = {
+  hopMs: 230,
+  hopPx: 66,
+  sitMs: [160, 400] as [number, number],
+  leapRange: 430,
+  leapWaitMs: 460, // the "!": from here on it knows where it will land
+  leapMs: 640,
+  leapHigh: 3.6,
+  landRadius: 46,
+  landDamage: 8,
+  restMs: 900, // folded up in a heap: now!
+  againMs: [1500, 3000] as [number, number],
+};
+
+/** Summer Fields: hard on top, soft underneath. Takes off, and what it drops on the way burns the grass. */
+export const LADYBIRD = {
+  flyRange: 340,
+  openMs: 620,
+  flySpeed: 330,
+  flyPastPx: 150,
+  flyMaxPx: 520,
+  dropEveryPx: 88,
+  poolPx: 40,
+  poolMs: 3600,
+  poolDamage: 4,
+  poolEveryMs: 550,
+  shell: 0.25, // damage that gets through while its wings are shut
+  bareMul: 1.4, // and while they are open
+  restMs: 1700,
+  againMs: 2400,
+};
+
+/** Summer Fields: runs, stops dead, runs. Badly hurt, it leaves its tail behind and is off. */
+export const SANDLIZARD = {
+  dashMs: [420, 760] as [number, number],
+  freezeMs: [200, 420] as [number, number],
+  biteRange: 205,
+  biteWarnMs: 440,
+  biteSpeed: 560,
+  bitePastPx: 55,
+  biteDamage: 12,
+  tiredMs: 850,
+  againMs: 1300,
+  shedAt: 0.45, // of its health
+  fleeMs: 900,
+  fleeMul: 1.9,
+  tailMs: 2600, // the tail goes on wriggling
+  bareMul: 1.25, // lighter without it
+};
+
+/** Summer Fields: winds through the grain, shoots out, and wraps itself round the kiwi. */
+export const CORNSNAKE = {
+  slitherMs: 520,
+  slither: 0.62,
+  lungeRange: 235,
+  coilMs: 600,
+  lungeSpeed: 590,
+  lungePastPx: 60,
+  lungeMaxPx: 320,
+  lungeDamage: 8,
+  holdMs: 2000,
+  holdMul: 0.22,
+  squeezeMs: 620,
+  squeezeDamage: 4,
+  thrownMs: 1500, // the kiwi dodged out of it: dazed
+  tiredMs: 1000,
+  againMs: 1700,
+};
+
+export type PheasantAttack = 'rush' | 'fan' | 'pounce' | 'crow';
+
+/** The Great Pheasant, boss of the Summer Fields. */
+export const PHEASANT = {
+  roamMs: 1250,
+  windupMs: { rush: 720, fan: 700, pounce: 480, crow: 700 } satisfies Record<PheasantAttack, number>,
+  actCapMs: { rush: 2900, fan: 2600, pounce: 8000, crow: 150 } satisfies Record<PheasantAttack, number>,
+  recoverMs: { rush: 750, fan: 600, pounce: 700, crow: 500 } satisfies Record<PheasantAttack, number>,
+  summonAttack: 'crow' as PheasantAttack,
+  summonCooldownMs: 9500,
+  enrageAt: 0.4,
+  enrageWindupMul: 0.7,
+  enrageRecoverMul: 0.7,
+  enrageSpeedMul: 1.22,
+
+  // Rush: head down, legs going like a sewing machine. It can only turn so fast, and trips over whatever it runs into.
+  rushSpeed: 395,
+  rushTurnDeg: 95, // per second
+  rushDamage: 18,
+  crashMs: 1900,
+  // Fan: rings of tail feathers, with ways through. The ways move round from one ring to the next.
+  fanRings: 3,
+  enrageFanRings: 4,
+  fanEveryMs: 620,
+  fanFeathers: 26,
+  fanGaps: 3,
+  fanGapFeathers: 3, // how many are missing in each
+  featherSpeed: 255,
+  featherRange: 620,
+  featherDamage: 9,
+  // Pounce: flutters up and comes down claws first. After the last one it is out of breath.
+  pounces: 2,
+  enragePounces: 3,
+  flutterMs: 1050,
+  fallMs: 190,
+  pounceMaxPx: 560,
+  pounceRadius: 98,
+  pounceDamage: 18,
+  windedMs: 2400,
+  windedDamageMul: 1.5,
+  // Crow: every grasshopper in the field knows that voice.
+  crowCount: 3,
+  enrageCrowCount: 5,
+  maxHoppersForCrow: 5,
+  dazeTaken: 0.35,
+};
+
 export type StagAttack = 'rush' | 'gale' | 'bellow';
 
 /** The Stag, boss of the Autumn Forest. */
@@ -2168,6 +2394,27 @@ export const MEADOW = {
   apartPx: 230,
 };
 
+/** Summer Fields: ripe grain to wade through or to mow, and round bales only waiting for a push. */
+export const FIELDS = {
+  patches: 10,
+  minRadius: 78,
+  maxRadius: 148,
+  tuftPx: 25, // from one tuft to the next
+  wadePx: 21, // this close to a standing tuft one is in the grain
+  speedMul: 0.66,
+  callPerTuft: 0.4, // what mowing one adds to the Kiwi Call
+  regrowMs: 19000,
+  sproutMs: 1400,
+  bales: 8,
+  baleRadius: 25,
+  baleSpeed: 520,
+  baleMs: 1700, // rolls this long, slower and slower
+  baleDamage: 48,
+  baleDazeMs: 1300,
+  newBaleMs: 14000,
+  apartPx: 330,
+};
+
 /** Rocks from above: shared by the volcano, the caves and their bosses. */
 export interface RockConfig {
   everyMs: [number, number];
@@ -2348,11 +2595,20 @@ export const MEADOW_MIX: EnemyMixEntry[] = [
   { kind: 'millipede', fromWave: 8, weight: 3, weightPerWave: 0.4, hint: 'The Meadow Centipede rolls up and bounces about. Wait until it lies on its back!' },
 ];
 
+/** Summer Fields (waves 11-15): what jumps, flies and winds through the grain. */
+export const FIELDS_MIX: EnemyMixEntry[] = [
+  { kind: 'rat', fromWave: 11, weight: 3, weightPerWave: 0 },
+  { kind: 'grasshopper', fromWave: 11, weight: 4.6, weightPerWave: 0.1, hint: 'Grasshoppers come down right where you stand. Leave the circle, then hit them while they rest!' },
+  { kind: 'sandlizard', fromWave: 12, weight: 2.8, weightPerWave: 0.3, hint: 'Sand Lizards stop, look, and bite. Badly hurt they leave their tail behind and run: finish them quickly!' },
+  { kind: 'ladybird', fromWave: 13, weight: 2.5, weightPerWave: 0.3, hint: 'The Toxic Ladybird is hard as a helmet until its wings open. Keep out of the green puddles!' },
+  { kind: 'cornsnake', fromWave: 14, weight: 3, weightPerWave: 0.3, hint: 'A Corn Snake wraps itself round you. Dodge to throw it off!' },
+];
+
 /** Enemies that arrive in packs rather than alone. */
-export const PACK_KINDS: EnemyKind[] = ['rat', 'stoat', 'skitter', 'leech', 'dartfrog', 'jellyfish', 'wasp', 'bee', 'ant'];
+export const PACK_KINDS: EnemyKind[] = ['rat', 'stoat', 'skitter', 'leech', 'dartfrog', 'jellyfish', 'wasp', 'bee', 'ant', 'grasshopper'];
 
 /** No more than this many of these at once: each takes some watching. */
-export const MOST_AT_ONCE: Partial<Record<EnemyKind, number>> = { spider: 4, centipede: 3, lizard: 5, basilisk: 5, viper: 4, scorpion: 4, salamander: 3, beetle: 4, toad: 4, eel: 3, otter: 4, hare: 6, tahr: 3, crab: 4, octopus: 3, jellyfish: 9, wasp: 9, weasel: 4, bee: 9, ant: 9, millipede: 4 };
+export const MOST_AT_ONCE: Partial<Record<EnemyKind, number>> = { spider: 4, centipede: 3, lizard: 5, basilisk: 5, viper: 4, scorpion: 4, salamander: 3, beetle: 4, toad: 4, eel: 3, otter: 4, hare: 6, tahr: 3, crab: 4, octopus: 3, jellyfish: 9, wasp: 9, weasel: 4, bee: 9, ant: 9, millipede: 4, grasshopper: 8, ladybird: 4, sandlizard: 5, cornsnake: 4 };
 
 export const SPAWNER = {
   /** Minions a boss calls in get this share of the wave's extra health (0.5: x2 instead of x3 at wave 15). */
@@ -2414,7 +2670,7 @@ export const GOALS = {
   nest: {
     eggs: 3,
     seconds: 65,
-    raiders: ['rat', 'stoat', 'hedgehog', 'skitter', 'lizard', 'hare', 'crab', 'weasel', 'ant'] as EnemyKind[], // the others keep the kiwi busy
+    raiders: ['rat', 'stoat', 'hedgehog', 'skitter', 'lizard', 'hare', 'crab', 'weasel', 'ant', 'sandlizard'] as EnemyKind[], // the others keep the kiwi busy
     maxRaiders: 4, // after the eggs at the same time; Difficulty.goalNeed scales it
     othersShare: 0.4, // cats, dogs and possums: never more of the crowd than this, so thieves keep coming
     thiefSpeed: 80, // px/s at most, whoever it is: an egg is heavy

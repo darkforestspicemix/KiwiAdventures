@@ -1,7 +1,7 @@
 import { gentleMix } from '../systems/crawlers';
-import { AUTUMN_MIX, BUSH_MIX, MEADOW_MIX, CAVES_MIX, COAST_MIX, DESERT_MIX, FIORD_MIX, GEYSER_MIX, SWAMP_MIX, VOLCANO_MIX, WAVES, WEAPONS, WINTER_MIX, type BulletWeaponStats, type EnemyKind, type EnemyMixEntry, type MortarWeaponStats } from './balance';
+import { AUTUMN_MIX, BUSH_MIX, FIELDS_MIX, MEADOW_MIX, CAVES_MIX, COAST_MIX, DESERT_MIX, FIORD_MIX, GEYSER_MIX, SWAMP_MIX, VOLCANO_MIX, WAVES, WEAPONS, WINTER_MIX, type BulletWeaponStats, type EnemyKind, type EnemyMixEntry, type MortarWeaponStats } from './balance';
 
-export type Biome = 'bush' | 'winter' | 'coast' | 'autumn' | 'caves' | 'volcano' | 'geysers' | 'fiord' | 'swamp' | 'desert' | 'meadow';
+export type Biome = 'bush' | 'winter' | 'coast' | 'autumn' | 'caves' | 'volcano' | 'geysers' | 'fiord' | 'swamp' | 'desert' | 'meadow' | 'fields';
 
 /** One map: five waves ending in a boss. Data only; the game scene reads it. */
 export interface ChapterDef {
@@ -32,9 +32,9 @@ export interface ChapterDef {
  * The worlds. A run goes through one of each stage, drawn in Normal; in the other modes the player picks the way at two portals:
  *   Native Bush → Winter Alps   → The Coast, the Volcano, the Stormy Fiord or the Desert
  *               → Autumn Forest → Glow-worm Caves, the Volcano or the Stormy Fiord
- *               → Geyser Fields → The Coast, Glow-worm Caves, the Volcano or the Desert
- *               → The Swamp     → The Coast, Glow-worm Caves, the Stormy Fiord or the Desert
- *               → Spring Meadow → The Coast, Glow-worm Caves, the Volcano or the Stormy Fiord
+ *               → Geyser Fields → The Coast, Glow-worm Caves, the Volcano, the Desert or the Summer Fields
+ *               → The Swamp     → The Coast, Glow-worm Caves, the Stormy Fiord, the Desert or the Summer Fields
+ *               → Spring Meadow → The Coast, Glow-worm Caves, the Volcano, the Stormy Fiord or the Summer Fields
  */
 export const CHAPTERS: ChapterDef[] = [
   {
@@ -136,7 +136,7 @@ export const CHAPTERS: ChapterDef[] = [
     id: 'geysers',
     name: 'Geyser Fields',
     stage: 1,
-    next: [2, 4, 5, 9],
+    next: [2, 4, 5, 9, 11],
     subtitle: 'Waves 6–10 · geysers like clockwork, and frogs that ride them',
     mapSeed: 5177,
     mainWeapon: WEAPONS.mudPopper,
@@ -168,7 +168,7 @@ export const CHAPTERS: ChapterDef[] = [
     id: 'swamp',
     name: 'The Swamp',
     stage: 1,
-    next: [2, 4, 7, 9],
+    next: [2, 4, 7, 9, 11],
     subtitle: 'Waves 6–10 · deep bog, and everything that lives in it',
     mapSeed: 1913,
     mainWeapon: WEAPONS.blowgun,
@@ -200,7 +200,7 @@ export const CHAPTERS: ChapterDef[] = [
     id: 'meadow',
     name: 'Spring Meadow',
     stage: 1,
-    next: [2, 4, 5, 7],
+    next: [2, 4, 5, 7, 11],
     subtitle: 'Waves 6–10 · giant flowers, and everything that hums in them',
     mapSeed: 3205,
     mainWeapon: WEAPONS.dandelion,
@@ -211,6 +211,22 @@ export const CHAPTERS: ChapterDef[] = [
     mix: MEADOW_MIX,
     bossHint: 'Great Hornet! Keep off the red circles. After its last dive the sting is stuck in the ground: now!',
     mainWeaponHint: 'Seeds drift toward whoever is near',
+  },
+  {
+    id: 'fields',
+    name: 'Summer Fields',
+    stage: 2,
+    next: [],
+    subtitle: 'Waves 11–15 · ripe wheat and barley, and something moving in it',
+    mapSeed: 8081,
+    mainWeapon: WEAPONS.popper,
+    kit: { second: WEAPONS.scythe, heavy: WEAPONS.poppyBomb, hint: 'The Scythe mows grain, and every ear charges the Kiwi Call. Throw the Poppy Bomb: whoever it catches falls asleep' },
+    boss: 'pheasant',
+    biome: 'fields',
+    portalColor: 0xf2b632,
+    mix: FIELDS_MIX,
+    bossHint: 'Great Pheasant! Keep off the red circles. After its last pounce it is out of breath: now!',
+    mainWeaponHint: 'Every grain goes pop and hits its neighbours too',
   },
 ];
 

@@ -562,6 +562,14 @@ def step_meadow(i):
     return mix(0.18, *parts)
 
 
+def step_fields(i):
+    """Stubble: short, dry straws snapping underfoot."""
+    parts = [(0, 0.3, thud(0.09, 145, 78, 0.05, 0.012)), (0, 0.5, air(0.12, [(0, 2400), (0.5, 3900), (1, 2600)], 1.4) * env(int(0.12 * SR), 0.01, 0.07))]
+    for _ in range(12):
+        parts.append((u(0, 0.09), u(0.25, 0.85), air(0.025, u(2200, 6200), 1.2) * env(int(0.025 * SR), 0.0006, u(0.004, 0.013))))
+    return mix(0.17, *parts)
+
+
 def step_winter(i):
     """Dry snow: a creaking crunch of many small grains."""
     n = int(0.2 * SR)
@@ -963,6 +971,104 @@ def warn_millipede(i):
     return mix(0.7, *out, (0.54, 1.0, struck(0.12, [430, 990, 2100], [0.07, 0.04, 0.02], [1, 0.6, 0.4], 0.02, 0.7)))
 
 
+def die_grasshopper(i):
+    """One last chord on the fiddle, and a string goes."""
+    p = u(0.92, 1.1)
+    return mix(0.4, (0, 0.9, rasp(0.16, 3400 * p, 95)), (0.14, 0.7, struck(0.2, [1900 * p, 3100 * p], [0.08, 0.04], [1, 0.5], 0.02, 0.3)), (0.08, 0.4, poof(0.24)))
+
+
+def die_ladybird(i):
+    """A helmet dropped on a stone, and the air going out of it."""
+    p = u(0.93, 1.08)
+    return mix(0.7, (0, 1.0, struck(0.3, [410 * p, 930 * p, 1720 * p], [0.14, 0.08, 0.04], [1, 0.7, 0.4], 0.03, 0.6)), (0.13, 0.5, struck(0.2, [470 * p, 1050 * p], [0.08, 0.05], [1, 0.6], 0.03, 0.6)), (0.08, 0.5, bubbles(0.45, 10, 300, 900)), (0.14, 0.6, poof(0.4)))
+
+
+def die_sandlizard(i):
+    p = u(0.95, 1.12)
+    return mix(0.5, (0, 0.8, voice([(0, 520 * p), (0.25, 760 * p), (1, 260 * p)], [(1500, 500, 1), (3100, 800, 0.6)], 0.3, [(0, 0), (0.08, 1), (0.5, 0.6), (1, 0)], 0.45, 0.7, 0.05)), (0, 0.6, crackle(0.2, 14, 2000, 6000)), (0.12, 0.6, poof(0.3)))
+
+
+def die_cornsnake(i):
+    p = u(0.92, 1.1)
+    return mix(0.7, (0, 1.0, air(0.5, [(0, 4400 * p), (0.3, 5600 * p), (1, 1500 * p)], 1.1, [(0, 0), (0.06, 1), (0.6, 0.5), (1, 0)])), (0.05, 0.5, crackle(0.5, 26, 1800, 5200, 0.2, 0.8)), (0.2, 0.6, poof(0.3)))
+
+
+def rasp(d, f, rate):
+    """A leg drawn over a wing: a comb of clicks in one high voice."""
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    saw = (t * rate) % 1
+    return (np.sin(2 * np.pi * f * t) + 0.6 * np.sin(2 * np.pi * f * 1.503 * t) + 0.3 * R.normal(0, 1, n)) * np.exp(-saw * 7) * curve([(0, 0), (0.15, 0.8), (0.85, 1), (1, 0)], n)
+
+
+def warn_grasshopper(i):
+    """Two strokes, tuning up."""
+    p = u(0.95, 1.06)
+    return mix(0.5, (0, 0.8, rasp(0.16, 3600 * p, 80)), (0.2, 1.0, rasp(0.26, 4100 * p, 105)))
+
+
+def chirp(i):
+    """Off it goes: a spring, and a whirr of wings."""
+    p = u(0.92, 1.1)
+    n = int(0.3 * SR)
+    return mix(0.36, (0, 0.7, struck(0.12, [330 * p, 720 * p], [0.07, 0.04], [1, 0.5], 0.02, 0.5)), (0.02, 0.8, rasp(0.3, 2600 * p, 120) * curve([(0, 1), (1, 0.2)], n)), (0, 0.5, air(0.2, [(0, 900), (0.4, 3000), (1, 1600)], 1.4) * env(int(0.2 * SR), 0.004, 0.12)))
+
+
+def warn_ladybird(i):
+    """Two hard cases click open, and something underneath starts to simmer."""
+    n = int(0.5 * SR)
+    return mix(0.62, (0, 0.9, struck(0.08, [760, 1650, 3000], [0.04, 0.025, 0.012], [1, 0.7, 0.4], 0.03, 0.8)), (0.07, 0.7, struck(0.08, [820, 1780], [0.04, 0.02], [1, 0.6], 0.03, 0.8)), (0.1, 0.7, swarm(0.5, 120, 210, 3) * curve([(0, 0), (1, 1)], n)), (0.05, 0.5, bubbles(0.5, 14, 500, 1500)))
+
+
+def warn_sandlizard(i):
+    return mix(0.42, (0, 0.8, air(0.36, [(0, 2600), (0.5, 4300), (1, 3000)], 1.3, [(0, 0), (0.15, 1), (0.7, 0.8), (1, 0)])), (0, 0.4, growl(0.3, 150, 0.8)))
+
+
+def warn_cornsnake(i):
+    """A hiss among dry stalks."""
+    return mix(0.75, (0, 1.0, air(0.7, [(0, 3400), (0.5, 5800), (1, 4400)], 1.1, [(0, 0), (0.25, 1), (0.8, 0.9), (1, 0)])), (0, 0.6, crackle(0.7, 40, 2200, 6000, 0.1, 0.6)))
+
+
+def flap(i):
+    """Short, round, hard-working wings."""
+    parts = [(0.085 * k, 1.0 - 0.07 * k, mix(0.14, (0, 0.8, air(0.13, [(0, 300), (0.4, 1100), (1, 400)], 2.0, [(0, 0), (0.25, 1), (1, 0)])), (0.01, 0.8, thud(0.09, 170, 75, 0.05, 0.015)))) for k in range(8)]
+    return mix(0.9, *parts)
+
+
+def popShot(i):
+    """A grain of corn in a hot pan."""
+    p = u(0.88, 1.16)
+    return mix(0.16, (0, 1.0, struck(0.08, [720 * p, 1530 * p], [0.03, 0.018], [1, 0.4], 0.01, 0.4)), (0, 0.5, thud(0.08, 420 * p, 190, 0.04, 0.008)), (0.01, 0.35, air(0.06, 4200 * p, 1.2) * env(int(0.06 * SR), 0.001, 0.025)))
+
+
+def scytheSwing(i):
+    """Steel through the air, singing a little."""
+    p = u(0.95, 1.06)
+    ring = struck(0.5, [1870 * p, 3390 * p, 5210 * p], [0.32, 0.2, 0.12], [0.6, 0.4, 0.25], 0.04, 0.2)
+    return mix(0.55, (0, 1.0, air(0.32, [(0, 800), (0.4, 3600 * p), (1, 1100)], 1.3, [(0, 0), (0.35, 1), (1, 0)])), (0.06, 0.14, ring))
+
+
+def mow(i):
+    """Dry stalks, a handful at a time."""
+    return mix(0.32, (0, 0.8, air(0.24, [(0, 1700), (0.3, 4200), (1, 2600)], 1.6) * env(int(0.24 * SR), 0.004, 0.13)), (0, 1.0, crackle(0.28, 44, 2000, 7000)))
+
+
+def baleRoll(i):
+    """Three hundred kilos of straw making up its mind."""
+    d = 1.5
+    n = int(d * SR)
+    turn = 0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(curve([(0, 6), (1, 2.2)], n)) / SR)
+    fade = curve([(0, 0), (0.08, 1), (0.6, 0.6), (1, 0)], n)
+    return mix(d + 0.1, (0, 1.3, lowpass(air(d, 120, 1.8), 420) * turn * fade), (0, 0.6, air(d, [(0, 1500), (1, 800)], 1.8) * turn * fade), (0, 0.6, crackle(d, 110, 1500, 6000, 0.2, 0.7) * fade[:n]))
+
+
+def roar_pheasant(i):
+    """KOK-KOK! A cracked trumpet, and a thunder of wings after it."""
+    p = u(0.95, 1.06)
+    kok = lambda f, d: voice([(0, f * 0.8), (0.15, f * 1.25), (0.6, f), (1, f * 0.62)], [(1250, 330, 1), (2700, 600, 0.8), (4300, 900, 0.35)], d, [(0, 0), (0.06, 1), (0.6, 0.8), (1, 0)], 0.2, 1.0, 0.04)
+    return drive(mix(1.5, (0, 1.1, kok(620 * p, 0.24)), (0.27, 1.3, kok(560 * p, 0.42)), (0, 0.5, growl(0.7, 105 * p, 1.0)), (0.62, 0.75, flap(i))), 1.6)
+
+
 def die_dog(i):
     p = u(0.92, 1.08)
     yelp = [(0.15 * k, 0.95 - 0.3 * k, voice([(0, 700 * p), (0.25, 1150 * p), (1, 520 * p)], [(1100, 380, 1), (2500, 600, 0.6), (3900, 900, 0.25)], 0.17, [(0, 0), (0.1, 1), (1, 0)], 0.15, 0.2, 0.02)) for k in range(2)]
@@ -1320,6 +1426,32 @@ def amb_meadow(_=0):
     return loop(r)
 
 
+def amb_fields(_=0):
+    """Hot August: wind in slow waves over dry ears, a choir of grasshoppers, a lark, a tractor somewhere."""
+    def r(d):
+        n = int(d * SR)
+        x = np.stack([air(d, 480 * 2 ** (0.4 * wander(4000, d / 30000)), 2.2) * (0.16 + 0.10 * wander(n, 0.15)) + air(d, 3900, 1.5) * np.clip(0.12 + 0.17 * wander(n, 0.22), 0, 1) for _ in range(2)])
+
+        def fiddler():
+            f, rate, g = u(3700, 5600), u(60, 95), []
+            for k in range(int(u(3, 7))):
+                g.append((0.24 * k, 1, rasp(0.19, f, rate)))
+            return mix(1.7, *g)
+
+        def lark():
+            return mix(1.8, *[(0.10 * k, u(0.5, 1), whistle(u(2500, 4100), 0.08)) for k in range(int(u(8, 16)))])
+
+        def tractor():
+            m = int(7 * SR)
+            ph = np.cumsum(27 * (1 + 0.02 * wander(m, 2))) / SR
+            return lowpass(((ph % 1) < 0.22) * 1.0 - 0.22, 210) * curve([(0, 0), (0.5, 1), (1, 0)], m)
+        s = [(u(0.3, d - 3), u(0.025, 0.07), u(-1, 1), fiddler()) for _ in range(20)]
+        s += [(u(0.5, d - 4), u(0.06, 0.13), u(-0.9, 0.9), hall(lark(), 1.4, 0.4)) for _ in range(5)]
+        s += [(u(2, d - 8), 0.22, 0.6, tractor())]
+        return scatter_in(x, s)
+    return loop(r)
+
+
 def amb_caves(_=0):
     def r(d):
         n = int(d * SR)
@@ -1410,7 +1542,8 @@ SOUNDS = {
     'leafShot': (leafShot, 4, -20), 'glowShot': (glowShot, 4, -21), 'emberShot': (emberShot, 4, -18), 'mudShot': (mudShot, 4, -19), 'waveShot': (waveShot, 4, -18), 'echoShot': (echoShot, 4, -19), 'lantern': (lantern, 1, -18), 'webShot': (webShot, 3, -19),
     'dartShot': (dartShot, 4, -21), 'whipShot': (whipShot, 4, -17), 'cactusShot': (cactusShot, 4, -19), 'sandShot': (sandShot, 3, -15), 'spitShot': (spitShot, 3, -20), 'spores': (spores, 2, -18), 'vortex': (vortex, 1, -16),
     'flameShot': (flameShot, 5, -23), 'steamShot': (steamShot, 3, -16), 'sparkShot': (sparkShot, 4, -20), 'fireSpit': (fireSpit, 4, -24), 'fireBreath': (fireBreath, 2, -16), 'zap': (zap, 3, -18), 'shock': (shock, 2, -15), 'fuse': (fuse, 1, -17), 'buoy': (buoy, 1, -17),
-    'step-bush': (step_bush, 6, -29), 'step-meadow': (step_meadow, 6, -29), 'step-winter': (step_winter, 6, -27), 'step-coast': (step_coast, 6, -29), 'step-autumn': (step_autumn, 6, -28), 'step-caves': (step_caves, 6, -29), 'step-volcano': (step_volcano, 6, -28), 'step-geysers': (step_geysers, 6, -29), 'step-fiord': (step_fiord, 6, -28), 'step-swamp': (step_swamp, 6, -28), 'step-desert': (step_desert, 6, -29),
+    'popShot': (popShot, 5, -22), 'scytheSwing': (scytheSwing, 3, -17), 'mow': (mow, 4, -20), 'baleRoll': (baleRoll, 2, -15), 'chirp': (chirp, 3, -19), 'flap': (flap, 2, -15),
+    'step-fields': (step_fields, 6, -29), 'step-bush': (step_bush, 6, -29), 'step-meadow': (step_meadow, 6, -29), 'step-winter': (step_winter, 6, -27), 'step-coast': (step_coast, 6, -29), 'step-autumn': (step_autumn, 6, -28), 'step-caves': (step_caves, 6, -29), 'step-volcano': (step_volcano, 6, -28), 'step-geysers': (step_geysers, 6, -29), 'step-fiord': (step_fiord, 6, -28), 'step-swamp': (step_swamp, 6, -28), 'step-desert': (step_desert, 6, -29),
     'dandelionShot': (dandelionShot, 4, -23), 'snapShot': (snapShot, 3, -18), 'bloom': (bloom, 1, -17), 'stingShot': (stingShot, 3, -21), 'sip': (sip, 1, -17), 'pollen': (pollen, 2, -15), 'blowerShot': (blowerShot, 4, -23), 'whirlShot': (whirlShot, 3, -17), 'hive': (hive, 1, -16), 'inflate': (inflate, 2, -15), 'rollSnow': (rollSnow, 2, -16), 'snowBurst': (snowBurst, 3, -14), 'freeze': (freeze, 2, -15), 'thaw': (thaw, 2, -17),
     'rustle': (rustle, 2, -18), 'leaves': (leaves, 3, -17), 'gust': (gust, 1, -15), 'rockfall': (rockfall, 3, -13), 'crumble': (crumble, 2, -20), 'lava': (lava, 2, -17), 'rumble': (rumble, 1, -15), 'thunk': (thunk, 2, -11),
     'bubble': (bubble, 2, -22), 'geyser': (geyser, 3, -15), 'thunder': (thunder, 3, -11), 'plop': (plop, 4, -19), 'boing': (boing, 2, -17), 'splash': (splash, 3, -13),
@@ -1421,16 +1554,18 @@ SOUNDS = {
     'die-rat': (die_rat, 4, -18), 'die-stoat': (die_stoat, 3, -18), 'die-cat': (die_cat, 3, -17), 'die-possum': (die_possum, 3, -17), 'die-dog': (die_dog, 3, -16), 'die-hedgehog': (die_hedgehog, 3, -17), 'die-skitter': (die_skitter, 4, -20), 'die-spider': (die_spider, 3, -17), 'die-centipede': (die_centipede, 4, -18),
     'die-leech': (die_leech, 4, -20), 'die-lizard': (die_lizard, 3, -16), 'die-basilisk': (die_basilisk, 3, -18), 'die-snake': (die_snake, 3, -18), 'die-scorpion': (die_scorpion, 3, -16),
     'die-salamander': (die_salamander, 3, -17), 'die-beetle': (die_beetle, 3, -17), 'die-toad': (die_toad, 3, -15), 'die-frog': (die_frog, 4, -20), 'die-eel': (die_eel, 3, -17), 'die-otter': (die_otter, 3, -18),
+    'die-grasshopper': (die_grasshopper, 4, -20), 'die-ladybird': (die_ladybird, 3, -17), 'die-sandlizard': (die_sandlizard, 3, -18), 'die-cornsnake': (die_cornsnake, 3, -18),
     'die-bee': (die_bee, 4, -21), 'die-ant': (die_ant, 4, -20), 'die-millipede': (die_millipede, 3, -17), 'die-hare': (die_hare, 3, -18), 'die-tahr': (die_tahr, 3, -16), 'die-crab': (die_crab, 3, -17), 'die-octopus': (die_octopus, 3, -17), 'die-jellyfish': (die_jellyfish, 4, -20), 'die-wasp': (die_wasp, 4, -21), 'die-weasel': (die_weasel, 3, -18),
+    'warn-grasshopper': (warn_grasshopper, 2, -20), 'warn-ladybird': (warn_ladybird, 2, -17), 'warn-sandlizard': (warn_sandlizard, 2, -18), 'warn-cornsnake': (warn_cornsnake, 2, -17),
     'warn-bee': (warn_bee, 2, -20), 'warn-ant': (warn_ant, 2, -21), 'warn-millipede': (warn_millipede, 2, -19), 'warn-hare': (warn_hare, 2, -17), 'warn-tahr': (warn_tahr, 2, -17), 'warn-crab': (warn_crab, 2, -18), 'warn-octopus': (warn_octopus, 2, -17), 'warn-wasp': (warn_wasp, 2, -22), 'warn-weasel': (warn_weasel, 2, -19),
     'warn-salamander': (warn_salamander, 2, -18), 'warn-beetle': (warn_beetle, 2, -18), 'warn-toad': (warn_toad, 2, -15), 'warn-eel': (warn_eel, 2, -18), 'warn-otter': (warn_otter, 2, -19),
     'warn-dog': (warn_dog, 2, -17), 'warn-cat': (warn_cat, 2, -19), 'warn-possum': (warn_possum, 2, -21), 'warn-spider': (warn_spider, 2, -17), 'warn-centipede': (warn_centipede, 2, -17), 'warn-lizard': (warn_lizard, 2, -17), 'warn-basilisk': (warn_basilisk, 2, -19), 'warn-rattler': (warn_rattler, 2, -16), 'warn-scorpion': (warn_scorpion, 2, -17),
-    'roar-boar': (roar_boar, 2, -12), 'roar-matriarch': (roar_matriarch, 2, -13), 'roar-bighog': (roar_bighog, 2, -12), 'roar-stag': (roar_stag, 2, -12), 'roar-whitepossum': (roar_whitepossum, 2, -13), 'roar-goat': (roar_goat, 2, -12), 'roar-ferret': (roar_ferret, 2, -13), 'roar-wallaby': (roar_wallaby, 2, -12), 'roar-croc': (roar_croc, 2, -11), 'roar-hornet': (roar_hornet, 2, -12), 'roar-cobra': (roar_cobra, 2, -12),
+    'roar-boar': (roar_boar, 2, -12), 'roar-matriarch': (roar_matriarch, 2, -13), 'roar-bighog': (roar_bighog, 2, -12), 'roar-stag': (roar_stag, 2, -12), 'roar-whitepossum': (roar_whitepossum, 2, -13), 'roar-goat': (roar_goat, 2, -12), 'roar-ferret': (roar_ferret, 2, -13), 'roar-wallaby': (roar_wallaby, 2, -12), 'roar-croc': (roar_croc, 2, -11), 'roar-pheasant': (roar_pheasant, 2, -12), 'roar-hornet': (roar_hornet, 2, -12), 'roar-cobra': (roar_cobra, 2, -12),
     'roll': (roll, 1, -14), 'stomp': (stomp, 2, -9), 'erupt': (erupt, 1, -9), 'burrow': (burrow, 1, -16),
     'bossIntro': (bossIntro, 1, -12), 'waveStart': (waveStart, 1, -15), 'waveClear': (waveClear, 1, -16), 'bossDie': (bossDie, 1, -10), 'gameOver': (gameOver, 1, -14), 'victory': (victory, 1, -12),
     'click': (click, 2, -22), 'pickup': (pickup, 1, -17), 'callReady': (callReady, 1, -18), 'powerUp': (powerUp, 1, -15), 'powerDown': (powerDown, 1, -18),
     'portalOpen': (portalOpen, 1, -15), 'portalEnter': (portalEnter, 1, -13), 'tide': (tide, 1, -15),
-    'amb-bush': (amb_bush, 1, -27), 'amb-winter': (amb_winter, 1, -25), 'amb-coast': (amb_coast, 1, -25),
+    'amb-fields': (amb_fields, 1, -27), 'amb-bush': (amb_bush, 1, -27), 'amb-winter': (amb_winter, 1, -25), 'amb-coast': (amb_coast, 1, -25),
     'amb-autumn': (amb_autumn, 1, -27), 'amb-meadow': (amb_meadow, 1, -27), 'amb-caves': (amb_caves, 1, -28), 'amb-volcano': (amb_volcano, 1, -23), 'amb-geysers': (amb_geysers, 1, -26), 'amb-fiord': (amb_fiord, 1, -25), 'amb-swamp': (amb_swamp, 1, -27), 'amb-desert': (amb_desert, 1, -27),
 }
 

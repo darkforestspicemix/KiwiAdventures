@@ -161,6 +161,11 @@ export const BOUNTIES: Bounty[][] = [
     { name: 'Her Majesty', kind: 'bee', trick: 'pack', guard: 'bee' },
     { name: 'The Cannonball', kind: 'millipede', trick: 'ghost' },
   ],
+  [
+    { name: 'Tailless Tom', kind: 'sandlizard', trick: 'thief' },
+    { name: 'First Violin', kind: 'grasshopper', trick: 'pack', guard: 'grasshopper' },
+    { name: 'The Scarf', kind: 'cornsnake', trick: 'ghost' },
+  ],
 ];
 
 /** Who is wanted in this round. */

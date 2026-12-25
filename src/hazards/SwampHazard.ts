@@ -1,10 +1,10 @@
-import { SWAMP, WORLD } from '../config/balance';
+import { SWAMP } from '../config/balance';
 import type { Enemy } from '../entities/Enemy';
 import { Leech } from '../entities/Leech';
 import { t } from '../i18n';
 import type { Vec2 } from '../systems/movement';
 import type { MapDescription, TerrainView } from '../view/types';
-import { Hazard, type Ground, type HazardHost } from './Hazard';
+import { Hazard, pools, type Ground, type HazardHost } from './Hazard';
 
 const S = SWAMP;
 
@@ -55,15 +55,4 @@ export class SwampHazard extends Hazard {
     e.surfaceAt(bog.x + Math.cos(a) * r, bog.y + Math.sin(a) * r, now);
     this.host.play('bubble', bog, 0.5);
   }
-}
-
-/** Room for round pools between the trees and rocks, away from where the kiwi starts and from one another. */
-export function pools({ rng, spawn, clear }: Ground, count: number, min: number, max: number): { x: number; y: number; r: number }[] {
-  const out: { x: number; y: number; r: number }[] = [];
-  for (let i = 0; i < 2500 && out.length < count; i++) {
-    const p = { x: 130 + rng() * (WORLD.width - 260), y: 130 + rng() * (WORLD.height - 260), r: min + rng() * (max - min) * (i < 900 ? 1 : 0.4) };
-    const apart = (q: Vec2, r: number) => Math.hypot(p.x - q.x, p.y - q.y) > p.r + r;
-    if (clear(p.x, p.y, p.r - 50) && apart(spawn, 150) && out.every((q) => apart(q, q.r + 46))) out.push(p);
-  }
-  return out;
 }

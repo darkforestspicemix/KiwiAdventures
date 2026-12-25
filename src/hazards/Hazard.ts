@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { SfxName } from '../audio/sfx';
+import { WORLD } from '../config/balance';
 import type { Difficulty } from '../config/difficulty';
 import type { Enemy } from '../entities/Enemy';
 import type { Light } from '../systems/behaviours';
@@ -18,11 +19,15 @@ export interface HazardHost {
   readonly guarding: boolean;
   enemies(): Enemy[];
   /** Everything the kiwi has fired. */
-  shots(): { x: number; y: number; rotation: number }[];
+  shots(): { x: number; y: number; rotation: number; texture?: { key: string } }[];
   hurtKiwi(damage: number): void;
   /** Gives the kiwi some health back. False if it needs none. */
   healKiwi(health: number): boolean;
   hurtEnemy(e: Enemy, damage: number): void;
+  /** Breath for the Kiwi Call, out of 100. */
+  chargeCall(n: number): void;
+  /** Is there a tree or a rock within `r` of here? */
+  blocked(x: number, y: number, r: number): boolean;
   /** The way the kiwi is walking, if it is. */
   kiwiHeading(): number | null;
   /** Up in the air with it, to land at `to`. Nothing happens if it can't be hurt just now. */
@@ -104,4 +109,15 @@ export abstract class Hazard {
     this.told = true;
     this.host.announce(title, hint);
   }
+}
+
+/** Room for round pools between the trees and rocks, away from where the kiwi starts and from one another. */
+export function pools({ rng, spawn, clear }: Ground, count: number, min: number, max: number): { x: number; y: number; r: number }[] {
+  const out: { x: number; y: number; r: number }[] = [];
+  for (let i = 0; i < 2500 && out.length < count; i++) {
+    const p = { x: 130 + rng() * (WORLD.width - 260), y: 130 + rng() * (WORLD.height - 260), r: min + rng() * (max - min) * (i < 900 ? 1 : 0.4) };
+    const apart = (q: Vec2, r: number) => Math.hypot(p.x - q.x, p.y - q.y) > p.r + r;
+    if (clear(p.x, p.y, p.r - 50) && apart(spawn, 150) && out.every((q) => apart(q, q.r + 46))) out.push(p);
+  }
+  return out;
 }

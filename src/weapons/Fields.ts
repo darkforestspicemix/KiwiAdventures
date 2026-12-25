@@ -32,7 +32,7 @@ export function bloomSize(k: number, to: number): number {
 /** Stands there and does something: a pocket geyser between two eruptions, a storm buoy, a mine, a beehive, a sunflower. */
 interface Stand extends Vec2 {
   img: Phaser.GameObjects.Image;
-  kind: 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower';
+  kind: 'geyser' | 'buoy' | 'puffer' | 'hive' | 'sunflower' | 'poppy';
   since: number;
   until: number;
   next: number;
@@ -91,7 +91,7 @@ export class Fields {
   addStand(kind: Stand['kind'], at: Vec2, ms: number, now: number, { zap = null, bees = null, growTo = 0 }: { zap?: Stand['zap']; bees?: Stand['bees']; growTo?: number } = {}): void {
     const img = this.scene.add.image(at.x, at.y, kind).setDepth(7);
     this.stands.push({ x: at.x, y: at.y, img, kind, since: now, until: now + ms, next: now + 260, zap, bees, growTo, size: 1, trip: null, litAt: 0, struck: new WeakMap() });
-    sfx.play(kind === 'buoy' ? 'buoy' : kind === 'hive' ? 'hive' : kind === 'sunflower' ? 'bloom' : 'bubble', at);
+    sfx.play(kind === 'buoy' ? 'buoy' : kind === 'hive' ? 'hive' : kind === 'sunflower' || kind === 'poppy' ? 'bloom' : 'bubble', at);
   }
 
   /** Lies there for `ms` at most, and goes off for the first one to come close. */

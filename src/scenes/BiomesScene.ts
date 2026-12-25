@@ -12,7 +12,7 @@ import { backAndLevel, choiceHeight, relayout } from './overlay';
 const W = 300;
 const H = 230;
 const GAP = 20;
-const COLS = 5;
+const COLS = 6;
 /** Behind the name and the best score. */
 const STRIP = 78;
 
@@ -55,7 +55,7 @@ export class BiomesScene extends Phaser.Scene {
     showBests();
 
     backAndLevel(this, height - bottom + 6, showBests);
-    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'ZERO', 'MINUS'].forEach((key, i) => this.input.keyboard?.on(`keydown-${key}`, () => start(i)));
+    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'ZERO', 'MINUS', 'PLUS'].forEach((key, i) => this.input.keyboard?.on(`keydown-${key}`, () => start(i)));
     this.cameras.main.fadeIn(250, 5, 12, 12);
     // The pictures of the maps are only needed here.
     const missing = CHAPTERS.filter((c) => !this.textures.exists(`biome-${c.id}`));
@@ -85,7 +85,7 @@ export class BiomesScene extends Phaser.Scene {
     name.setScale(Math.min(1, (W - 34) / name.width));
     const best = heading(this, 0, H / 2 - 27, '', 24, C.moss, { letterSpacing: 1 }).setOrigin(0.5);
     box.add([strip, name, best]);
-    if (!isTouch()) box.add(body(this, W / 2 - 24, -H / 2 + 26, '1234567890-'[i] ?? '', 24, C.bone, { fontStyle: '700' }).setOrigin(0.5).setShadow(0, 1, '#000000', 4, false, true));
+    if (!isTouch()) box.add(body(this, W / 2 - 24, -H / 2 + 26, '1234567890-='[i] ?? '', 24, C.bone, { fontStyle: '700' }).setOrigin(0.5).setShadow(0, 1, '#000000', 4, false, true));
 
     const picture = `biome-${map.id}`;
     const show = () => {

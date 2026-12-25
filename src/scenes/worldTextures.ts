@@ -10,7 +10,7 @@ function painted(scene: Phaser.Scene, key: string, w: number, h: number, draw: (
   tex.refresh();
 }
 
-/** The 2D view's sprites for the Autumn Forest, the Glow-worm Caves, the Volcano, the Geyser Fields, the Stormy Fiord, the Swamp, the Desert and the Spring Meadow. */
+/** The 2D view's sprites for the Autumn Forest, the Glow-worm Caves, the Volcano, the Geyser Fields, the Stormy Fiord, the Swamp, the Desert, the Spring Meadow and the Summer Fields. */
 export function worldTextures(scene: Phaser.Scene, g: G): void {
   const speckled = (key: string, base: number, bits: [number, number][], r: number, colors: number[]) => {
     g.clear();
@@ -93,6 +93,7 @@ export function worldTextures(scene: Phaser.Scene, g: G): void {
   snowSeaAndLeaves(g);
   swampAndDesert(g, speckled, stone, ridge, bits);
   meadow(g, speckled, ridge, bits);
+  fields(g, speckled, bits);
   painted(scene, 'whirl', 240, 240, (x) => {
     for (let arm = 0; arm < 4; arm++)
       for (let i = 0; i < 70; i++) {
@@ -525,6 +526,7 @@ function snowSeaAndLeaves(g: G): void {
   blob('flurry', 32, [[10, 11, 8, 0xc4e2f8, 0.5], [12, 21, 8, 0xc4e2f8, 0.5], [20, 16, 9, 0xeaf6ff, 0.75], [23, 13, 4, 0xffffff], [13, 15, 3, 0xffffff], [17, 23, 2.5, 0xffffff]]);
   blob('bigsnowball', 64, [[32, 32, 31, 0x7a9cc4], [31, 31, 29, 0xd8e8f8], [27, 26, 21, 0xf6fbff], [44, 42, 5, 0xa8c4e0], [20, 45, 4, 0xa8c4e0], [47, 24, 3.4, 0xb8d0e8]]);
   blob('inkball', 24, [[12, 12, 11, 0x100818], [11, 11, 8, 0x3a1c58], [8, 8, 3, 0x9a70d0]]);
+  blob('toxicpool', 100, [[50, 50, 38, 0x3f7a10], [22, 40, 15, 0x3f7a10], [76, 38, 17, 0x3f7a10], [70, 74, 15, 0x3f7a10], [30, 74, 13, 0x3f7a10], [48, 46, 28, 0x86d41e], [40, 38, 9, 0xd8ff5a, 0.8], [62, 56, 5, 0xeaff9a, 0.8], [44, 64, 4, 0xeaff9a, 0.7]]);
   blob('inkpool', 132, [[66, 66, 52, 0x120a1c], [28, 50, 21, 0x120a1c], [100, 48, 23, 0x120a1c], [92, 98, 21, 0x120a1c], [38, 100, 18, 0x120a1c], [60, 58, 36, 0x26123c], [50, 48, 11, 0x5a3a86, 0.6]]);
   g.clear();
   for (const s of [-1, 1]) {
@@ -839,6 +841,16 @@ function swampAndDesert(g: G, speckled: Speckled, stone: Tones, ridge: Tones, bi
     g.fillStyle(0x141e28);
     for (let i = 0; i < 6; i++) g.fillEllipse(x(3 + i * 5.4), cy, 3, 13);
   });
+  for (const stub of [false, true]) {
+    lizard(stub ? 'sandlizard-stub' : 'sandlizard', 88, 46, { dark: 0x2a5a1c, mid: 0x4cb83a, light: 0x9ae860, eye: 0xffb020 }, { tail: stub ? 5 : 40, body: 25, wide: 8, head: 11, snout: 8, legs: 11 }, (cy, x) => {
+      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) g.fillStyle(0x1e3a14).fillCircle(x(1 + i * 6), cy + s * 5, 2.4).fillStyle(0xf4f4c0).fillCircle(x(1 + i * 6), cy + s * 5, 1);
+      g.fillStyle(0x7a5a26).fillEllipse(x(10), cy, 24, 4);
+    });
+  }
+  g.clear();
+  body(16, (k) => [2 + 34 * k, 8 + Math.sin(k * 5) * 3], (k) => 1 + 3.6 * k, (i) => (i % 4 < 2 ? 0x4cb83a : 0x2a5a1c));
+  g.fillStyle(0xe06050).fillCircle(36, 5.5, 3);
+  g.generateTexture('lizard-tail', 42, 16);
   lizard('basilisk', 84, 48, { dark: 0x0e6a4a, mid: 0x1fae72, light: 0x8ff0b0, eye: 0xffd020 }, { tail: 38, body: 23, wide: 7, head: 10, snout: 8, legs: 12 }, (cy, x) => {
     g.fillStyle(0x38d8b0).fillTriangle(x(-3), cy, x(12), cy - 4, x(26), cy).fillTriangle(x(-3), cy, x(12), cy + 4, x(26), cy);
     g.fillStyle(0xf0f0a0).fillCircle(x(5), cy - 6, 1.6).fillCircle(x(12), cy + 6, 1.6).fillCircle(x(19), cy - 6, 1.6);
@@ -883,6 +895,17 @@ function swampAndDesert(g: G, speckled: Speckled, stone: Tones, ridge: Tones, bi
   head(44, 28, 7, rattler);
   g.generateTexture('rattler-coiled', 74, 56);
   const viper: Snake = { w: 72, h: 34, wide: 5.6, waves: 1.5, swing: 8, base: 0xc4502a, back: 0xe88a50, mark: 0x4a1c14, eye: 0xffd850 };
+  // Corn Snake: orange, with red saddles edged in black.
+  const corn: Snake = { w: 88, h: 34, wide: 5.6, waves: 1.6, swing: 8, base: 0xf0983a, back: 0x3a120a, mark: 0xc8341a, eye: 0xffc040 };
+  snake('cornsnake', corn);
+  g.clear();
+  body(56, (k) => [30 + Math.cos(k * 14) * (22 - 15 * k), 28 + Math.sin(k * 14) * (22 - 15 * k)], (k) => 5.6 * Math.min(1, 0.3 + k * 3), (i) => (i % 5 < 2 ? corn.mark : i % 5 === 2 ? corn.back : corn.base));
+  head(44, 28, 7, corn);
+  g.generateTexture('cornsnake-coiled', 74, 56);
+  g.clear(); // round someone, with room for them in the middle
+  body(60, (k) => [38 + Math.cos(k * 11) * (30 - 5 * k), 34 + Math.sin(k * 11) * (28 - 5 * k)], (k) => 5.6 * Math.min(1, 0.3 + k * 3), (i) => (i % 5 < 2 ? corn.mark : i % 5 === 2 ? corn.back : corn.base));
+  head(62, 34, 7, corn);
+  g.generateTexture('cornsnake-hug', 84, 70);
   snake('viper', viper, (cy, neck) => {
     g.fillStyle(0x7a4a24).fillTriangle(neck + 3, cy - 5, neck + 9, cy - 3, neck + 2, cy - 11).fillTriangle(neck + 3, cy + 5, neck + 9, cy + 3, neck + 2, cy + 11);
   });
@@ -1109,4 +1132,150 @@ function meadow(g: G, speckled: (key: string, base: number, bits: [number, numbe
   g.clear();
   g.fillStyle(0xff4a20, 0.9).fillTriangle(0, 1, 0, 9, 24, 5).fillStyle(0x2a0c04).fillTriangle(2, 2.6, 2, 7.4, 24, 5).fillStyle(0xffe080).fillCircle(4, 5, 2.4);
   g.generateTexture('stinger', 24, 10);
+}
+
+/** The Summer Fields: a dry August field, its sheaves and bales, and who lives there. */
+function fields(g: G, speckled: (key: string, base: number, bits: [number, number][], r: number, colors: number[]) => void, bits: [number, number][]): void {
+  const eyes = (x: number, y: number, r: number, apart: number, color: number) => {
+    for (const s of [-1, 1]) {
+      g.fillStyle(0x120a06).fillCircle(x, y + s * apart, r * 1.35);
+      g.fillStyle(color).fillCircle(x, y + s * apart, r);
+      g.fillStyle(0x100804).fillCircle(x + r * 0.3, y + s * apart, r * 0.5);
+    }
+  };
+  const line = (w: number, color: number, pts: number[][]) => {
+    g.lineStyle(w, color).beginPath().moveTo(pts[0][0], pts[0][1]);
+    for (const [x, y] of pts.slice(1)) g.lineTo(x, y);
+    g.strokePath();
+  };
+  speckled('ground-fields', 0xa8803c, bits, 2.6, [0xc89c50, 0x8a662c, 0xd8b468, 0x8f8a3a, 0xb88a40, 0x7a5a28]);
+
+  // Sheaf, seen from above: a wheel of ears.
+  g.clear();
+  g.fillStyle(0x5a3a10, 0.5).fillCircle(42, 43, 35);
+  for (const [r, n, c, k] of [[34, 22, 0xb07a20, 8], [26, 17, 0xe0a834, 7.5], [17, 11, 0xf6cc58, 6.5], [7, 6, 0xffe690, 5]]) for (let i = 0; i < n; i++) g.fillStyle(c).fillEllipse(40 + Math.cos((i / n) * 6.283) * r, 40 + Math.sin((i / n) * 6.283) * r, k, k);
+  g.generateTexture('tree-sheaf', 80, 80);
+  for (const upright of [false, true]) {
+    const [w, h] = upright ? [36, 140] : [140, 36];
+    g.clear();
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = upright ? [0, i * 47] : [i * 47, 0];
+      const [bw, bh] = upright ? [36, 45] : [45, 36];
+      g.fillStyle(0x8a6220).fillRoundedRect(x, y, bw, bh, 5).fillStyle(0xe2b850).fillRoundedRect(x + 3, y + 3, bw - 8, bh - 8, 4);
+      g.fillStyle(0x3a6a9a);
+      for (const k of [0.3, 0.66]) upright ? g.fillRect(x, y + bh * k, bw, 2) : g.fillRect(x + bw * k, y, 2, bh);
+    }
+    g.generateTexture(upright ? 'logV-fields' : 'log-fields', w, h);
+  }
+  for (const [key, dark, light] of [['wheat', 0xb87a1c, 0xf0b840], ['barley', 0xa89040, 0xf0e090]] as const) {
+    g.clear();
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = [18 + Math.cos(i * 2.4) * Math.sqrt(i) * 4.4, 18 + Math.sin(i * 2.4) * Math.sqrt(i) * 4.4];
+      g.fillStyle(dark).fillEllipse(x + 1, y + 1, 11, 7).fillStyle(light).fillEllipse(x, y, 9, 5);
+    }
+    g.generateTexture(key, 36, 36);
+  }
+  g.clear();
+  for (let i = 0; i < 8; i++) g.fillStyle(i % 2 ? 0xc8a050 : 0x8a6828).fillCircle(18 + Math.cos(i * 2.4) * Math.sqrt(i) * 4.6, 18 + Math.sin(i * 2.4) * Math.sqrt(i) * 4.6, 1.6);
+  g.generateTexture('stubble', 36, 36);
+  g.clear();
+  g.fillStyle(0x6a4614, 0.6).fillRoundedRect(3, 4, 52, 36, 8);
+  g.fillStyle(0xb88430).fillRoundedRect(2, 2, 50, 34, 8).fillStyle(0xe8c05a).fillRoundedRect(10, 4, 34, 28, 5);
+  g.fillStyle(0xc89a3c);
+  for (let i = 0; i < 6; i++) g.fillRect(13 + i * 5, 4, 1.6, 28);
+  g.fillStyle(0x3a6a9a).fillRect(2, 11, 50, 1.6).fillRect(2, 25, 50, 1.6);
+  g.generateTexture('round-bale', 56, 42);
+
+  // Grasshopper: mostly legs.
+  g.clear();
+  for (const s of [-1, 1]) {
+    line(4.5, 0x5a9a20, [[22, 20 + s * 4], [8, 20 + s * 14]]);
+    line(2, 0xd8401c, [[8, 20 + s * 14], [24, 20 + s * 17]]);
+    line(1.8, 0x6aa828, [[30, 20 + s * 3], [36, 20 + s * 12]]);
+    line(1.2, 0xd8401c, [[40, 20 + s * 2], [52, 20 + s * 9]]);
+  }
+  g.fillStyle(0x3f7a18).fillEllipse(20, 20, 36, 11).fillStyle(0x8ad038).fillEllipse(20, 19, 30, 6).fillStyle(0x6ab428).fillEllipse(38, 20, 13, 12);
+  eyes(39, 20, 2.4, 4.8, 0xffe080);
+  g.generateTexture('grasshopper', 54, 40);
+
+  // Toxic Ladybird, shut and open.
+  for (const open of [false, true]) {
+    g.clear();
+    for (const x of [22, 30, 38]) for (const s of [-1, 1]) line(3, 0x18120c, [[x, 32], [x + 2, 32 + s * 22], [x - 2, 32 + s * 27]]);
+    if (open) {
+      for (const s of [-1, 1]) g.fillStyle(0xd8f0ff, 0.65).fillEllipse(16, 32 + s * 17, 34, 15);
+      g.fillStyle(0x20301a).fillEllipse(28, 32, 38, 26);
+      for (let i = 0; i < 4; i++) g.fillStyle(0xa8ff30).fillEllipse(16 + i * 7, 32, 3, 15);
+    }
+    for (const s of [-1, 1]) {
+      const y = open ? 32 + s * 21 : 32 + s * 8;
+      g.fillStyle(0x7a0c08).fillEllipse(28, y, 42, open ? 18 : 26).fillStyle(0xe82a18).fillEllipse(28, y - 1, 37, open ? 13 : 21);
+      for (const [dx, dy] of [[-10, 0], [2, s * 4], [12, -s]]) g.fillStyle(0xa8ff30).fillCircle(28 + dx, y + dy, 4.6).fillStyle(0x14100c).fillCircle(28 + dx, y + dy, 3.4);
+    }
+    if (!open) g.fillStyle(0x14100c).fillRect(8, 31, 40, 2);
+    g.fillStyle(0x14100c).fillEllipse(50, 32, 16, 26).fillStyle(0xffffff).fillCircle(50, 23, 3).fillCircle(50, 41, 3);
+    eyes(56, 32, 3, 5.6, 0xc8ff50);
+    g.generateTexture(open ? 'ladybird-open' : 'ladybird', 66, 64);
+  }
+
+  // The Great Pheasant: going about, fanned out, crowing, and in the air.
+  const pheasant = (key: string, wings: number, fan: number, lift: number) => {
+    g.clear();
+    const cy = 64;
+    const n = fan ? 11 : 5;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI + (i / (n - 1) - 0.5) * (fan ? 2.3 : 0.3);
+      const long = (fan ? 58 : 78) - Math.abs(i - (n - 1) / 2) * 3;
+      line(fan ? 9 : 6, i % 2 ? 0xb07a38 : 0x8a5a26, [[58, cy], [58 + Math.cos(a) * long, cy + Math.sin(a) * long]]);
+      for (let k = 2; k < 7; k++) g.fillStyle(0x2a160a).fillCircle(58 + Math.cos(a) * long * k / 7, cy + Math.sin(a) * long * k / 7, fan ? 2.6 : 1.8);
+    }
+    for (const s of [-1, 1]) {
+      const w = 14 + wings * 24;
+      g.fillStyle(0x6a3412).fillEllipse(76, cy + s * w, 46 - wings * 8, 20 + wings * 30).fillStyle(0xb86a2a).fillEllipse(78, cy + s * (w - 2), 36 - wings * 8, 13 + wings * 22);
+    }
+    g.fillStyle(0x7a2c0c).fillEllipse(78, cy, 62, 40).fillStyle(0xd8702a).fillEllipse(80, cy - 1, 52, 31);
+    for (let i = 0; i < 14; i++) g.fillStyle(0x4a1c08).fillEllipse(62 + (i % 7) * 6.4, cy - 7 + Math.floor(i / 7) * 13, 4, 3);
+    const x = 114 - lift * 6;
+    g.fillStyle(0xffffff).fillEllipse(x - 8, cy, 9, 23).fillStyle(0x0f6a5a).fillEllipse(x + 2, cy, 24, 22).fillStyle(0x2ab89a).fillEllipse(x, cy - 2, 14, 10);
+    g.fillStyle(0xe02418).fillEllipse(x + 7, cy - 7, 13, 8).fillEllipse(x + 7, cy + 7, 13, 8);
+    g.fillStyle(0xf0dc9a).fillTriangle(x + 12, cy - 5, x + 12, cy + 5, x + 26, cy);
+    if (lift) g.fillStyle(0x5a1408).fillTriangle(x + 16, cy - 2, x + 16, cy + 2, x + 24, cy);
+    eyes(x + 7, cy, 3.4, 7, 0xffc020);
+    g.fillStyle(0xb88a34).fillCircle(x - 5, cy, 12).fillStyle(0xe8c468).fillCircle(x - 5, cy, 9).fillStyle(0xc82a1c).fillCircle(x - 5, cy, 6).fillStyle(0xf4dc8c).fillCircle(x - 5, cy, 5);
+    g.generateTexture(key, 146, 128);
+  };
+  pheasant('pheasant', 0, 0, 0);
+  pheasant('pheasant-fan', 0.15, 1, 0);
+  pheasant('pheasant-spent', 0.45, 0, 1);
+  pheasant('pheasant-crow', 0.6, 0, 1);
+  pheasant('pheasant-fly', 1, 0.6, 0);
+
+  // Shots.
+  g.clear();
+  g.fillStyle(0xa86a14).fillEllipse(9, 6, 17, 10).fillStyle(0xf6c04a).fillEllipse(9, 5, 14, 7).fillStyle(0xfff0b0).fillEllipse(7, 4, 6, 2.4);
+  g.generateTexture('grain', 18, 12);
+  g.clear();
+  for (let i = 0; i <= 20; i++) {
+    const a = -1.25 + (i / 20) * 2.5;
+    const w = 7 * Math.sin((i / 20) * Math.PI) + 1.5;
+    g.fillStyle(0xffe9a0, 0.4).fillCircle(-4 + Math.cos(a) * 36, 40 + Math.sin(a) * 36, w * 1.5);
+  }
+  for (let i = 0; i <= 20; i++) {
+    const a = -1.25 + (i / 20) * 2.5;
+    g.fillStyle(0xf4faff).fillCircle(-2 + Math.cos(a) * 38, 40 + Math.sin(a) * 38, 4.5 * Math.sin((i / 20) * Math.PI) + 0.8);
+  }
+  g.generateTexture('scythe', 46, 80);
+  g.clear();
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.5708 + 0.4;
+    g.fillStyle(i % 2 ? 0xff3a1c : 0xd81c10).fillCircle(26 + Math.cos(a) * 11, 26 + Math.sin(a) * 11, 14);
+  }
+  for (let i = 0; i < 4; i++) g.fillStyle(0x240a10).fillCircle(26 + Math.cos(i * 1.5708 + 0.4) * 9, 26 + Math.sin(i * 1.5708 + 0.4) * 9, 4);
+  g.fillStyle(0x241420).fillCircle(26, 26, 8).fillStyle(0x7a9a50).fillCircle(26, 26, 5);
+  g.generateTexture('poppy', 52, 52);
+  g.clear();
+  g.fillStyle(0xb07a38).fillEllipse(17, 6, 34, 10).fillStyle(0x2a160a);
+  for (let i = 0; i < 5; i++) g.fillRect(6 + i * 5, 2, 2, 8);
+  g.fillStyle(0xf0e0b0).fillRect(0, 5.4, 34, 1.4);
+  g.generateTexture('plume', 34, 12);
 }

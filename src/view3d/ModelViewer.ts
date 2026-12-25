@@ -18,7 +18,7 @@ export interface Rect {
   height: number;
 }
 
-const HOME: Partial<Record<CharacterId, Biome>> = { stoat: 'winter', matriarch: 'winter', hedgehog: 'coast', bighog: 'coast', stag: 'autumn', whitepossum: 'caves', goat: 'volcano', ferret: 'geysers', wallaby: 'fiord', skitter: 'caves', spider: 'caves', centipede: 'caves', leech: 'swamp', lizard: 'swamp', basilisk: 'swamp', croc: 'swamp', rattler: 'desert', viper: 'desert', scorpion: 'desert', cobra: 'desert', salamander: 'volcano', beetle: 'volcano', toad: 'geysers', dartfrog: 'geysers', eel: 'fiord', otter: 'fiord', bee: 'meadow', ant: 'meadow', millipede: 'meadow', hornet: 'meadow' };
+const HOME: Partial<Record<CharacterId, Biome>> = { stoat: 'winter', matriarch: 'winter', hedgehog: 'coast', bighog: 'coast', stag: 'autumn', whitepossum: 'caves', goat: 'volcano', ferret: 'geysers', wallaby: 'fiord', skitter: 'caves', spider: 'caves', centipede: 'caves', leech: 'swamp', lizard: 'swamp', basilisk: 'swamp', croc: 'swamp', rattler: 'desert', viper: 'desert', scorpion: 'desert', cobra: 'desert', salamander: 'volcano', beetle: 'volcano', toad: 'geysers', dartfrog: 'geysers', eel: 'fiord', otter: 'fiord', bee: 'meadow', ant: 'meadow', millipede: 'meadow', hornet: 'meadow', grasshopper: 'fields', ladybird: 'fields', sandlizard: 'fields', cornsnake: 'fields', pheasant: 'fields' };
 /** Those who do something worth seeing when they stop. */
 const AT_REST: Partial<Record<CharacterId, string>> = { rattler: 'rattler-coiled', cobra: 'cobra-reared' };
 /** Studio settings per place: haze colour and thickness, ambient and key light. */
@@ -32,6 +32,7 @@ const STUDIO: Record<Biome, { fog: number; density: number; hemi: number; key: n
   geysers: { fog: 0x8a9a9a, density: 0.026, hemi: 0.6, key: 4.4 },
   fiord: { fog: 0x20323a, density: 0.030, hemi: 1.0, key: 4.2 },
   swamp: { fog: 0x2a3820, density: 0.032, hemi: 1.0, key: 5 },
+  fields: { fog: 0xb89a60, density: 0.022, hemi: 0.72, key: 4.6 },
   meadow: { fog: 0x7c9c6c, density: 0.024, hemi: 0.75, key: 4.6 },
   desert: { fog: 0xa87c4c, density: 0.024, hemi: 0.55, key: 4.8 },
 };
@@ -242,6 +243,15 @@ export class ModelViewer {
         p.position.set(Math.cos(a) * 8.5, p.position.y, Math.sin(a) * 8.5);
         this.set.add(p);
       }
+    } else if (biome === 'fields') {
+      ring('sheaf1', 4, 8.5, 12, 1.0, 1.2);
+      ring('sheaf2', 4, 9, 13, 1.0, 1.2);
+      ring('wheat', 34, 6, 13, 0.9, 1.3);
+      ring('barley', 30, 6.5, 14, 0.9, 1.3);
+      ring('scarecrow', 2, 13, 17, 1.2, 1.4);
+      ring('poppies', 12, 4.4, 8, 0.8, 1.2);
+      ring('cornflowers', 10, 4.4, 8, 0.8, 1.2);
+      ring('stubble', 24, 3.4, 8, 0.8, 1.3);
     } else if (biome === 'meadow') {
       ring('bloom1', 4, 8.5, 12, 1.0, 1.3);
       ring('bloom2', 4, 8.5, 12, 1.0, 1.3);

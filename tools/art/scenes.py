@@ -237,6 +237,10 @@ def finish_key(scale, samples):
 
 
 PORTRAIT = {  # camera target height, distance, pose, scale, yaw, then how far ahead and how high up
+    'grasshopper': (0.72, 4.7, {'head': (0, -0.05, -0.25)}, 1.10, 0.05, -0.20), 'ladybird': (0.62, 4.9, {'wingL': (-0.10, 0.32, -0.30), 'wingR': (0.10, 0.32, 0.30)}, 1.10, -0.05, -0.15),
+    'sandlizard': (0.66, 5.3, {'head': (0, -0.10, -0.40), 'jaw': (0, 0.15, 0)}, 1.0, 0.18, -0.55),
+    'cornsnake': (0.66, 5.2, {'curve': (0.29, 0.35, (0, 10, -15, -25, -62, -62, -58, -54, -50, -46, -42, -38, -30, -20, -10, 0), (0, 35, 72, 55, 12, 0)), 'jaw': (0, 0.28, 0)}, 1.05, -0.35),
+    'pheasant': (1.52, 6.4, {'head': (0, 0.05, -0.25)}, 1.05, -0.20, -0.25),
     'bee': (1.12, 5.4, {'head': (0, 0.05, -0.15)}, 1.15, -0.10, -0.15, 0.35), 'ant': (0.86, 6.0, {'body': (0, -0.10, 0)}, 1.05, -0.35, -0.10), 'millipede': (0.66, 5.4, {'body': (0, -0.16, 0), 'mid': (0, 0.16, 0.25), 'rear': (0, 0, 0.35)}, 1.10, -0.10, -0.25),
     'hornet': (1.22, 7.0, {'head': (0, 0.05, -0.10), 'belly': (0, 0.20, 0), 'b1': (0, 0.15, 0)}, 1.15, -0.12, -0.25, 0.40),
     'hare': (1.14, 6.1, {'head': (0, 0.02, -0.35)}, 1.05, -0.05, -0.35), 'tahr': (1.12, 6.4, {'head': (0, 0.06, -0.20)}, 1.0, -0.20, -0.20), 'weasel': (0.78, 4.9, {'head': (0, -0.04, -0.35)}, 1.08, 0.0, -0.40),
@@ -261,9 +265,9 @@ PORTRAIT = {  # camera target height, distance, pose, scale, yaw, then how far a
 }
 TONE = {'bush': ((0.050, 0.115, 0.118), (0.42, 0.88, 0.90)), 'winter': (( 0.16, 0.225, 0.30), (0.62, 0.84, 1.0)), 'coast': ((0.17, 0.165, 0.135), (0.55, 0.85, 0.95)),
         'volcano': ((0.105, 0.040, 0.026), (1.0, 0.42, 0.16)), 'autumn': ((0.215, 0.120, 0.045), (1.0, 0.72, 0.36)), 'caves': ((0.012, 0.050, 0.075), (0.25, 0.80, 1.0)),
-        'meadow': ((0.150, 0.205, 0.095), (1.0, 0.72, 0.90)), 'swamp': ((0.082, 0.098, 0.050), (0.80, 1.0, 0.55)), 'desert': ((0.27, 0.150, 0.075), (1.0, 0.80, 0.52)),
+        'fields': ((0.34, 0.225, 0.095), (1.0, 0.82, 0.48)), 'meadow': ((0.150, 0.205, 0.095), (1.0, 0.72, 0.90)), 'swamp': ((0.082, 0.098, 0.050), (0.80, 1.0, 0.55)), 'desert': ((0.27, 0.150, 0.075), (1.0, 0.80, 0.52)),
         'geysers': ((0.190, 0.200, 0.190), (0.45, 0.95, 0.92)), 'fiord': ((0.050, 0.078, 0.105), (0.55, 0.70, 1.0))}
-HOME = {'bee': 'meadow', 'ant': 'meadow', 'millipede': 'meadow', 'hornet': 'meadow', 'hare': 'winter', 'tahr': 'winter', 'crab': 'coast', 'octopus': 'coast', 'jellyfish': 'coast', 'wasp': 'autumn', 'weasel': 'autumn', 'salamander': 'volcano', 'beetle': 'volcano', 'toad': 'geysers', 'dartfrog': 'geysers', 'otter': 'fiord', 'eel': 'fiord', 'stoat': 'winter', 'matriarch': 'winter', 'hedgehog': 'coast', 'bighog': 'coast', 'goat': 'volcano', 'stag': 'autumn', 'whitepossum': 'caves', 'ferret': 'geysers', 'wallaby': 'fiord', 'spider': 'caves', 'skitter': 'caves', 'centipede': 'caves',
+HOME = {'grasshopper': 'fields', 'ladybird': 'fields', 'sandlizard': 'fields', 'cornsnake': 'fields', 'pheasant': 'fields', 'bee': 'meadow', 'ant': 'meadow', 'millipede': 'meadow', 'hornet': 'meadow', 'hare': 'winter', 'tahr': 'winter', 'crab': 'coast', 'octopus': 'coast', 'jellyfish': 'coast', 'wasp': 'autumn', 'weasel': 'autumn', 'salamander': 'volcano', 'beetle': 'volcano', 'toad': 'geysers', 'dartfrog': 'geysers', 'otter': 'fiord', 'eel': 'fiord', 'stoat': 'winter', 'matriarch': 'winter', 'hedgehog': 'coast', 'bighog': 'coast', 'goat': 'volcano', 'stag': 'autumn', 'whitepossum': 'caves', 'ferret': 'geysers', 'wallaby': 'fiord', 'spider': 'caves', 'skitter': 'caves', 'centipede': 'caves',
         'leech': 'swamp', 'lizard': 'swamp', 'basilisk': 'swamp', 'croc': 'swamp', 'rattler': 'desert', 'viper': 'desert', 'scorpion': 'desert', 'cobra': 'desert'}
 
 
@@ -277,7 +281,7 @@ def portrait(kind, scale=1.0, samples=32):
     stage = {'bush': M.rock(0.6, 0.55), 'winter': M.rock(0.2, 0.2, (0.42, 0.50, 0.58), (0.80, 0.86, 0.92)), 'coast': M.rock(0.7, -1.0, (0.10, 0.085, 0.066), (0.30, 0.25, 0.19)),
              'volcano': M.rock(0.5, -1.2, (0.018, 0.015, 0.015), (0.075, 0.062, 0.058)), 'autumn': M.rock(0.3, 0.5), 'caves': M.rock(0.9, -1.2, (0.028, 0.036, 0.045), (0.10, 0.125, 0.145)),
              'swamp': M.rock(0.35, 0.8, (0.016, 0.018, 0.008), (0.060, 0.058, 0.026)), 'desert': M.rock(0.35, -1.2, (0.20, 0.095, 0.040), (0.46, 0.25, 0.115)),
-             'meadow': M.rock(0.25, 0.9, (0.030, 0.050, 0.012), (0.090, 0.130, 0.035)), 'geysers': M.rock(0.7, -1.2, (0.20, 0.155, 0.105), (0.46, 0.40, 0.31)), 'fiord': M.rock(0.95, 0.6, (0.026, 0.031, 0.036), (0.125, 0.138, 0.145))}[biome]
+             'fields': M.rock(0.25, -1.0, (0.13, 0.080, 0.032), (0.34, 0.225, 0.095)), 'meadow': M.rock(0.25, 0.9, (0.030, 0.050, 0.012), (0.090, 0.130, 0.035)), 'geysers': M.rock(0.7, -1.2, (0.20, 0.155, 0.105), (0.46, 0.40, 0.31)), 'fiord': M.rock(0.95, 0.6, (0.026, 0.031, 0.036), (0.125, 0.138, 0.145))}[biome]
     ground(rng, amp=0.4, mat=stage)
     slab = T.boulder(21, 2.0, 0.34, stage, res=0.03, sharp=0.9)
     slab.location = (0.1, 0, -0.52)
@@ -310,6 +314,14 @@ def portrait(kind, scale=1.0, samples=32):
             place(T.swamptree(np.random.default_rng(i), res=0.07), (x, y, -0.2), i * 1.7, k)
         for i, (x, y, k) in enumerate(((-2.9, 2.2, 1.0), (-3.2, -1.9, 1.1), (-3.6, 0.5, 1.2))):
             place(T.cattail(np.random.default_rng(i)), (x, y, 0.0), i * 2.0, k)
+    elif biome == 'fields':
+        for i in range(120):
+            x, y = -2.6 - 0.62 * (i // 10) - 0.2 * rng.random(), -4.6 + (i % 10) * 0.95 + 0.4 * rng.random()
+            place(T.tuft(rng, 'wheat' if y > 0 else 'barley'), (x, y, 0), i, 1.25 + 0.2 * rng.random())
+        for x, y, k in ((-5.0, 2.8, 1.25), (-6.6, -2.6, 1.4), (-9.0, 0.8, 1.6)):
+            place(T.sheaf(rng), (x, y, -0.1), x, k)
+        for i, (x, y) in enumerate(((-1.9, 1.7), (-2.2, -1.5), (-1.0, 2.2), (-2.5, 0.4), (-1.2, -2.1))):
+            place(T.wildflowers(rng, 'cornflower' if i % 2 else 'poppy'), (x, y, -0.02), i * 2.0, 0.95)
     elif biome == 'meadow':
         for i, (x, y, k, kind2) in enumerate(((-4.6, 2.6, 0.75, 1), (-5.6, -1.2, 0.85, 2), (-4.4, -3.6, 0.7, 3), (-7.6, 4.8, 1.2, 4), (-8.4, 0.8, 1.3, 3))):
             place(T.bloomtree(rng, kind2), (x, y, -0.2), i * 1.3, k)
@@ -358,7 +370,7 @@ def portrait(kind, scale=1.0, samples=32):
             b = T.boulder(60 + i, r, 1.15, M.rock(0.6, -1.0), res=0.04)
             b.location = (x, y, z)
     world((0.08, 0.17, 0.19), 0.40)
-    warm = (1.0, 0.50, 0.30) if kind in ('boar', 'matriarch', 'bighog', 'goat', 'stag', 'whitepossum', 'ferret', 'wallaby', 'croc', 'cobra', 'hornet') else (1.0, 0.80, 0.58)
+    warm = (1.0, 0.50, 0.30) if kind in ('boar', 'matriarch', 'bighog', 'goat', 'stag', 'whitepossum', 'ferret', 'wallaby', 'croc', 'cobra', 'hornet', 'pheasant') else (1.0, 0.80, 0.58)
     area((4.2, -3.6, 4.0), (0, 0, ty), 1.4, 400, warm)
     area((-4.0, 4.0, 5.0), (0, 0, ty), 2.0, 1150, rimc)
     area((-2.5, -5.0, 3.2), (0, 0, ty), 1.6, 360, rimc)
@@ -909,6 +921,47 @@ def icon(name, px=192, samples=40):
                 lathe('tooth', (0.62, 0.05 + 0.20 * i, 0.10 + s_ * (0.20 + 0.055 * i)), (0.1, 0.1, -s_), [(0, 0.075), (0.21, 0.0)], M.horn((0.95, 0.88, 0.70), (0.8, 0.6, 0.3)), 8)
         lathe('cup', (0, -0.86, -0.22), (0, 1, 0.12), [(-0.10, 0.03), (0.0, 0.18), (0.22, 0.30), (0.34, 0.26)], M.leather((0.10, 0.26, 0.04)), 14)
         tube('stem', [(0, -0.90, -0.24), (0, -1.10, -0.45), (0, -1.12, -1.0)], 0.07, M.leather((0.10, 0.26, 0.04)), 8, up=(1, 0, 0))
+    elif name == 'popper':
+        for i, (y, z, r_) in enumerate(((0.0, -0.46, 0.66), (-0.58, 0.42, 0.58), (0.52, 0.46, 0.60))):
+            c = C(0.1 * i, y, z)
+            if i:  # popped
+                s = Sculpt().ell(tuple(c), (r_ * 0.62,) * 3)
+                for j in range(9):
+                    d = T.unit_(C(0.5 + 0.8 * math.sin(j * 2.4), math.cos(j * 2.4), 1 - j / 4.5))
+                    s.ell(tuple(c + d * r_ * 0.62), (r_ * (0.36 + 0.07 * (j % 3)),) * 3, k=0.03)
+                s.mesh('pop', 0.022, M.leather((1.0, 0.80, 0.42)))
+                lathe('hull', c + C(r_ * 0.55, 0, -r_ * 0.55), (1, 0, -0.6), [(0, r_ * 0.30), (r_ * 0.22, r_ * 0.22), (r_ * 0.30, 0)], M.leather((0.85, 0.38, 0.03)), 14)
+            else:
+                g = lathe('corn', c - C(0, 0.30, 0.42), (0, 0.42, 0.90), [(0, 0.10), (0.10, 0.38), (0.42, 0.54), (0.74, 0.44), (0.94, 0.18), (1.0, 0)], M.leather((1.0, 0.26, 0.01)), 26)
+                tube('seam', [c + C(0.50, -0.18, -0.30), c + C(0.57, 0.0, 0.05), c + C(0.46, 0.14, 0.36)], 0.035, M.leather((0.55, 0.20, 0.02)), 7, taper=[0.3, 1, 0.3], up=(1, 0, 0))
+    elif name == 'scythe':
+        k = M.N('steel')
+        k.to((0.80, 0.86, 0.92, 1), 'Base Color').to(0.22, 'Roughness').to(0.9, 'Metallic')
+        V, F = [], []
+        for i in range(31):
+            t = i / 30
+            a = 2.75 - 2.0 * t
+            r0, w = 1.12, 0.40 * (1 - t) ** 0.75
+            for q, x in ((r0, 0.0), (r0 - w * 0.5, 0.05), (r0 - w, 0.0), (r0 - w * 0.5, -0.05)):
+                V.append((0.1 + x, 0.14 + math.cos(a) * q, -0.42 + math.sin(a) * q))
+        F = [[4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j] for i in range(30) for j in range(4)]
+        mesh_obj('blade', np.array(V), F, k.m)
+        tube('snath', [(0, -0.92, 0.05), (0, -0.50, -0.20), (0, 0.10, -0.60), (0, 0.80, -1.05)], 0.075, M.wood((0.42, 0.22, 0.09)), 12, up=(1, 0, 0))
+        tube('grip', [(0, -0.05, -0.50), (0.05, 0.12, -0.24)], 0.055, M.wood((0.30, 0.15, 0.06)), 10, up=(1, 0, 0))
+        tube('ring', [(0.10 * math.cos(a), -0.86 + 0.10 * math.sin(a) * 0.5, 0.02 - 0.10 * math.sin(a) * 0.9) for a in np.linspace(0, 6.283, 13)[:-1]], 0.035, M.leather((0.05, 0.05, 0.06)), 6, cyclic=True)
+        for i in range(5):
+            T.petals((0.16, 0.30 + 0.10 * i, -0.02 - 0.16 * i), 5, 0.24, 0.11, T.WHEAT * 1.2, T.WHEATTIP * 1.1, 0.7, 0.4, up=(0.5, 0.5, 0.8), seg=2, across=2, r0=0.0)
+    elif name == 'poppy':
+        red, hot = C(0.55, 0.008, 0.004), C(1.0, 0.055, 0.012)
+        T.petals((0, 0, 0), 3, 1.08, 1.75, red, hot, 0.10, 0.45, up=(1, 0, 0), r0=0.05, round_=5, cup=0.30, ruffle=0.09, seg=9, across=10, vein=0.10, edge=C(1, 0.20, 0.06), rng=rng)
+        T.petals((0.10, 0, 0), 3, 0.92, 1.45, red, hot, 0.35, 0.55, up=(1, 0, 0), turn=1.05, r0=0.05, round_=5, cup=0.35, ruffle=0.10, seg=9, across=10, vein=0.10, edge=C(1, 0.24, 0.08), rng=rng)
+        for i in range(46):
+            a, q = i * 2.39996, 0.30 + 0.13 * ((i * 7) % 10) / 10
+            lathe('thread', (0.34, math.cos(a) * q, math.sin(a) * q), (1, math.cos(a) * 0.5, math.sin(a) * 0.5), [(-0.02, 0.030), (0.06, 0.038), (0.11, 0)], M.leather((0.030, 0.010, 0.035)), 6)
+        lathe('pod', (0.18, 0, 0), (1, 0, 0), [(0, 0.10), (0.12, 0.21), (0.26, 0.20), (0.32, 0.24), (0.36, 0.22), (0.38, 0)], M.leather((0.26, 0.36, 0.12)), 24)
+        for i in range(9):
+            a = i / 9 * 6.283
+            tube('ray', [(0.57, 0, 0), (0.555, math.cos(a) * 0.20, math.sin(a) * 0.20)], 0.018, M.leather((0.05, 0.02, 0.05)), 5, up=(1, 0, 0))
     elif name == 'sunflower':
         T.petals((0, 0, 0), 15, 0.72, 0.36, C(0.95, 0.20, 0.0), C(1.0, 0.50, 0.0), 0.10, 0.25, up=(1, 0, 0), r0=0.42, round_=1.9, seg=5, rng=rng)
         T.petals((0.04, 0, 0), 15, 0.60, 0.32, C(0.98, 0.26, 0.0), C(1.0, 0.60, 0.01), 0.28, 0.25, up=(1, 0, 0), turn=0.21, r0=0.42, round_=1.9, seg=5, rng=rng)
@@ -924,7 +977,7 @@ def icon(name, px=192, samples=40):
     print('saved icon', name)
 
 
-ICONS = ['dandelion', 'snapdragon', 'sunflower', 'fern', 'frost', 'paua', 'kauri', 'mortar', 'hail', 'boomerang', 'huhu', 'dodge', 'call', 'trophy', 'grub', 'egg', 'nest', 'burrow', 'leaf', 'ember', 'glow', 'mud', 'wave', 'echo', 'lantern', 'dart', 'whip', 'pot', 'cactus', 'sand', 'vortex', 'flame', 'lavaball', 'steam', 'pocketgeyser', 'zap', 'buoy', 'blower', 'snowball', 'pincers', 'puffer', 'whirl', 'hive']
+ICONS = ['popper', 'scythe', 'poppy', 'dandelion', 'snapdragon', 'sunflower', 'fern', 'frost', 'paua', 'kauri', 'mortar', 'hail', 'boomerang', 'huhu', 'dodge', 'call', 'trophy', 'grub', 'egg', 'nest', 'burrow', 'leaf', 'ember', 'glow', 'mud', 'wave', 'echo', 'lantern', 'dart', 'whip', 'pot', 'cactus', 'sand', 'vortex', 'flame', 'lavaball', 'steam', 'pocketgeyser', 'zap', 'buoy', 'blower', 'snowball', 'pincers', 'puffer', 'whirl', 'hive']
 
 if __name__ == '__main__':
     what = sys.argv[1]

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lashTail, openPoppy, toxicPool } from './harvest';
 import { hurtAmount } from './fxTime';
 import type { ActorView, MapDescription, SoftBlast, ViewEvent, WorldSnapshot } from '../view/types';
 import { PX_PER_UNIT, cameraPosition, DEFAULT_RIG, groundHit, headingToYaw, PHONE_RIG, pushToGround, toScene, toWorld } from './coords';
@@ -241,7 +242,7 @@ export class View3D {
     this.lantern.color.set(mood.dark ? 0xcfe6ff : 0xffcf9a);
     const lit = map.cracks.length > 0 || map.lamps.length > 0;
     for (const l of this.spots) l.visible = lit;
-    this.terrain = map.cracks.length || map.piles.length || map.lamps.length || map.vents.length || map.blooms.length ? new Terrain(map, lit ? this.spots : []) : null;
+    this.terrain = map.cracks.length || map.piles.length || map.lamps.length || map.vents.length || map.blooms.length || map.grain.length ? new Terrain(map, lit ? this.spots : []) : null;
     if (this.terrain) this.mapGroup.add(this.terrain.group);
     this.lens.setMood(mood);
     this.renderer.toneMappingExposure = mood.grade.exposure * 1.05;
@@ -409,9 +410,22 @@ export class View3D {
         this.sparks.burst({ n: 60, at: p, color: 0xffcf50, speed: r * 2.6, up: 3.4, size: 0.16, life: 1300, gain: 2.2, gravity: 1.2, drag: 2.4, spread: 0.7 }, this.now);
         break;
       }
+      case 'straw': {
+        const r = u(e.radius);
+        const n = Math.min(40, Math.round(8 + r * 9));
+        this.smoke.burst({ n, at: at(e.x, e.y, 0.8), color: 0xf0c050, speed: r * 1.6 + 1.5, up: 4.5, size: 0.17, life: 900, alpha: 1, gravity: 7, drag: 2.2, spread: r * 0.6 }, this.now);
+        this.smoke.burst({ n: 4, at: at(e.x, e.y, 0.6), color: 0xe8d098, speed: r + 0.8, up: 1.2, size: 1.1, grow: 1.4, life: 620, alpha: 0.3, gravity: 0, drag: 2.5, spread: r * 0.5 }, this.now);
+        break;
+      }
       case 'splat': {
         const r = u(e.radius);
         const p = at(e.x, e.y, 0.7);
+        if (e.look === 'grain') {
+          // Popcorn.
+          this.smoke.burst({ n: 6, at: p, color: 0xfff4d8, speed: r * 2, up: 4.5, size: 0.42, life: 480, alpha: 1, gravity: 16, drag: 0.8, spread: 0.25 }, this.now);
+          this.sparks.burst({ n: 8, at: p, color: 0xffc040, speed: r * 2.6, up: 3, size: 0.14, life: 380, gain: 2.4, gravity: 10, drag: 1.4 }, this.now);
+          break;
+        }
         const m = mudStain(r * 0.85);
         m.position.x = p.x;
         m.position.z = p.z;
@@ -437,6 +451,22 @@ export class View3D {
             if (this.now < next) return;
             next = this.now + 70;
             this.sparks.burst({ n: 1, at: g.position.clone().setY(0.2), color: Math.random() < 0.5 ? 0xff6a1e : 0xffb040, speed: 0.7, up: 3.4, size: 0.22, life: 700, gain: 2.6, gravity: 1, spread: r * 0.75 }, this.now);
+          });
+          break;
+        }
+        if (e.look === 'toxic') {
+          const pool = toxicPool();
+          pool.position.copy(at(e.x, e.y, 0.06));
+          pool.renderOrder = 2;
+          pool.rotation.y = e.x + e.y;
+          let pop = 0;
+          add(pool, e.ms, (t) => {
+            const k = Math.min(1, t * 16, (1 - t) * 6);
+            pool.scale.setScalar(Math.max(0.01, r * (0.3 + 0.7 * k) * (1 + 0.03 * Math.sin(this.now / 190))));
+            pool.material.opacity = 0.9 * Math.min(1, k * 1.5);
+            if (this.now < pop) return;
+            pop = this.now + 150;
+            this.sparks.burst({ n: 1, at: pool.position.clone().setY(0.2), color: 0xa8ff30, speed: 0.4, up: 1.6, size: 0.17, life: 700, gain: 1.8, gravity: -0.4, spread: r * 0.7 }, this.now);
           });
           break;
         }
@@ -507,8 +537,10 @@ export class View3D {
         const dust = e.look ? SOFT[e.look] : e.scorch ? undefined : DUST[this.biome];
         if (dust) {
           // A sunflower is its own blast: no cloud to hide it, just a flash and earth flying.
-          if (e.look === 'petals') this.light(p, 0xffc040, 80, 260);
-          if (e.look !== 'petals') this.smoke.burst({ n: 14, at: p, color: dust[0], speed: r * 2.2, up: 2.2, size: r * 0.5, grow: 1.6, life: 800, alpha: 0.5, gravity: -0.4, drag: 3, spread: r * 0.5 }, this.now);
+          const bloom = e.look === 'petals' || e.look === 'poppy';
+          if (bloom) this.light(p, e.look === 'poppy' ? 0xff5030 : 0xffc040, 80, 260);
+          if (e.look === 'poppy') this.sparks.burst({ n: 40, at: p, color: 0x9a70ff, speed: r * 2.2, up: 3, size: 0.17, life: 1500, gain: 2, gravity: 0.6, drag: 2.4, spread: r * 0.5 }, this.now); // sleepy seeds
+          if (!bloom) this.smoke.burst({ n: 14, at: p, color: dust[0], speed: r * 2.2, up: 2.2, size: r * 0.5, grow: 1.6, life: 800, alpha: 0.5, gravity: -0.4, drag: 3, spread: r * 0.5 }, this.now);
           this.smoke.burst({ n: 26, at: p, color: dust[1], speed: r * 2.8, up: r * 2.6, size: 0.3, life: 700, alpha: 1, gravity: 18, drag: 0.8, spread: r * 0.4 }, this.now);
           break;
         }
@@ -841,6 +873,15 @@ export class View3D {
         item.rotation.set(Math.sin(s.time / 40) * 0.035, 0, Math.sin(s.time / 53) * 0.035);
         if (Math.random() < 0.35) this.sparks.burst({ n: 1, at: new THREE.Vector3(pos.x, 1.2, pos.z), color: 0xffc030, speed: 3, up: 1.6, size: 0.16, life: 420, gain: 1.8, gravity: 0, spread: 1 }, this.now);
       }
+      if (p.kind === 'tail') lashTail(item, s.time);
+      if (p.kind === 'poppy') {
+        const size = p.size ?? 1;
+        const tall = size ** 0.4;
+        item.scale.set(size, tall, size);
+        (obj.userData.head as THREE.Object3D).rotation.y = size * 0.35;
+        openPoppy(obj.userData.head as THREE.Object3D, size);
+        this.sparks.burst({ n: 2, at: new THREE.Vector3(pos.x, tall, pos.z), color: 0xff5030, speed: 2 * size, up: 2, size: 0.18, life: 420, gain: 2, gravity: 2, spread: size }, this.now);
+      }
       if (p.kind === 'sunflower') {
         const size = p.size ?? 1;
         const tall = size ** 0.45; // more wide than tall, so that it stays over the ground it hits
@@ -1042,6 +1083,7 @@ export class View3D {
     if (this.biome === 'winter') g.add(buildBolt('flurry'), buildProjectile('snowball', true), buildProp('snowball'), buildProp('ice'));
     if (this.biome === 'coast') g.add(buildBolt('pincers'), buildBolt('spine'), buildProp('puffer'), inkBlob(), inkPool());
     if (this.biome === 'autumn') g.add(buildBolt('leafwhirl'), buildBolt('bee'), buildProp('hive'));
+    if (this.biome === 'fields') g.add(buildBolt('grain'), buildBolt('scythe'), buildProp('poppy'), buildProp('tail'), buildProjectile('plume', true));
     if (this.biome === 'meadow') g.add(buildBolt('dandelion'), buildBolt('snapdragon'), buildProp('sunflower'), buildProjectile('stinger', true));
     if (this.biome === 'swamp') g.add(buildBolt('dart'), buildBolt('whip'), buildLob('pot'), buildProjectile('spit', true));
     if (this.biome === 'desert') g.add(buildBolt('cactus'), buildBolt('sandpuff'), buildLob('vortex'), buildProp('vortex'), buildProjectile('venom', true));
@@ -1208,8 +1250,8 @@ export class View3D {
 const MARK_ID = 1e9;
 /** Dust and clods of maps where bosses and tails hit soft ground. */
 /** What flies about when something bursts without fire: a cloud, and drops or clods. */
-const SOFT: Record<SoftBlast, [cloud: number, drops: number]> = { spray: [0xd4f0ff, 0xffd070], snow: [0xf4faff, 0xffffff], honey: [0xf0c060, 0xe89a18], petals: [0xffe9a0, 0xffb020] };
-const DUST: Partial<Record<Biome, [dust: number, clods: number]>> = { swamp: [0x6a6440, 0x2e2814], desert: [0xe8bc80, 0xb07840], geysers: [0xe6d8ba, 0x9a7c52], fiord: [0x9ab0b8, 0x3e4a44] };
+const SOFT: Record<SoftBlast, [cloud: number, drops: number]> = { spray: [0xd4f0ff, 0xffd070], snow: [0xf4faff, 0xffffff], honey: [0xf0c060, 0xe89a18], petals: [0xffe9a0, 0xffb020], poppy: [0xff9a80, 0xff3018] };
+const DUST: Partial<Record<Biome, [dust: number, clods: number]>> = { fields: [0xdcb878, 0xf0c050], swamp: [0x6a6440, 0x2e2814], desert: [0xe8bc80, 0xb07840], geysers: [0xe6d8ba, 0x9a7c52], fiord: [0x9ab0b8, 0x3e4a44] };
 const DIGS: ReadonlySet<EnemyKind> = new Set<EnemyKind>(['matriarch', 'viper', 'croc']);
 const SHADE_ID = 2e9;
 const WAVE_ID = 3e9;

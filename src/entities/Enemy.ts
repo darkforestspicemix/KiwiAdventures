@@ -18,13 +18,13 @@ export interface Errand {
 }
 
 /** How much bigger the wanted ones are than the rest of their kind. */
-const WANTED_SIZE: Partial<Record<EnemyKind, number>> = { rat: 1.75, stoat: 1.7, hedgehog: 1.65, cat: 1.5, dog: 1.35, spider: 1.4, skitter: 2.1, lizard: 1.45, basilisk: 1.6, rattler: 1.5, salamander: 1.45, beetle: 1.6, toad: 1.45, dartfrog: 2.1, eel: 1.45, otter: 1.5, hare: 1.7, tahr: 1.35, crab: 1.45, octopus: 1.45, jellyfish: 1.9, wasp: 2, weasel: 1.65, bee: 2.1, ant: 2, millipede: 1.45 };
+const WANTED_SIZE: Partial<Record<EnemyKind, number>> = { rat: 1.75, stoat: 1.7, hedgehog: 1.65, cat: 1.5, dog: 1.35, spider: 1.4, skitter: 2.1, lizard: 1.45, basilisk: 1.6, rattler: 1.5, salamander: 1.45, beetle: 1.6, toad: 1.45, dartfrog: 2.1, eel: 1.45, otter: 1.5, hare: 1.7, tahr: 1.35, crab: 1.45, octopus: 1.45, jellyfish: 1.9, wasp: 2, weasel: 1.65, bee: 2.1, ant: 2, millipede: 1.45, grasshopper: 2, ladybird: 1.5, sandlizard: 1.6, cornsnake: 1.5 };
 
 const WARNING = 0xe0583a;
 const FROST = 0xa8dcff;
 
 const WARN: Partial<Record<EnemyKind, [SfxName, number]>> = {
-  cat: ['warn-cat', 1], dog: ['warn-dog', 1], spider: ['warn-spider', 0.8], centipede: ['warn-centipede', 1], lizard: ['warn-lizard', 0.9], basilisk: ['warn-basilisk', 0.8], rattler: ['warn-rattler', 1], scorpion: ['warn-scorpion', 0.9], salamander: ['warn-salamander', 0.9], beetle: ['warn-beetle', 0.8], toad: ['warn-toad', 1], eel: ['warn-eel', 0.9], otter: ['warn-otter', 0.9], hare: ['warn-hare', 0.8], tahr: ['warn-tahr', 1], crab: ['warn-crab', 0.9], octopus: ['warn-octopus', 0.9], wasp: ['warn-wasp', 0.7], weasel: ['warn-weasel', 0.9], croc: ['roar-croc', 0.45], cobra: ['roar-cobra', 0.45], boar: ['roar-boar', 0.45], matriarch: ['roar-matriarch', 0.4], bighog: ['roar-bighog', 0.45], stag: ['roar-stag', 0.4], whitepossum: ['roar-whitepossum', 0.4], goat: ['roar-goat', 0.45], ferret: ['roar-ferret', 0.4], wallaby: ['roar-wallaby', 0.45], bee: ['warn-bee', 0.7], millipede: ['warn-millipede', 0.9], hornet: ['roar-hornet', 0.4],
+  cat: ['warn-cat', 1], dog: ['warn-dog', 1], spider: ['warn-spider', 0.8], centipede: ['warn-centipede', 1], lizard: ['warn-lizard', 0.9], basilisk: ['warn-basilisk', 0.8], rattler: ['warn-rattler', 1], scorpion: ['warn-scorpion', 0.9], salamander: ['warn-salamander', 0.9], beetle: ['warn-beetle', 0.8], toad: ['warn-toad', 1], eel: ['warn-eel', 0.9], otter: ['warn-otter', 0.9], hare: ['warn-hare', 0.8], tahr: ['warn-tahr', 1], crab: ['warn-crab', 0.9], octopus: ['warn-octopus', 0.9], wasp: ['warn-wasp', 0.7], weasel: ['warn-weasel', 0.9], croc: ['roar-croc', 0.45], cobra: ['roar-cobra', 0.45], boar: ['roar-boar', 0.45], matriarch: ['roar-matriarch', 0.4], bighog: ['roar-bighog', 0.45], stag: ['roar-stag', 0.4], whitepossum: ['roar-whitepossum', 0.4], goat: ['roar-goat', 0.45], ferret: ['roar-ferret', 0.4], wallaby: ['roar-wallaby', 0.45], bee: ['warn-bee', 0.7], millipede: ['warn-millipede', 0.9], hornet: ['roar-hornet', 0.4], grasshopper: ['warn-grasshopper', 0.8], ladybird: ['warn-ladybird', 0.8], sandlizard: ['warn-sandlizard', 0.8], cornsnake: ['warn-cornsnake', 0.9], pheasant: ['roar-pheasant', 0.4],
 };
 
 /** What enemies may ask of the game scene. */
@@ -68,8 +68,12 @@ export interface EnemyHost {
   electrify(x: number, y: number, radius: number, damage: number): boolean;
   /** Its feet have gone to sleep. */
   numbKiwi(mul: number, ms: number): void;
-  /** Got hold of it: it hardly moves until a dodge breaks it free. */
-  holdKiwi(mul: number, ms: number): void;
+  /** Got hold of it: it hardly moves until a dodge breaks it free. `cry`: what is shown over it. */
+  holdKiwi(mul: number, ms: number, cry?: string): void;
+  /** A puddle that burns whoever stands in it, so much every `everyMs`. */
+  toxicPool(x: number, y: number, radius: number, ms: number, damage: number, everyMs: number): void;
+  /** A lizard's tail, wriggling where it fell. */
+  dropTail(x: number, y: number, rotation: number, ms: number, size: number): void;
   /** A snowball starts to roll, and flattens whoever is in the way. */
   rollBall(from: Target, angle: number): void;
   /** Ink flies to `to`, in `ms`, and leaves a puddle there. */

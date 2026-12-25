@@ -176,6 +176,7 @@ const ICON: Record<string, string> = {
   Flame: 'flame', Lava: 'lavaball', Steam: 'steam', Geyser: 'pocketgeyser', Spark: 'zap', Buoy: 'buoy',
   Blower: 'blower', Snowball: 'snowball', Pincers: 'pincers', Puffer: 'puffer', Whirl: 'whirl', Hive: 'hive',
   Dandelion: 'dandelion', Snapdragon: 'snapdragon', Sunflower: 'sunflower',
+  Popper: 'popper', Scythe: 'scythe', Poppy: 'poppy',
 };
 
 /** Texture of a weapon's picture, from its short name. */

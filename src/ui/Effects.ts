@@ -46,6 +46,11 @@ const FUR: Record<EnemyKind, number> = {
   ant: 0xb0401c,
   millipede: 0x7a3ac0,
   hornet: 0xff8a14,
+  grasshopper: 0x7ac030,
+  ladybird: 0xe02a18,
+  sandlizard: 0x4ab03c,
+  cornsnake: 0xe8842a,
+  pheasant: 0xd87a28,
 };
 
 /** Particles, the hurt flash and scorch marks. Purely visual: nothing here affects gameplay. */
@@ -189,11 +194,11 @@ export class Effects {
   }
 
   /** A ball of mud bursting. */
-  splat(x: number, y: number, radius: number): void {
-    this.bus.emit({ type: 'splat', x, y, radius });
-    this.sparks.particleTint = 0x7a4e2c;
-    this.sparks.emitParticleAt(x, y, 12);
-    const mark = this.scene.add.circle(x, y, radius, 0x6e4322, 0.55).setDepth(2);
+  splat(x: number, y: number, radius: number, look: 'mud' | 'grain' = 'mud'): void {
+    this.bus.emit({ type: 'splat', x, y, radius, look });
+    this.sparks.particleTint = look === 'grain' ? 0xffe9b0 : 0x7a4e2c;
+    this.sparks.emitParticleAt(x, y, look === 'grain' ? 5 : 12);
+    const mark = this.scene.add.circle(x, y, radius, look === 'grain' ? 0xfff0c0 : 0x6e4322, look === 'grain' ? 0.35 : 0.55).setDepth(2);
     this.scene.tweens.add({ targets: mark, alpha: 0, scale: { from: 0.6, to: 1 }, duration: 500, ease: 'Cubic.Out', onComplete: () => mark.destroy() });
   }
 

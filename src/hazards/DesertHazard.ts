@@ -4,8 +4,7 @@ import { t } from '../i18n';
 import { stormAt } from '../systems/hazards';
 import type { Vec2 } from '../systems/movement';
 import type { MapDescription, TerrainView } from '../view/types';
-import { Hazard, type Ground, type HazardHost } from './Hazard';
-import { pools } from './SwampHazard';
+import { Hazard, pools, type Ground, type HazardHost } from './Hazard';
 
 const D = DESERT;
 

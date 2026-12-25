@@ -207,6 +207,30 @@ export const GALLERY: GalleryEntry[] = [
     tip: 'Shots do little to the wheel. A blast or a cloud of pollen tips it over, and its belly is soft.',
   },
   {
+    id: 'grasshopper', name: 'Grasshopper', sprite: 'grasshopper', role: 'Predator',
+    description: 'Practises the violin all summer. Has never once been asked to play.',
+    attacks: 'Rubs its legs together, leaps high over everything, and lands feet first where you stood.',
+    tip: 'Leave the circle and turn round: it needs a moment to sort out its legs. A rolling bale takes the whole orchestra.',
+  },
+  {
+    id: 'ladybird', name: 'Toxic Ladybird', sprite: 'ladybird', role: 'Predator',
+    description: 'Everyone says it brings luck. Nobody says to whom.',
+    attacks: 'Hard as a helmet while its wings are shut. Takes off over your head and drops a trail of green puddles that burn.',
+    tip: 'Save your shots for when the wings open, and for the rest after it lands. A blast opens them, too.',
+  },
+  {
+    id: 'sandlizard', name: 'Sand Lizard', sprite: 'sandlizard', role: 'Predator',
+    description: 'Runs, stops, looks. Runs, stops, looks. The tail is only on loan.',
+    attacks: 'Comes in quick dashes and bites in a straight line. Badly hurt it leaves its tail wriggling on the ground, runs off, and comes back even faster.',
+    tip: 'Step off the line when you see the "!". Then hit hard: the Scythe leaves it no time to think about its tail.',
+  },
+  {
+    id: 'cornsnake', name: 'Corn Snake', sprite: 'cornsnake', role: 'Predator',
+    description: 'Not venomous at all. It simply loves a good hug.',
+    attacks: 'Winds its way through the grain, shoots out in a straight line, and squeezes whoever it catches.',
+    tip: 'Dodge, and the coils fly apart: it lies there seeing stars. Better still, mow the grain and see it coming.',
+  },
+  {
     id: 'boar', name: 'Wild Boar', sprite: 'boar', role: 'Boss',
     description: 'Boss of the Native Bush. Immovable, bristly and short-tempered.',
     attacks: 'Charge; stomp (red circle); squeals for rats. Enraged below 40% health.',
@@ -229,6 +253,12 @@ export const GALLERY: GalleryEntry[] = [
     description: 'Boss of the Spring Meadow. Every flower here belongs to it. It has never asked the flowers.',
     attacks: 'Dives sting first onto red circles; fires fans of stings; sweeps low across the meadow and drops stings to both sides; "BZZZZZ!" calls bees.',
     tip: 'Count the dives: after the last one its sting is stuck in the ground, and it takes 1.5× damage. Puffbloom pollen brings it down, too.',
+  },
+  {
+    id: 'pheasant', name: 'Great Pheasant', sprite: 'pheasant', role: 'Boss',
+    description: 'Boss of the Summer Fields. Took the hat from the scarecrow, and the scarecrow has not dared to say a word.',
+    attacks: 'Runs you down, head first; throws rings of tail feathers with moving gaps; flutters up and lands claws first on red circles; "KOK-KOK-KOK!" calls grasshoppers.',
+    tip: 'It turns badly at full speed: let it run into a sheaf. After its last pounce it is out of breath and takes 1.5× damage.',
   },
   {
     id: 'whitepossum', name: 'White Possum', sprite: 'whitepossum', role: 'Boss',

@@ -12,6 +12,7 @@ import { Vents } from './waterworks';
 /** What makes the new worlds move: lava, leaf piles, lantern mushrooms, glow-worms, falling rock. */
 
 import { Blooms } from './blooms';
+import { Harvest } from './harvest';
 
 const u = (px: number) => px / PX_PER_UNIT;
 
@@ -232,6 +233,7 @@ export class Terrain {
   private lamps: { at: THREE.Vector3 }[];
   private vents: Vents | null = null;
   private blooms: Blooms | null = null;
+  private harvest: Harvest | null = null;
   private time = 0;
 
   constructor(
@@ -256,6 +258,7 @@ export class Terrain {
     }
     if (map.vents.length) this.group.add((this.vents = new Vents(map.vents)).group);
     if (map.blooms.length) this.group.add((this.blooms = new Blooms(map.blooms)).group);
+    if (map.grain.length) this.group.add((this.harvest = new Harvest(map.grain)).group);
     this.lamps = map.lamps.map((p, i) => {
       const at = new THREE.Vector3(u(p.x), 0, u(p.y));
       const src = model('mushrooms');
@@ -302,6 +305,7 @@ export class Terrain {
     });
     if (view.vents) this.vents?.update(view.vents, now, dt, kiwi, sparks, smoke);
     if (view.blooms) this.blooms?.update(view.blooms, now, dt, sparks);
+    this.harvest?.update(view, now, dt, kiwi, smoke);
     if (!this.lights.length) return;
     // The few real lights go where they matter most: the newest shots, then whatever glows nearest to the kiwi.
     const glowing = this.cracks.length
