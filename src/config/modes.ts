@@ -31,6 +31,9 @@ export const DEFAULT_MODE: ModeId = 'normal';
 /** Five numbered waves on a map, the boss last, with or without goals. */
 export const isJourney = (mode: ModeId): boolean => mode === 'normal' || mode === 'campaign' || mode === 'biome';
 
+/** Portals after a map's boss: Normal just goes on to the next map, the other modes let the player choose. */
+export const portalsIn = (mode: ModeId): number => (mode === 'normal' ? 1 : 2);
+
 export interface Round {
   wave: number;
   /** null: a plain fight, or the boss. */

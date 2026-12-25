@@ -4,7 +4,7 @@ Decisions agreed for the next phase.
 
 ## Run structure
 - Every 5 waves is a **chapter**: one map, ending in a boss on the 5th wave.
-- After a boss: **choose 1 of 3 upgrade cards** → **two portals** open → walk through one to the map of your choice. A run is always three maps long; more maps mean more routes, not longer runs.
+- After a boss: **choose 1 of 3 upgrade cards** → a **portal** opens to the next map (Normal), or **two**, and you walk through the one of your choice (the other modes). A run is always three maps long; more maps mean more routes, not longer runs.
 - Health, score, Kiwi Call charge and upgrades carry over between maps.
 - After the third map the game **ends with a prize screen** (no endless mode).
 

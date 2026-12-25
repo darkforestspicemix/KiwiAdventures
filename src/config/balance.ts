@@ -2499,7 +2499,7 @@ export const UPGRADE_TUNING = {
 export const CHAPTER_FLOW = {
   afterBossMs: 1500,
   portalRadius: 34,
-  portalAwayPx: 250, // how far to the left and right of the kiwi they open
+  portalAwayPx: 250, // how far to the side of the kiwi they open
   travelFadeMs: 600,
 };
 

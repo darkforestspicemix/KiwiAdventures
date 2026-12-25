@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AUTUMN, CAVES, ENEMIES, FERRET, FIORD, GEYSERS, GOAT, KIWI, STAG, VOLCANO, WALLABY, WEAPONS, WHITE_POSSUM } from '../src/config/balance';
 import { CHAPTERS, castOf } from '../src/config/chapters';
 import { DIFFICULTIES } from '../src/config/difficulty';
-import { BOUNTIES } from '../src/config/modes';
+import { BOUNTIES, portalsIn } from '../src/config/modes';
 import { crackAt, distanceToPath, evenGaps, fanAngles, landingSpot, nextTurn, sparkChain, ventAt, waveHits } from '../src/systems/hazards';
 import { upgradeMainWeapon } from '../src/systems/upgrades';
 import { loadWorlds, markWorld, offerWays } from '../src/systems/worlds';
@@ -132,13 +132,21 @@ describe('the new worlds', () => {
 });
 
 describe('the portals', () => {
-  it('open two different ways, somewhere new first', () => {
+  it('open one way or two different ones, somewhere new first', () => {
     for (let k = 0; k < 40; k++) {
       const ways = offerWays([2, 5, 7], (c) => c === 7, Math.random);
       expect(ways.length).toBe(2);
       expect(ways[0]).toBe(7);
       expect([2, 5]).toContain(ways[1]);
     }
+    // Normal: one way on, new if there is any; once all are known, any of them
+    expect([portalsIn('normal'), portalsIn('campaign'), portalsIn('bossRush')]).toEqual([1, 2, 2]);
+    const drawn = new Set<number>();
+    for (let k = 0; k < 200; k++) {
+      expect(offerWays([2, 5, 7], (c) => c === 7, Math.random, 1)).toEqual([7]);
+      offerWays([2, 5, 7], () => false, Math.random, 1).forEach((to) => drawn.add(to));
+    }
+    expect([...drawn].sort()).toEqual([2, 5, 7]);
     expect(offerWays([], () => true, Math.random)).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ export interface ChapterDef {
   name: string;
   /** How far into a run it comes, from 0: sets its waves, and with them how hard it is. */
   stage: number;
-  /** Where its portals can lead (indices in CHAPTERS); two of them open, see systems/worlds. None: the run ends here. */
+  /** Where its portals can lead (indices in CHAPTERS); one opens in Normal, two in the other modes (see systems/worlds). None: the run ends here. */
   next: number[];
   subtitle: string;
   mapSeed: number;
@@ -29,7 +29,7 @@ export interface ChapterDef {
 }
 
 /**
- * The worlds. A run goes through one of each stage, and the player picks the way at the portals:
+ * The worlds. A run goes through one of each stage, drawn in Normal; in the other modes the player picks the way at two portals:
  *   Native Bush → Winter Alps   → The Coast, the Volcano, the Stormy Fiord or the Desert
  *               → Autumn Forest → Glow-worm Caves, the Volcano or the Stormy Fiord
  *               → Geyser Fields → The Coast, Glow-worm Caves, the Volcano or the Desert

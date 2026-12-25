@@ -150,7 +150,7 @@ Enemies that attack show **!** first, so every hit can be avoided.
 
 ## Chapters, upgrades and the ending
 
-Every 5 waves is a chapter: one map ending in a boss. After the boss (and after every goal reached, see below), **choose 1 of 3 upgrade cards**, then choose a way on: **two portals** open, each to a different map, with a sign that says where it leads and who the boss is. Health, score, Kiwi Call charge and upgrades carry over. Main-weapon upgrades apply to slot 1, whichever weapon is in it. Beat the last chapter's boss to win the **Golden Kiwi**.
+Every 5 waves is a chapter: one map ending in a boss. After the boss (and after every goal reached, see below), **choose 1 of 3 upgrade cards**, then a **portal** opens to the next map, with a sign that says where it leads and who the boss is. In Normal there is one, to a map you haven't seen yet if there is any; in the other modes there are **two**, and you choose the way. Health, score, Kiwi Call charge and upgrades carry over. Main-weapon upgrades apply to slot 1, whichever weapon is in it. Beat the last chapter's boss to win the **Golden Kiwi**.
 
 | Group | Upgrades |
 |---|---|

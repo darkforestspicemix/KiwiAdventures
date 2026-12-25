@@ -5,7 +5,7 @@ import { distanceToPath, landingSpot } from '../systems/hazards';
 import { inEllipse, type Ellipse } from '../systems/terrain';
 import { TideCycle, waterLine } from '../systems/coast';
 import type { EnemyKind, EnemyMixEntry, GoalKind } from '../config/balance';
-import { GOAL_LOST, GOAL_WON, MODES, bountyOf, cardsFor, goalOf, isJourney, isLastRound, mixFor, roundNumber, type ModeId } from '../config/modes';
+import { GOAL_LOST, GOAL_WON, MODES, bountyOf, cardsFor, goalOf, isJourney, isLastRound, mixFor, portalsIn, roundNumber, type ModeId } from '../config/modes';
 import type { Hazard, HazardHost } from '../hazards/Hazard';
 import { AutumnHazard } from '../hazards/AutumnHazard';
 import { CavesHazard } from '../hazards/CavesHazard';
@@ -236,7 +236,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   private mix: EnemyMixEntry[] = [];
   /** The 2D view's rain. */
   private rain: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
-  /** Where this map's portals lead: two of the ways on, drawn when the map begins. */
+  /** Where this map's portals lead: one or two of the ways on, drawn when the map begins. */
   private ways: number[] = [];
   private leaving = false;
   /** What this wave is about, besides surviving; null in a plain fight. */
@@ -390,7 +390,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     this.web = this.add.image(0, 0, 'webbed').setDepth(11).setVisible(false);
     this.waterRings = new RingWaves(this, this.kiwi, (n) => this.over || this.hurtKiwi(n));
     const been = loadWorlds();
-    this.ways = offerWays(this.chapter.next, (to) => !been.has(CHAPTERS[to].id), this.rng);
+    this.ways = offerWays(this.chapter.next, (to) => !been.has(CHAPTERS[to].id), this.rng, portalsIn(this.run.mode));
     // Guards of a wanted animal are called in too, but they stay at its side: only a boss tells its helpers to hide.
     this.spawner.onArrival = (e, called) => {
       if (!called || this.boss) this.hazard?.onArrival(e, called);
@@ -753,15 +753,16 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     this.weapons = this.buildLoadout();
   }
 
-  /** Opens the ways on to the left and right of the kiwi, like a fork in the path, so that both can be seen and compared. */
+  /** Opens the way on beside the kiwi; or two, to its left and right, like a fork in the path, so that both can be seen and compared. */
   private openPortals(): void {
     const next = this.ways;
     const away = CHAPTER_FLOW.portalAwayPx;
     const visited = loadWorlds();
     const midX = Phaser.Math.Clamp(this.kiwi.x, away + 110, WORLD.width - away - 110);
     const y0 = Phaser.Math.Clamp(this.kiwi.y, 170, WORLD.height - 170);
+    const only = next.length === 1 && this.kiwi.x < WORLD.width / 2; // a single one: where there is more room
     next.forEach((to, i) => {
-      const { x, y } = this.clearSpotNear(midX + (i ? away : -away), y0);
+      const { x, y } = this.clearSpotNear(midX + (i || only ? away : -away), y0);
       this.portals.open(to, x, y, !visited.has(CHAPTERS[to].id));
     });
     sfx.play('portalOpen');
