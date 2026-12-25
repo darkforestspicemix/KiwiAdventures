@@ -7,9 +7,9 @@ export type Biome = 'bush' | 'winter' | 'coast' | 'autumn' | 'caves' | 'volcano'
 export interface ChapterDef {
   id: string;
   name: string;
-  /** How far into a run it comes, from 0: sets its waves, and with them how hard it is. */
+  /** How far into a run it comes, from 0: sets its waves, and with them how hard it is. In Normal all maps of a stage come before the next. */
   stage: number;
-  /** Where its portals can lead (indices in CHAPTERS); one opens in Normal, two in the other modes (see systems/worlds). None: the run ends here. */
+  /** Where its two portals can lead (indices in CHAPTERS). None: the run ends here. Normal has a way of its own, through every map (see waysOn). */
   next: number[];
   subtitle: string;
   mapSeed: number;
@@ -29,7 +29,7 @@ export interface ChapterDef {
 }
 
 /**
- * The worlds. A run goes through one of each stage, drawn in Normal; in the other modes the player picks the way at two portals:
+ * The worlds. Normal goes through them all. In the other modes a run is one of each stage, and the player picks the way at two portals:
  *   Native Bush → Winter Alps   → The Coast, the Volcano, the Stormy Fiord or the Desert
  *               → Autumn Forest → Glow-worm Caves, the Volcano or the Stormy Fiord
  *               → Geyser Fields → The Coast, Glow-worm Caves, the Volcano, the Desert or the Summer Fields
@@ -230,7 +230,7 @@ export const CHAPTERS: ChapterDef[] = [
   },
 ];
 
-/** Worlds in one run, whichever way it goes. */
+/** Worlds in one run of any mode but Normal, whichever way it goes. */
 export const STAGES = 1 + Math.max(...CHAPTERS.map((c) => c.stage));
 
 /** First wave number of a chapter (1-based waves, 0-based chapters). */

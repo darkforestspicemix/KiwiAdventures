@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ENEMIES, KIWI, type EnemyKind } from '../config/balance';
+import { ENEMIES, KIWI, WAVES, type EnemyKind } from '../config/balance';
 import { GALLERY, type GalleryEntry } from '../config/gallery';
 import { sfx } from '../audio/sfx';
 import { firstAppearance, loadMet } from '../systems/bestiary';
@@ -201,7 +201,7 @@ export class GalleryScene extends Phaser.Scene {
     }
     const enemy = g.id === 'kiwi' ? null : ENEMIES[g.id as EnemyKind];
     const first = enemy ? firstAppearance(g.id as EnemyKind) : null;
-    this.role.setText((first ? t('{role}  ·  FROM WAVE {wave}, {map}', { role: t(g.role), wave: first.wave, map: t(first.chapter) }) : t(g.role)).toUpperCase()).setColor(ROLE_COLOR[g.role]).setScale(1);
+    this.role.setText((first ? t('{role}  ·  {map}, FROM WAVE {wave} OF {all}', { role: t(g.role), all: WAVES.bossEvery, wave: ((first.wave - 1) % WAVES.bossEvery) + 1, map: t(first.chapter) }) : t(g.role)).toUpperCase()).setColor(ROLE_COLOR[g.role]).setScale(1);
     this.role.setScale(Math.min(1, this.textW / this.role.width));
     this.title.setText(t(g.name).toUpperCase());
     let y = this.title.y + this.title.height + 8;

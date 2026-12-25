@@ -22,7 +22,7 @@ import { createRng } from '../systems/rng';
 import { pixelRatio, ResolutionScaler, type Quality } from '../view/quality';
 import { isTouch, onStage, stage } from '../view/stage';
 import { castOf, CHAPTERS, type Biome, type ChapterDef } from '../config/chapters';
-import { hasPlace, loadCharacters, loadPlace, model } from './assets';
+import { hasPlace, keepOnly, loadCharacters, loadPlace, model } from './assets';
 
 const u = (px: number) => px / PX_PER_UNIT;
 
@@ -261,6 +261,7 @@ export class View3D {
       if (obj.userData.canopy) this.canopies.push(obj);
       this.mapGroup.add(obj);
     }
+    keepOnly(this.cast, map.biome);
   }
 
   /** Visual effect from the game: build it now, animate it in render(). */

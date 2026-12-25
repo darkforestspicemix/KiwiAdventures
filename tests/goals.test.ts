@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GOALS, WAVES } from '../src/config/balance';
 import { castOf, CHAPTERS } from '../src/config/chapters';
 import { BASELINE, DIFFICULTIES } from '../src/config/difficulty';
-import { BOUNTIES, bountyOf, cardsFor, DEFAULT_MODE, mixFor, firstWaveOf, goalOf, isLastRound, MODES, roundNumber, roundsOf } from '../src/config/modes';
+import { BOUNTIES, bountyOf, cardsFor, DEFAULT_MODE, mixFor, firstWaveOf, goalOf, isLastRound, mapsIn, MODES, roundNumber, roundsOf, waysOn } from '../src/config/modes';
 import { bestSlot, readBest, recordBest } from '../src/systems/bestScore';
 import { atEdge, clock, exitPoint, fleePoint, Forage, Nest, raceTime, Trail } from '../src/systems/goals';
 import { createRng } from '../src/systems/rng';
@@ -111,6 +111,33 @@ describe('modes', () => {
       expect(r.every((x) => x.goal === null)).toBe(true);
     }
     expect(nextChapter(newRun(), { score: 0, kills: 0, health: 100, callCharge: 0 }, 1).mode).toBe('normal');
+  });
+
+  it('goes through every map there is in Normal, easier ones first, whichever way it is drawn', () => {
+    for (let k = 0; k < 60; k++) {
+      let run = newRun();
+      const waves: number[] = [];
+      for (let ways = [0]; ways.length; ways = waysOn('normal', run.chapter, run.path)) {
+        if (waves.length) run = nextChapter(run, { score: 0, kills: 0, health: 100, callCharge: 0 }, ways[Math.floor(Math.random() * ways.length)]);
+        waves.push(...roundsOf('normal', run.chapter).map((r) => roundNumber('normal', run.chapter, r.wave, run.path)));
+      }
+      const all = [...run.path, run.chapter];
+      expect([...all].sort((a, b) => a - b)).toEqual(CHAPTERS.map((_, i) => i));
+      const stages = all.map((c) => CHAPTERS[c].stage);
+      expect(stages).toEqual([...stages].sort());
+      expect(waves).toEqual(Array.from({ length: mapsIn('normal') * 5 }, (_, i) => i + 1));
+    }
+  });
+
+  it('gets there from any map a test starts on, and keeps the other modes three maps long', () => {
+    CHAPTERS.forEach((_, c) => {
+      let run = newRun(c);
+      for (let ways; (ways = waysOn('normal', run.chapter, run.path)).length; ) run = nextChapter(run, { score: 0, kills: 0, health: 100, callCharge: 0 }, ways[0]);
+      expect(new Set([...run.path, run.chapter]).size).toBe(CHAPTERS.length);
+      expect(waysOn('biome', c, [])).toEqual([]);
+      expect(waysOn('campaign', c, [])).toBe(CHAPTERS[c].next);
+    });
+    expect([mapsIn('campaign'), mapsIn('bossRush'), mapsIn('biome')]).toEqual([3, 3, 1]);
   });
 
   it('plays any biome by itself: waves 1 to 5, everyone from that map, no way on', () => {

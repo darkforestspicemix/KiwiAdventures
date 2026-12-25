@@ -1,8 +1,8 @@
 import { GOALS, WAVES, type EnemyKind, type EnemyMixEntry, type GoalKind } from './balance';
-import { CHAPTERS, chapterFirstWave } from './chapters';
+import { CHAPTERS, STAGES, chapterFirstWave, pathTo } from './chapters';
 
 /**
- * What a run is made of. Normal is waves and bosses, nothing else; the campaign mixes a goal into most waves; the others
+ * What a run is made of. Normal is waves and bosses, nothing else, and goes through every map there is; the campaign mixes a goal into most waves; the others
  * are one kind of round, map after map. A single biome is one map of the player's choice, its waves counted from 1.
  */
 export type ModeId = 'biome' | 'normal' | 'campaign' | 'forage' | 'bounty' | 'nest' | 'bossRush';
@@ -17,7 +17,7 @@ export interface ModeDef {
 }
 
 export const MODES: ModeDef[] = [
-  { id: 'normal', name: 'Normal', blurb: 'Wave after wave of predators, and a boss at the end of each map. Nothing else to do.', picture: 'portrait-kiwi' },
+  { id: 'normal', name: 'Normal', blurb: 'Every map there is, one after the other, with a boss at the end of each. Beat them all to win.', picture: 'portrait-kiwi' },
   { id: 'forage', name: 'Night Foraging', blurb: 'Gather huhu grubs in the dark and carry them to your burrow before the time runs out.', picture: 'icon-grub' },
   { id: 'bounty', name: 'Most Wanted', blurb: 'One marked predator with a trick of its own. Beat it before it gets away.', picture: 'portrait-rat' },
   { id: 'nest', name: 'Nest Guard', blurb: 'They are after the eggs, not you. Chase the thieves and win the eggs back.', picture: 'icon-nest' },
@@ -33,6 +33,21 @@ export const isJourney = (mode: ModeId): boolean => mode === 'normal' || mode ==
 
 /** Portals after a map's boss: Normal just goes on to the next map, the other modes let the player choose. */
 export const portalsIn = (mode: ModeId): number => (mode === 'normal' ? 1 : 2);
+
+/** How many maps, and with them bosses, it takes to win. */
+export const mapsIn = (mode: ModeId): number => (mode === 'normal' ? CHAPTERS.length : mode === 'biome' ? 1 : STAGES);
+
+/**
+ * Where the portals can lead from here; nowhere: the run is won. Normal goes on until every map is behind the player,
+ * those of an earlier stage first, so that it only ever gets harder.
+ */
+export function waysOn(mode: ModeId, chapter: number, path: readonly number[]): number[] {
+  if (mode === 'biome') return [];
+  if (mode !== 'normal') return CHAPTERS[chapter].next;
+  const left = CHAPTERS.map((_, i) => i).filter((i) => i !== chapter && !path.includes(i));
+  const stage = Math.min(...left.map((i) => CHAPTERS[i].stage));
+  return left.filter((i) => CHAPTERS[i].stage === stage);
+}
 
 export interface Round {
   wave: number;
@@ -67,8 +82,12 @@ export const firstWaveOf = (mode: ModeId, chapter: number): number => roundsOf(m
 export const isLastRound = (mode: ModeId, chapter: number, wave: number): boolean => wave >= roundsOf(mode, chapter).at(-1)!.wave;
 export const goalOf = (mode: ModeId, chapter: number, wave: number): GoalKind | null => roundsOf(mode, chapter).find((r) => r.wave === wave)?.goal ?? null;
 
-/** What the player calls this wave: its number on the journey, or its place in the mode's own count. */
-export function roundNumber(mode: ModeId, chapter: number, wave: number): number {
+/**
+ * What the player calls this wave: its number on the journey, or its place in the mode's own count. `path`: the maps already
+ * behind the player. In Normal several maps share a stage, and so the waves that set how hard it is; the count goes on.
+ */
+export function roundNumber(mode: ModeId, chapter: number, wave: number, path: readonly number[] = pathTo(chapter)): number {
+  if (mode === 'normal') return path.length * WAVES.bossEvery + wave - chapterFirstWave(chapter) + 1;
   if (isJourney(mode)) return wave;
   const before = CHAPTERS[chapter].stage * roundsOf(mode, chapter).length;
   return before + wave - firstWaveOf(mode, chapter) + 1;

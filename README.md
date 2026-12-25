@@ -157,7 +157,7 @@ Enemies that attack show **!** first, so every hit can be avoided.
 
 ## Chapters, upgrades and the ending
 
-Every 5 waves is a chapter: one map ending in a boss. After the boss (and after every goal reached, see below), **choose 1 of 3 upgrade cards**, then a **portal** opens to the next map, with a sign that says where it leads and who the boss is. In Normal there is one, to a map you haven't seen yet if there is any; in the other modes there are **two**, and you choose the way. Health, score, Kiwi Call charge and upgrades carry over. Main-weapon upgrades apply to slot 1, whichever weapon is in it. Beat the last chapter's boss to win the **Golden Kiwi**.
+Every 5 waves is a chapter: one map ending in a boss. After the boss (and after every goal reached, see below), **choose 1 of 3 upgrade cards**, then a **portal** opens to the next map, with a sign that says where it leads and who the boss is. In Normal there is one, to a map drawn from those still ahead of you; in the other modes there are **two**, and you choose the way. Health, score, Kiwi Call charge and upgrades carry over. Main-weapon upgrades apply to slot 1, whichever weapon is in it. Once you have every upgrade, a card's worth is a full rest. Beat the last chapter's boss to win the **Golden Kiwi**.
 
 | Group | Upgrades |
 |---|---|
@@ -166,7 +166,7 @@ Every 5 waves is a chapter: one map ending in a boss. After the boss (and after 
 | Heavy weapon | Cluster Burst (3 extra small blasts) · Quick Lob (−25% cooldown, ×2) |
 | Kiwi | Tough Kiwi (+20 max health, ×3) · Double Dash (2 dodge charges) · Loud Call (+25% Kiwi Call charge, ×2) |
 
-A run is three maps long, one from each stage:
+**Normal goes through every map there is**: the Bush, then the five maps of stage 2, then the six of stage 3, each stage in a new order every time. That is 12 maps, 12 bosses and 60 waves, counted from 1 to 60; how hard a wave is depends on its map's stage, as in the table. In the other modes a run is three maps long, one from each stage:
 
 | Stage | Waves | Map | Main weapon (slot 1) | Boss |
 |---|---|---|---|---|
@@ -183,7 +183,7 @@ A run is three maps long, one from each stage:
 | 3 | 11–15 | **The Desert**: **quicksand** drags everyone to its middle; now and then a **sandstorm** pushes everyone sideways and hides what is far off | **Cactus Gun** (balls that burst into needles) | **King Cobra** |
 | 3 | 11–15 | **Summer Fields**: ripe wheat and barley, sheaves and straw bales. **Standing grain** slows you down, but nothing that lives there; mow it with the Scythe or a blast. **Round bales** roll off when pushed or shot, right over predators | **Grain Popper** (every grain goes pop and hits the neighbours too) | **Great Pheasant** |
 
-Two ways on are drawn from those a map leads to, ones you haven't seen first: the Bush leads to the Alps, the Autumn Forest, the Geyser Fields, the Swamp or the Spring Meadow; the Alps to the Coast, the Volcano, the Fiord or the Desert; the Autumn Forest to the Caves, the Volcano or the Fiord; the Geyser Fields to the Coast, the Caves, the Volcano, the Desert or the Summer Fields; the Swamp to the Coast, the Caves, the Fiord, the Desert or the Summer Fields; the Spring Meadow to the Coast, the Caves, the Volcano, the Fiord or the Summer Fields. `?play&chapter=1` to `12` starts on a map (Bush, Alps, Coast, Autumn Forest, Caves, Volcano, Geyser Fields, Fiord, Swamp, Desert, Spring Meadow, Summer Fields).
+In the modes with two portals, two ways on are drawn from those a map leads to, ones you haven't seen first: the Bush leads to the Alps, the Autumn Forest, the Geyser Fields, the Swamp or the Spring Meadow; the Alps to the Coast, the Volcano, the Fiord or the Desert; the Autumn Forest to the Caves, the Volcano or the Fiord; the Geyser Fields to the Coast, the Caves, the Volcano, the Desert or the Summer Fields; the Swamp to the Coast, the Caves, the Fiord, the Desert or the Summer Fields; the Spring Meadow to the Coast, the Caves, the Volcano, the Fiord or the Summer Fields. `?play&chapter=1` to `12` starts on a map (Bush, Alps, Coast, Autumn Forest, Caves, Volcano, Geyser Fields, Fiord, Swamp, Desert, Spring Meadow, Summer Fields).
 
 ## Collectibles
 
@@ -199,7 +199,7 @@ When 3 or fewer predators are left in a wave, arrows at the screen edge point to
 
 ## Goals and game modes
 
-**Normal**, which is what **PLAY** starts, is five waves on each map with a boss at the end, and nothing else to do. Every wave after a map's first brings an **upgrade card**.
+**Normal**, which is what **PLAY** starts, is every map one after the other, five waves on each with a boss at the end, and nothing else to do. You win once all of them are behind you. Every wave after a map's first brings an **upgrade card**.
 
 In the **Mixed** mode three of the five waves have a goal instead. Predators keep coming (fewer than in a plain wave) until it is settled. Reach it and you **choose an upgrade card**; miss it and you simply play on without one.
 

@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { CHAPTER_FLOW, COAST, GOALS, HARE, KIWI, KIWI_CALL, LEECH, WINTER, OBSTACLES, OCTOPUS, PICKUPS, POWER_WEAPONS, WAVES, SPIDER, WORLD, type MortarWeaponStats, type PickupKind, type WeaponStats } from '../config/balance';
-import { CHAPTERS, STAGES, castOf, isLastChapter, kitOf, type ChapterDef } from '../config/chapters';
+import { CHAPTERS, STAGES, castOf, kitOf, type ChapterDef } from '../config/chapters';
 import { distanceToPath, landingSpot } from '../systems/hazards';
 import { inEllipse, type Ellipse } from '../systems/terrain';
 import { TideCycle, waterLine } from '../systems/coast';
 import type { EnemyKind, EnemyMixEntry, GoalKind } from '../config/balance';
-import { GOAL_LOST, GOAL_WON, MODES, bountyOf, cardsFor, goalOf, isJourney, isLastRound, mixFor, portalsIn, roundNumber, type ModeId } from '../config/modes';
+import { GOAL_LOST, GOAL_WON, MODES, bountyOf, cardsFor, firstWaveOf, goalOf, isJourney, isLastRound, mapsIn, mixFor, portalsIn, roundNumber, waysOn, type ModeId } from '../config/modes';
 import type { Hazard, HazardHost } from '../hazards/Hazard';
 import { AutumnHazard } from '../hazards/AutumnHazard';
 import { CavesHazard } from '../hazards/CavesHazard';
@@ -402,7 +402,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     this.web = this.add.image(0, 0, 'webbed').setDepth(11).setVisible(false);
     this.waterRings = new RingWaves(this, this.kiwi, (n) => this.over || this.hurtKiwi(n));
     const been = loadWorlds();
-    this.ways = offerWays(this.chapter.next, (to) => !been.has(CHAPTERS[to].id), this.rng, portalsIn(this.run.mode));
+    this.ways = offerWays(waysOn(this.run.mode, this.run.chapter, this.run.path), (to) => !been.has(CHAPTERS[to].id), this.rng, portalsIn(this.run.mode));
     // Guards of a wanted animal are called in too, but they stay at its side: only a boss tells its helpers to hide.
     this.spawner.onArrival = (e, called) => {
       if (!called || this.boss) this.hazard?.onArrival(e, called);
@@ -477,8 +477,12 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     const single = this.run.mode === 'biome';
     if (mode) this.hud.announce(t(mode.name), t(this.chapter.name), WAVES.firstDelayMs - 300);
     else if (single) this.hud.announce(t(this.chapter.name), t('Five waves, and the last one is the boss'), 2600);
-    else if (this.run.chapter === 0) this.hud.announce(t('Defend the bush!'), t('Rats incoming'));
-    else this.hud.announce(t(this.chapter.name), t(this.chapter.subtitle), 2600);
+    else if (this.run.chapter === 0) this.hud.announce(t('Defend the bush!'), this.run.mode === 'normal' ? t('{n} maps, {n} bosses: beat them all to win', { n: mapsIn('normal') }) : t('Rats incoming'));
+    else if (this.run.mode === 'normal') {
+      const from = this.numberOf(firstWaveOf(this.run.mode, this.run.chapter));
+      const about = t(this.chapter.subtitle).split(' · ').slice(1);
+      this.hud.announce(t(this.chapter.name), [t('Map {n} of {all}', { n: this.run.path.length + 1, all: mapsIn('normal') }), t('Waves {from}–{to}', { from, to: from + WAVES.bossEvery - 1 }), ...about].join(' · '), 2600);
+    } else this.hud.announce(t(this.chapter.name), t(this.chapter.subtitle), 2600);
     markWorld(this.chapter.id);
     const prev = CHAPTERS[single ? 0 : (this.run.path.at(-1) ?? -1)]; // a biome by itself: whatever differs from the Bush is new
     if (prev) {
@@ -726,7 +730,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   /** Once a wave is over: the cards it earned, then the way on (or the prize screen) if it was the map's last. */
   private roundOver(wave: number, last: boolean): void {
     if (this.over) return;
-    if (last && (this.run.mode === 'biome' || isLastChapter(this.run.chapter))) return this.victory();
+    if (last && this.ways.length === 0) return this.victory();
     if (last && this.v3) for (const next of this.ways) void loadView3D(CHAPTERS[next]); // whoever lives there
     const { mode, chapter } = this.run;
     const header = wave % WAVES.bossEvery === 0 ? 'BOSS DEFEATED' : goalOf(mode, chapter, wave) ? 'GOAL COMPLETE' : 'WAVE CLEARED';
@@ -738,7 +742,14 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
   /** "Choose 1 of 3", as many times as earned, over the paused game. */
   private offerCards(picks: number, header: string, then: () => void): void {
     const cards = picks > 0 ? drawCards(this.run.upgrades, this.rng) : [];
-    if (cards.length === 0) return then();
+    if (cards.length === 0) {
+      if (picks > 0) {
+        // Every upgrade is theirs already: a good rest instead.
+        this.kiwi.health.heal(this.kiwi.health.max);
+        this.floatText(this.kiwi.x, this.kiwi.y - 44, t('All upgrades found: full health!'), '#bfe88a', 22);
+      }
+      return then();
+    }
     const icon = (slot: number) => weaponIcon(this.weapons[slot].stats.short);
     const data: UpgradeSceneData = {
       header,
@@ -1327,9 +1338,9 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
         // First things first: the goal, then who else is new here.
         if (fresh.length && ev.wave !== this.run.firstWave) this.time.delayedCall(3900, () => !this.over && this.hud.announce(t('New predator!'), fresh.map((m) => t(m.hint ?? '')).join('  '), 2200, fresh[0].kind));
       } else if (spec.boss)
-        this.hud.announce(this.run.mode === 'bossRush' ? t('Boss {n} of {all}', { n: this.chapter.stage + 1, all: STAGES }) : t('Wave {wave}: BOSS', { wave: ev.wave }), t(this.chapter.bossHint), 3200, this.chapter.boss);
-      else if (fresh.length) this.hud.announce(t('Wave {wave}: new predator!', { wave: ev.wave }), fresh.map((m) => t(m.hint ?? '')).join('  '), 2600, fresh[0].kind);
-      else this.hud.announce(t('Wave {wave}', { wave: ev.wave }), t('{n} predators', { n: spec.count }));
+        this.hud.announce(this.run.mode === 'bossRush' ? t('Boss {n} of {all}', { n: this.chapter.stage + 1, all: STAGES }) : t('Wave {wave}: BOSS', { wave: this.numberOf(ev.wave) }), t(this.chapter.bossHint), 3200, this.chapter.boss);
+      else if (fresh.length) this.hud.announce(t('Wave {wave}: new predator!', { wave: this.numberOf(ev.wave) }), fresh.map((m) => t(m.hint ?? '')).join('  '), 2600, fresh[0].kind);
+      else this.hud.announce(t('Wave {wave}', { wave: this.numberOf(ev.wave) }), t('{n} predators', { n: spec.count }));
     } else {
       const bonus = WAVES.clearBonusPerWave * ev.wave;
       this.score += bonus;
@@ -1351,11 +1362,16 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
     return this.goal?.kind === 'forage';
   }
 
+  /** What the player calls a wave. */
+  private numberOf(wave: number): number {
+    return roundNumber(this.run.mode, this.run.chapter, wave, this.run.path);
+  }
+
   private updateHud(now: number): void {
     const { mode, chapter } = this.run;
     const { wave } = this.waves;
     const goal = this.goal && { title: this.goalTitle, msLeft: this.goal.timeLeft(now), hud: this.goal.hud() };
-    const round = isJourney(mode) ? t('WAVE {wave}', { wave }) : mode === 'bossRush' ? t('BOSS {n} / {all}', { n: this.chapter.stage + 1, all: STAGES }) : t('ROUND {n}', { n: roundNumber(mode, chapter, wave) });
+    const round = mode === 'normal' ? t('WAVE {n} / {all}', { n: this.numberOf(wave), all: mapsIn(mode) * WAVES.bossEvery }) : isJourney(mode) ? t('WAVE {wave}', { wave }) : mode === 'bossRush' ? t('BOSS {n} / {all}', { n: this.chapter.stage + 1, all: STAGES }) : t('ROUND {n}', { n: roundNumber(mode, chapter, wave) });
     this.hud.update(this.kiwi, this.weapon, this.waves, this.score, now, goal, mode === 'bossRush' ? this.fightMs : null, round);
   }
 

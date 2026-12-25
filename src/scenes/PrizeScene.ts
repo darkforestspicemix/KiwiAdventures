@@ -4,8 +4,8 @@ import { backdrop, body, C, embers, FONT, gild, heading, rule } from '../ui/them
 import { stats } from './GameOverScene';
 import { choiceHeight, choices, playAgain, relayout, toMenu } from './overlay';
 import { num, t } from '../i18n';
-import { isJourney, MODES, roundsOf, type ModeId } from '../config/modes';
-import { CHAPTERS, STAGES } from '../config/chapters';
+import { isJourney, mapsIn, MODES, roundsOf, type ModeId } from '../config/modes';
+import { CHAPTERS } from '../config/chapters';
 import { raceTime } from '../systems/goals';
 
 export interface PrizeData {
@@ -49,7 +49,7 @@ export class PrizeScene extends Phaser.Scene {
     const trophy = this.add.image(cx, y - 100 - cup / 2, real ? 'icon-trophy' : 'trophy').setScale(0);
     this.tweens.add({ targets: trophy, scale: real ? cup / trophy.height : cup / 184, duration: 700, ease: 'Back.Out' });
     const mode = isJourney(data.mode) ? undefined : MODES.find((m) => m.id === data.mode);
-    const goals = STAGES * roundsOf(data.mode, 0).filter((r) => r.goal).length;
+    const goals = mapsIn(data.mode) * roundsOf(data.mode, 0).filter((r) => r.goal).length;
     const race = data.mode === 'bossRush';
     const map = data.mode === 'biome' ? CHAPTERS[data.chapter] : null; // one biome by itself
     const won = mode?.name ?? map?.name;
@@ -60,7 +60,7 @@ export class PrizeScene extends Phaser.Scene {
     stats(this, cx, y + 54, [
       race ? [t('TIME'), raceTime(data.ms)] : [t('SCORE'), num(data.score)],
       [t(data.newBest ? 'NEW BEST' : 'BEST'), race ? raceTime(data.best) : num(data.best)],
-      map ? [t('TIME'), raceTime(data.ms)] : goals ? [t('GOALS'), `${data.goalsWon} / ${goals}`] : [t('BOSSES'), `${STAGES}`],
+      map ? [t('TIME'), raceTime(data.ms)] : goals ? [t('GOALS'), `${data.goalsWon} / ${goals}`] : [t('BOSSES'), `${mapsIn(data.mode)}`],
       [t('PREDATORS'), `${data.kills}`],
       [t('UPGRADES'), `${data.upgrades}`],
     ]);

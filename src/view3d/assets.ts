@@ -109,11 +109,51 @@ const placeParts = (b: Biome): [string, Promise<void>][] => [
 const missing = (name: string) => (err: unknown) => console.warn(`3D art missing: ${name}`, err);
 const ready = new Set<Biome>();
 
+const underway = new Set<Biome>();
+
 /** Downloads a map's scenery if it isn't here yet. Never rejects. */
 export async function loadPlace(b: Biome): Promise<void> {
   if (ready.has(b)) return;
+  underway.add(b);
   await Promise.all(placeParts(b).map(([n, p]) => p.catch(missing(n))));
+  underway.delete(b);
   ready.add(b);
+}
+
+/** Gives back what a model holds on the graphics card. */
+function free(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.geometry.dispose();
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+      for (const v of Object.values(mat)) if ((v as THREE.Texture | null)?.isTexture) (v as THREE.Texture).dispose();
+      mat.dispose();
+    }
+  });
+}
+
+/**
+ * A run can go through every map there is, and a phone can't hold them all: lets go of the characters and scenery that the map
+ * just built has no use for. They come out of the browser's cache if they are needed again. Computers keep everything.
+ */
+export function keepOnly(ids: readonly CharacterModel[], place: Biome): void {
+  if (!isTouch()) return;
+  const stay = new Set<string>([...ids, ...PROP_MODELS, ...[place, ...underway].flatMap((b) => [...PLACE_MODELS[b], `ground-${b}`, `ground-${b}-n`])]);
+  for (const b of ready) if (b !== place) ready.delete(b);
+  for (const [name, src] of models) {
+    if (stay.has(name)) continue;
+    free(src);
+    models.delete(name);
+    cast.delete(name as CharacterModel);
+    scenery.delete(name);
+  }
+  for (const [name, t] of textures) {
+    if (stay.has(name) || !name.startsWith('ground-')) continue;
+    t.dispose();
+    textures.delete(name);
+    scenery.delete(name);
+  }
 }
 
 export const hasPlace = (b: Biome): boolean => ready.has(b);
