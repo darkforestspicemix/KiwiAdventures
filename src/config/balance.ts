@@ -66,7 +66,7 @@ export interface MortarWeaponStats extends BaseWeaponStats {
   cluster?: number; // small follow-up blasts around the impact (upgrade)
   look?: MortarLook; // what flies, if not an egg
   lureMs?: number; // stands there this long before it bursts...
-  lurePx?: number; // ...and everyone this close goes for it instead of the kiwi
+  suckPxPerSec?: number; // ...and drags everyone inside the circle of its blast into the middle, this fast
   /** While it stands there, it drags predators in and wears them down (Sand Vortex). */
   pull?: { px: number; speed: number; everyMs: number; damage: number };
   /** A cloud stays where it burst, as wide as the blast (Mushroom Pot). */
@@ -300,8 +300,8 @@ export const WEAPONS = {
     damage: 60,
     blastRadius: 125,
     look: 'lantern',
-    lureMs: 2200,
-    lurePx: 340,
+    lureMs: 850,
+    suckPxPerSec: 300,
   },
   /** The Swamp, slot 1. */
   blowgun: {

@@ -60,7 +60,7 @@ Every map but the first swaps slots 2 and 3 as well (your upgrades carry over):
 | Map | Key | Weapon | Role |
 |---|---|---|---|
 | Caves | 2 | Echo Blaster | Three rings of sound that go through everyone and bounce off stone. Shakes spiders off the ceiling, dizzy. |
-| Caves | 3 | Glow-worm Lantern | Stands where it lands and lures everyone near for 2 s, then bursts. |
+| Caves | 3 | Glow-worm Lantern | Where it lands it drags everyone inside its circle into the middle, and bursts 0.85 s later. Whoever is outside the circle isn't touched. |
 | Swamp | 2 | Flax Whip | A very short, wide swing that throws everyone back and **swats enemy shots out of the air**. |
 | Swamp | 3 | Mushroom Pot | Bursts, and leaves a cloud of spores for 4 s that hurts and slows whoever stands in it. |
 | Desert | 2 | Sand Blaster | A short, wide gust: pushes back, slows, and **blows vipers out of the sand**. |
@@ -98,7 +98,7 @@ Don't like spiders? **Spiders: off** in the menu (**B**) sends rats, possums and
 | Hedgehog | 6 (Autumn Forest), 11 (coast) | Slow and spiny; curls up when hit (half damage for 1 s) | Keep shooting through the curl, or use the Mortar |
 | Skitter | 11 (caves) | A jumping spider. Hops in big packs, but waits at the edge of the mushrooms' light until it dares to rush in | Fight in the light; Echo through the crowd |
 | Ambush Spider | 12 (caves) | Creeps along the ceiling (you see its shadow) and drops onto the red circle; spits webs that slow you; climbs up again | Step out of the circle; Echo or Kiwi Call shakes it down dizzy. A dodge tears the web |
-| Centipede | 13 (caves) | Seven pieces. Runs rings round you, then lunges (**!**). Shot in the middle, it becomes two; the shorter, the faster | Work from the tail to the head, or lure it to a Lantern |
+| Centipede | 13 (caves) | Seven pieces. Runs rings round you, then lunges (**!**). Shot in the middle, it becomes two; the shorter, the faster | Work from the tail to the head, or hold it with a Lantern |
 | Leech | 6 (swamp) | Climbs out of the bog in packs, hangs on to you, sips health and slows you down | One dodge shakes them all off; the Whip sweeps up the rest |
 | Monitor Lizard | 7 (swamp) | Waddles up and sweeps its tail all round (red circle), which knocks you flying. Hard to push | Step out of the circle; darts keep working while you back away |
 | Basilisk | 8 (swamp) | Runs past, over the bog too, then stops and spits a fan (**!**) | Swat the spit with the Whip; hit it while it catches its breath |

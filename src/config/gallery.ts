@@ -72,7 +72,7 @@ export const GALLERY: GalleryEntry[] = [
     id: 'centipede', name: 'Centipede', sprite: 'centipede', role: 'Predator',
     description: 'All legs, no brakes. Each half is convinced that it is the front.',
     attacks: 'Runs rings around you, then lunges after a "!". Shot in the middle, it becomes two, and the shorter, the faster.',
-    tip: 'Work from the tail to the head, or lure it to a Lantern.',
+    tip: 'Work from the tail to the head, or hold it with a Lantern.',
   },
   {
     id: 'leech', name: 'Bog Leech', sprite: 'leech', role: 'Predator',

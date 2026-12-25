@@ -841,7 +841,12 @@ export class View3D {
       const item = obj.userData.item as THREE.Object3D;
       if (p.kind === 'lantern') {
         lamps.push({ at: new THREE.Vector3(pos.x, 3.2, pos.z), color: 0x3ce070 });
-        item.rotation.z = Math.sin(s.time / 90) * 0.06;
+        item.rotation.z = Math.sin(s.time / 60) * 0.1;
+        (obj.userData.rings as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[]).forEach((r, i) => {
+          const k = (s.time / 420 + i / 2) % 1;
+          r.scale.setScalar(Math.max(0.05, 1 - k) * u(p.size ?? 0));
+          r.material.opacity = 0.2 + 0.7 * k;
+        });
         if (Math.random() < 0.3) this.sparks.burst({ n: 1, at: new THREE.Vector3(pos.x, 1, pos.z), color: 0x7dffa0, speed: 1.2, up: 2.4, size: 0.16, life: 900, gain: 2.4, gravity: -0.8, spread: 0.5 }, this.now);
       }
       if (p.kind === 'geyser' && Math.random() < 0.4) this.smoke.burst({ n: 1, at: new THREE.Vector3(pos.x, 1.1, pos.z), color: 0xf6fcff, speed: 0.8, up: 2.6, size: 0.8, grow: 1.3, life: 700, alpha: 0.4, gravity: -0.4, spread: 0.2 }, this.now);

@@ -137,7 +137,7 @@ export interface PropView {
   /** Being carried: no need to shine for attention. */
   held: boolean;
   visible: boolean;
-  /** Things that grow: a snowball's radius in px, how far a pufferfish is blown up (1: not at all), the size of whoever is in the ice. */
+  /** Things that grow: a snowball's radius in px, how far a pufferfish is blown up (1: not at all), how far a lantern reaches (px), the size of whoever is in the ice. */
   size?: number;
   /** How far it has rolled, in px. */
   spin?: number;

@@ -553,7 +553,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
 
     this.hazard?.update(time);
     this.updateLeavings(time);
-    this.lanterns.update(time);
+    this.lanterns.update(time, delta, this.enemies.getChildren() as Enemy[]);
     this.fields.update(time, delta, this.enemies.getChildren() as Enemy[]);
     for (const b of this.bullets.getChildren() as Bullet[]) {
       if (!b.active || !this.rollers.shoot(b, b.damage)) continue;
@@ -929,7 +929,7 @@ export class GameScene extends Phaser.Scene implements EnemyHost {
             if (stats.pull) this.fields.addVortex(at, ms, stats.pull, this.now);
             else if (stats.look === 'geyser' || stats.look === 'buoy') this.fields.addStand(stats.look, at, ms, this.now, { zap: stats.zap });
             else if (stats.look === 'hive') this.fields.addStand('hive', at, ms, this.now, { bees: stats.bees });
-            else this.lanterns.add(at, this.now + ms, stats.lurePx ?? 0);
+            else this.lanterns.add(at, this.now + ms, stats.blastRadius, stats.suckPxPerSec ?? 0);
           },
           (at) => stats.cloud && this.fields.addCloud(at, stats.blastRadius, stats.cloud, this.now),
           (at, burst) => this.fields.addMine(at, stats.lureMs!, stats.trip!, this.now, burst),

@@ -108,7 +108,7 @@ export const CHAPTERS: ChapterDef[] = [
     subtitle: 'Waves 11–15 · darkness, and too many legs',
     mapSeed: 6118,
     mainWeapon: WEAPONS.glowBeam,
-    kit: { second: WEAPONS.echo, heavy: WEAPONS.lantern, hint: 'The Echo bounces off stone and shakes spiders down. The Lantern lures everyone, then bursts' },
+    kit: { second: WEAPONS.echo, heavy: WEAPONS.lantern, hint: 'The Echo bounces off stone and shakes spiders down. The Lantern pulls in everyone in its circle, then bursts' },
     boss: 'whitepossum',
     biome: 'caves',
     portalColor: 0x4f7dff,

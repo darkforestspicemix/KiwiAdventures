@@ -670,6 +670,13 @@ export function buildProp(kind: PropKind): THREE.Object3D {
     halo.position.y = 0.9;
     halo.material.depthTest = false;
     const pool = new THREE.Mesh(geo('lampPool', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: glowMap(), color: 0x38c060, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    // Rings that close in on it: whoever is inside goes the same way.
+    g.userData.rings = [0, 1].map(() => {
+      const r = new THREE.Mesh(geo('suckRing', () => new THREE.RingGeometry(0.93, 1, 48).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.6), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+      r.position.y = 0.12;
+      g.add(r);
+      return r;
+    });
     pool.scale.set(15, 1, 15);
     pool.position.y = 0.08;
     g.add(halo, pool);
